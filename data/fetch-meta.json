@@ -1,32 +1,14 @@
 {
-  "date": "2026-11-27",
-  "fetchedAt": "2026-11-27T14:30:16+08:00",
-  "slot": "close",
+  "date": "2026-11-30",
+  "fetchedAt": "2026-11-30T07:50:09+08:00",
+  "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-11-27T09:40:10+08:00",
-      "time": "09:40",
+      "at": "2026-11-30T07:50:09+08:00",
+      "time": "07:50",
       "opened": 7,
-      "total": 135,
-      "families": 17,
-      "changed": null,
-      "byIndex": {
-        "标普500": {
-          "opened": 2,
-          "total": 120,
-          "families": 7,
-          "degraded": false,
-          "changed": null
-        }
-      }
-    },
-    {
-      "slot": "close",
-      "at": "2026-11-27T14:30:16+08:00",
-      "time": "14:30",
-      "opened": 7,
-      "total": 135,
+      "total": 125,
       "families": 17,
       "changed": null,
       "byIndex": {
@@ -47,18 +29,48 @@
     "mismatch": [],
     "recovered": [],
     "gaps": {
-      "scoped": 63,
+      "scoped": 65,
       "known": 60,
       "excludedExchange": 3,
-      "missing": []
+      "missing": [
+        {
+          "code": "031611",
+          "name": "招商纳斯达克100ETF发起式联接(QDII)T",
+          "status": "UNKNOWN",
+          "limit": null,
+          "type": "指数型-海外股票"
+        },
+        {
+          "code": "032048",
+          "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)T",
+          "status": "UNKNOWN",
+          "limit": null,
+          "type": "指数型-海外股票"
+        }
+      ]
     },
     "warnings": [],
     "gapsByIndex": {
       "纳斯达克100": {
-        "scoped": 63,
+        "scoped": 65,
         "known": 60,
         "excludedExchange": 3,
-        "missing": []
+        "missing": [
+          {
+            "code": "031611",
+            "name": "招商纳斯达克100ETF发起式联接(QDII)T",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": "指数型-海外股票"
+          },
+          {
+            "code": "032048",
+            "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)T",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": "指数型-海外股票"
+          }
+        ]
       },
       "标普500": {
         "scoped": 29,
@@ -71,116 +83,116 @@
   "ms": {
     "available": true,
     "checked": 83,
-    "agree": 52,
+    "agree": 70,
     "mismatch": [
-      {
-        "code": "019736",
-        "page": {
-          "status": "LIMITED",
-          "limit": 10
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": null
-        }
-      },
-      {
-        "code": "019737",
-        "page": {
-          "status": "LIMITED",
-          "limit": 10
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": null
-        }
-      },
       {
         "code": "000834",
         "page": {
           "status": "LIMITED",
-          "limit": 10
+          "limit": 5
         },
         "ms": {
           "status": "LIMITED",
-          "limit": null
+          "limit": 10
         }
       },
       {
         "code": "008971",
         "page": {
           "status": "LIMITED",
-          "limit": 10
+          "limit": 5
         },
         "ms": {
           "status": "LIMITED",
-          "limit": null
+          "limit": 10
         }
       },
       {
-        "code": "539001",
+        "code": "021000",
         "page": {
-          "status": "LIMITED",
-          "limit": 10
+          "status": "STOPPED",
+          "limit": null
         },
         "ms": {
           "status": "LIMITED",
-          "limit": null
+          "limit": 200
         }
       },
       {
-        "code": "012752",
+        "code": "022525",
         "page": {
-          "status": "LIMITED",
-          "limit": 10
+          "status": "STOPPED",
+          "limit": null
         },
         "ms": {
           "status": "LIMITED",
-          "limit": null
+          "limit": 100
         }
       },
       {
-        "code": "023422",
+        "code": "012751",
         "page": {
-          "status": "LIMITED",
-          "limit": 10
+          "status": "STOPPED",
+          "limit": null
         },
         "ms": {
           "status": "LIMITED",
-          "limit": null
+          "limit": 1
         }
       },
       {
-        "code": "019172",
+        "code": "012753",
         "page": {
-          "status": "LIMITED",
-          "limit": 10
+          "status": "STOPPED",
+          "limit": null
         },
         "ms": {
           "status": "LIMITED",
-          "limit": null
+          "limit": 1
         }
       },
       {
-        "code": "019173",
+        "code": "019174",
         "page": {
-          "status": "LIMITED",
-          "limit": 10
+          "status": "STOPPED",
+          "limit": null
         },
         "ms": {
           "status": "LIMITED",
-          "limit": null
+          "limit": 1
         }
       },
       {
-        "code": "016452",
+        "code": "019175",
         "page": {
-          "status": "LIMITED",
-          "limit": 10
+          "status": "STOPPED",
+          "limit": null
         },
         "ms": {
           "status": "LIMITED",
+          "limit": 1
+        }
+      },
+      {
+        "code": "022523",
+        "page": {
+          "status": "STOPPED",
           "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 100
+        }
+      },
+      {
+        "code": "013404",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 0
         }
       }
     ]
