@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
   "asOf": "2026-11-26",
   "asOfSet": [
     "2026-11-25",
@@ -47,7 +47,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.27,
       "peerError": 2.34,
-      "asOf": "2026-11-26",
+      "asOf": "2026-11-25",
       "isIndexFund": true,
       "ok": true
     },
@@ -92,7 +92,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.27,
       "peerError": 2.34,
-      "asOf": "2026-11-26",
+      "asOf": "2026-11-25",
       "isIndexFund": true,
       "ok": true
     },
@@ -101,7 +101,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.27,
       "peerError": 2.34,
-      "asOf": "2026-11-26",
+      "asOf": "2026-11-25",
       "isIndexFund": true,
       "ok": true
     },
