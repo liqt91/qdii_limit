@@ -1,30 +1,12 @@
 {
-  "date": "2026-11-30",
-  "fetchedAt": "2026-11-30T14:30:10+08:00",
-  "slot": "close",
+  "date": "2026-12-01",
+  "fetchedAt": "2026-12-01T07:50:22+08:00",
+  "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-11-30T09:40:10+08:00",
-      "time": "09:40",
-      "opened": 7,
-      "total": 125,
-      "families": 17,
-      "changed": null,
-      "byIndex": {
-        "标普500": {
-          "opened": 2,
-          "total": 120,
-          "families": 7,
-          "degraded": false,
-          "changed": null
-        }
-      }
-    },
-    {
-      "slot": "close",
-      "at": "2026-11-30T14:30:10+08:00",
-      "time": "14:30",
+      "at": "2026-12-01T07:50:22+08:00",
+      "time": "07:50",
       "opened": 7,
       "total": 125,
       "families": 17,
@@ -42,21 +24,77 @@
   ],
   "shadow": {
     "available": true,
-    "checked": 74,
-    "agree": 74,
+    "checked": 72,
+    "agree": 72,
     "mismatch": [],
     "recovered": [],
     "gaps": {
-      "scoped": 65,
+      "scoped": 69,
       "known": 60,
-      "excludedExchange": 3,
+      "excludedExchange": 0,
       "missing": [
+        {
+          "code": "030171",
+          "name": "博时纳斯达克100ETF发起式联接(QDII)T人民币",
+          "status": "UNKNOWN",
+          "limit": null,
+          "type": ""
+        },
+        {
+          "code": "030178",
+          "name": "天弘纳斯达克100指数发起(QDII)T",
+          "status": "UNKNOWN",
+          "limit": null,
+          "type": ""
+        },
+        {
+          "code": "030574",
+          "name": "汇添富纳斯达克100ETF发起式联接(QDII)人民币T",
+          "status": "UNKNOWN",
+          "limit": null,
+          "type": ""
+        },
+        {
+          "code": "030911",
+          "name": "华安纳斯达克100ETF联接(QDII)T",
+          "status": "UNKNOWN",
+          "limit": null,
+          "type": ""
+        },
+        {
+          "code": "030959",
+          "name": "广发纳斯达克100ETF联接人民币(QDII)T",
+          "status": "UNKNOWN",
+          "limit": null,
+          "type": ""
+        },
+        {
+          "code": "031065",
+          "name": "建信纳斯达克100指数(QDII)T人民币",
+          "status": "UNKNOWN",
+          "limit": null,
+          "type": ""
+        },
+        {
+          "code": "031256",
+          "name": "万家纳斯达克100指数发起式(QDII)T",
+          "status": "UNKNOWN",
+          "limit": null,
+          "type": ""
+        },
         {
           "code": "031611",
           "name": "招商纳斯达克100ETF发起式联接(QDII)T",
           "status": "UNKNOWN",
           "limit": null,
           "type": "指数型-海外股票"
+        },
+        {
+          "code": "032025",
+          "name": "南方纳斯达克100指数发起(QDII)T",
+          "status": "UNKNOWN",
+          "limit": null,
+          "type": ""
         },
         {
           "code": "032048",
@@ -70,16 +108,72 @@
     "warnings": [],
     "gapsByIndex": {
       "纳斯达克100": {
-        "scoped": 65,
+        "scoped": 69,
         "known": 60,
-        "excludedExchange": 3,
+        "excludedExchange": 0,
         "missing": [
+          {
+            "code": "030171",
+            "name": "博时纳斯达克100ETF发起式联接(QDII)T人民币",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
+          },
+          {
+            "code": "030178",
+            "name": "天弘纳斯达克100指数发起(QDII)T",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
+          },
+          {
+            "code": "030574",
+            "name": "汇添富纳斯达克100ETF发起式联接(QDII)人民币T",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
+          },
+          {
+            "code": "030911",
+            "name": "华安纳斯达克100ETF联接(QDII)T",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
+          },
+          {
+            "code": "030959",
+            "name": "广发纳斯达克100ETF联接人民币(QDII)T",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
+          },
+          {
+            "code": "031065",
+            "name": "建信纳斯达克100指数(QDII)T人民币",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
+          },
+          {
+            "code": "031256",
+            "name": "万家纳斯达克100指数发起式(QDII)T",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
+          },
           {
             "code": "031611",
             "name": "招商纳斯达克100ETF发起式联接(QDII)T",
             "status": "UNKNOWN",
             "limit": null,
             "type": "指数型-海外股票"
+          },
+          {
+            "code": "032025",
+            "name": "南方纳斯达克100指数发起(QDII)T",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
           },
           {
             "code": "032048",
@@ -91,10 +185,25 @@
         ]
       },
       "标普500": {
-        "scoped": 29,
+        "scoped": 26,
         "known": 25,
-        "excludedExchange": 4,
-        "missing": []
+        "excludedExchange": 0,
+        "missing": [
+          {
+            "code": "031530",
+            "name": "天弘标普500发起(QDII-FOF)T",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
+          },
+          {
+            "code": "031837",
+            "name": "博时标普500ETF联接T",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
+          }
+        ]
       }
     }
   },
