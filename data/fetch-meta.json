@@ -1,12 +1,12 @@
 {
   "date": "2026-12-02",
-  "fetchedAt": "2026-12-02T07:50:10+08:00",
+  "fetchedAt": "2026-12-02T09:40:10+08:00",
   "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-12-02T07:50:10+08:00",
-      "time": "07:50",
+      "at": "2026-12-02T09:40:10+08:00",
+      "time": "09:40",
       "opened": 7,
       "total": 125,
       "families": 17,
@@ -43,7 +43,7 @@
         {
           "code": "030178",
           "name": "天弘纳斯达克100指数发起(QDII)T",
-          "status": "UNKNOWN",
+          "status": "CLOSED",
           "limit": null,
           "type": ""
         },
@@ -78,7 +78,7 @@
         {
           "code": "031256",
           "name": "万家纳斯达克100指数发起式(QDII)T",
-          "status": "UNKNOWN",
+          "status": "CLOSED",
           "limit": null,
           "type": ""
         },
@@ -122,7 +122,7 @@
           {
             "code": "030178",
             "name": "天弘纳斯达克100指数发起(QDII)T",
-            "status": "UNKNOWN",
+            "status": "CLOSED",
             "limit": null,
             "type": ""
           },
@@ -157,7 +157,7 @@
           {
             "code": "031256",
             "name": "万家纳斯达克100指数发起式(QDII)T",
-            "status": "UNKNOWN",
+            "status": "CLOSED",
             "limit": null,
             "type": ""
           },
@@ -192,7 +192,7 @@
           {
             "code": "031530",
             "name": "天弘标普500发起(QDII-FOF)T",
-            "status": "UNKNOWN",
+            "status": "CLOSED",
             "limit": null,
             "type": ""
           },
