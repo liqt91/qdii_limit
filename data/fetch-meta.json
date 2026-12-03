@@ -1,12 +1,12 @@
 {
   "date": "2026-12-03",
-  "fetchedAt": "2026-12-03T07:50:10+08:00",
+  "fetchedAt": "2026-12-03T09:40:18+08:00",
   "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-12-03T07:50:10+08:00",
-      "time": "07:50",
+      "at": "2026-12-03T09:40:18+08:00",
+      "time": "09:40",
       "opened": 7,
       "total": 125,
       "families": 17,
@@ -50,7 +50,7 @@
         {
           "code": "030574",
           "name": "汇添富纳斯达克100ETF发起式联接(QDII)人民币T",
-          "status": "UNKNOWN",
+          "status": "CLOSED",
           "limit": null,
           "type": ""
         },
@@ -64,7 +64,7 @@
         {
           "code": "030959",
           "name": "广发纳斯达克100ETF联接人民币(QDII)T",
-          "status": "UNKNOWN",
+          "status": "CLOSED",
           "limit": null,
           "type": ""
         },
@@ -129,7 +129,7 @@
           {
             "code": "030574",
             "name": "汇添富纳斯达克100ETF发起式联接(QDII)人民币T",
-            "status": "UNKNOWN",
+            "status": "CLOSED",
             "limit": null,
             "type": ""
           },
@@ -143,7 +143,7 @@
           {
             "code": "030959",
             "name": "广发纳斯达克100ETF联接人民币(QDII)T",
-            "status": "UNKNOWN",
+            "status": "CLOSED",
             "limit": null,
             "type": ""
           },
