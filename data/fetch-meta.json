@@ -1,30 +1,12 @@
 {
-  "date": "2026-12-04",
-  "fetchedAt": "2026-12-04T14:30:11+08:00",
-  "slot": "close",
+  "date": "2026-12-07",
+  "fetchedAt": "2026-12-07T07:50:09+08:00",
+  "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-12-04T09:40:13+08:00",
-      "time": "09:40",
-      "opened": 8,
-      "total": 135,
-      "families": 17,
-      "changed": null,
-      "byIndex": {
-        "标普500": {
-          "opened": 2,
-          "total": 120,
-          "families": 7,
-          "degraded": false,
-          "changed": []
-        }
-      }
-    },
-    {
-      "slot": "close",
-      "at": "2026-12-04T14:30:11+08:00",
-      "time": "14:30",
+      "at": "2026-12-07T07:50:09+08:00",
+      "time": "07:50",
       "opened": 8,
       "total": 135,
       "families": 17,
@@ -42,8 +24,8 @@
   ],
   "shadow": {
     "available": true,
-    "checked": 74,
-    "agree": 74,
+    "checked": 73,
+    "agree": 73,
     "mismatch": [],
     "recovered": [],
     "gaps": {
@@ -61,14 +43,14 @@
         {
           "code": "030178",
           "name": "天弘纳斯达克100指数发起(QDII)T",
-          "status": "CLOSED",
+          "status": "OPEN",
           "limit": null,
           "type": "指数型-海外股票"
         },
         {
           "code": "030574",
           "name": "汇添富纳斯达克100ETF发起式联接(QDII)人民币T",
-          "status": "CLOSED",
+          "status": "STOPPED",
           "limit": null,
           "type": "指数型-海外股票"
         },
@@ -82,7 +64,7 @@
         {
           "code": "030959",
           "name": "广发纳斯达克100ETF联接人民币(QDII)T",
-          "status": "CLOSED",
+          "status": "STOPPED",
           "limit": null,
           "type": "指数型-海外股票"
         },
@@ -140,14 +122,14 @@
           {
             "code": "030178",
             "name": "天弘纳斯达克100指数发起(QDII)T",
-            "status": "CLOSED",
+            "status": "OPEN",
             "limit": null,
             "type": "指数型-海外股票"
           },
           {
             "code": "030574",
             "name": "汇添富纳斯达克100ETF发起式联接(QDII)人民币T",
-            "status": "CLOSED",
+            "status": "STOPPED",
             "limit": null,
             "type": "指数型-海外股票"
           },
@@ -161,7 +143,7 @@
           {
             "code": "030959",
             "name": "广发纳斯达克100ETF联接人民币(QDII)T",
-            "status": "CLOSED",
+            "status": "STOPPED",
             "limit": null,
             "type": "指数型-海外股票"
           },
@@ -210,7 +192,7 @@
           {
             "code": "031530",
             "name": "天弘标普500发起(QDII-FOF)T",
-            "status": "CLOSED",
+            "status": "OPEN",
             "limit": null,
             "type": "QDII-FOF"
           },
@@ -228,7 +210,7 @@
   "ms": {
     "available": true,
     "checked": 83,
-    "agree": 70,
+    "agree": 71,
     "mismatch": [
       {
         "code": "021000",
@@ -253,25 +235,14 @@
         }
       },
       {
-        "code": "270042",
+        "code": "021778",
         "page": {
-          "status": "LIMITED",
-          "limit": 5
-        },
-        "ms": {
           "status": "STOPPED",
           "limit": null
-        }
-      },
-      {
-        "code": "006479",
-        "page": {
-          "status": "LIMITED",
-          "limit": 5
         },
         "ms": {
-          "status": "STOPPED",
-          "limit": null
+          "status": "LIMITED",
+          "limit": 200
         }
       },
       {
@@ -331,6 +302,17 @@
       },
       {
         "code": "013404",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 0
+        }
+      },
+      {
+        "code": "015545",
         "page": {
           "status": "STOPPED",
           "limit": null
