@@ -3,428 +3,1108 @@
   "codes": {
     "160213": {
       "code": "160213",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": null,
+      "purchase": 0.15,
+      "purchaseOrig": 1.5,
+      "purchaseTier": "小于50万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 7,
+      "annualTotal": 1,
+      "ok": true
     },
     "161125": {
       "code": "161125",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 7,
+      "annualTotal": 1,
+      "ok": true
     },
     "161130": {
       "code": "161130",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 7,
+      "annualTotal": 0.6,
+      "ok": true
     },
     "270042": {
       "code": "270042",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 0.13,
+      "purchaseOrig": 1.3,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 7,
+      "annualTotal": 1,
+      "ok": true
     },
     "539001": {
       "code": "539001",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 7,
+      "annualTotal": 1,
+      "ok": true
     },
     "019736": {
       "code": "019736",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "019737": {
       "code": "019737",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.25,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.9,
+      "ok": true
     },
     "000834": {
       "code": "000834",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于50万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 6,
+      "annualTotal": 1,
+      "ok": true
     },
     "008971": {
       "code": "008971",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.3,
+      "ok": true
     },
     "012752": {
       "code": "012752",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.3,
+      "ok": true
     },
     "023422": {
       "code": "023422",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 4,
+      "annualTotal": 1.3,
+      "ok": true
     },
     "019172": {
       "code": "019172",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于50万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.6,
+      "ok": true
     },
     "019173": {
       "code": "019173",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.9,
+      "ok": true
     },
     "016452": {
       "code": "016452",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "016453": {
       "code": "016453",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.1,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.75,
+      "ok": true
     },
     "021000": {
       "code": "021000",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.01,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.66,
+      "ok": true
     },
     "019441": {
       "code": "019441",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.1,
+      "purchaseOrig": 1,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 6,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "019442": {
       "code": "019442",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.2,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.85,
+      "ok": true
     },
     "040046": {
       "code": "040046",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.8,
+      "ok": true
     },
     "014978": {
       "code": "014978",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0.2,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1,
+      "ok": true
     },
     "019524": {
       "code": "019524",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "019525": {
       "code": "019525",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.25,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.9,
+      "ok": true
     },
     "022664": {
       "code": "022664",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.1,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.75,
+      "ok": true
     },
     "022525": {
       "code": "022525",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0.2,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 4,
+      "annualTotal": 0.8,
+      "ok": true
     },
     "016055": {
       "code": "016055",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.1,
+      "purchaseOrig": 1,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 4,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "016057": {
       "code": "016057",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.95,
+      "ok": true
     },
     "024237": {
       "code": "024237",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.15,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.8,
+      "ok": true
     },
     "006479": {
       "code": "006479",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0.2,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.2,
+      "ok": true
     },
     "021778": {
       "code": "021778",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0.18,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.18,
+      "ok": true
     },
     "015299": {
       "code": "015299",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.8,
+      "ok": true
     },
     "015300": {
       "code": "015300",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.1,
+      "ok": true
     },
     "018966": {
       "code": "018966",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于50万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 4,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "018967": {
       "code": "018967",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.4,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.05,
+      "ok": true
     },
     "021773": {
       "code": "021773",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.1,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.75,
+      "ok": true
     },
     "016532": {
       "code": "016532",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0,
+      "purchase": 0.1,
+      "purchaseOrig": 1,
+      "purchaseTier": "小于50万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.6,
+      "ok": true
     },
     "016533": {
       "code": "016533",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0.25,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.85,
+      "ok": true
     },
     "021838": {
       "code": "021838",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0.1,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.7,
+      "ok": true
     },
     "018043": {
       "code": "018043",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0,
+      "purchase": 0.1,
+      "purchaseOrig": 1,
+      "purchaseTier": "小于500万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.6,
+      "ok": true
     },
     "018044": {
       "code": "018044",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0.2,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.8,
+      "ok": true
     },
     "012870": {
       "code": "012870",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.9,
+      "ok": true
     },
     "019547": {
       "code": "019547",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "019548": {
       "code": "019548",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.4,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.05,
+      "ok": true
     },
     "012751": {
       "code": "012751",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 1.2,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于20万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 7,
+      "annualTotal": 1,
+      "ok": true
     },
     "012753": {
       "code": "012753",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.3,
+      "ok": true
     },
     "019174": {
       "code": "019174",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0,
+      "purchase": 1.2,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于10万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.6,
+      "ok": true
     },
     "019175": {
       "code": "019175",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.9,
+      "ok": true
     },
     "019738": {
       "code": "019738",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 1.2,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于20万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "019739": {
       "code": "019739",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.25,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.9,
+      "ok": true
     },
     "016056": {
       "code": "016056",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 1,
+      "purchaseOrig": 1,
+      "purchaseTier": "小于20万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 4,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "016058": {
       "code": "016058",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.95,
+      "ok": true
     },
     "000055": {
       "code": "000055",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 1.3,
+      "purchaseOrig": 1.3,
+      "purchaseTier": "小于20万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 7,
+      "annualTotal": 1,
+      "ok": true
     },
     "006480": {
       "code": "006480",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0.2,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.2,
+      "ok": true
     },
     "040047": {
       "code": "040047",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 1.2,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于15万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.8,
+      "ok": true
     },
     "040048": {
       "code": "040048",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 1.2,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于15万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.8,
+      "ok": true
     },
     "015518": {
       "code": "015518",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 1.2,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于20万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.8,
+      "ok": true
     },
     "018968": {
       "code": "018968",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于10万美元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 4,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "018969": {
       "code": "018969",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 0.12,
+      "purchaseTier": "小于10万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 4,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "016534": {
       "code": "016534",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0,
+      "purchase": 0.1,
+      "purchaseOrig": 1,
+      "purchaseTier": "小于10万美元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.6,
+      "ok": true
     },
     "016535": {
       "code": "016535",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0.25,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.85,
+      "ok": true
     },
     "003722": {
       "code": "003722",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于20万美元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 7,
+      "annualTotal": 0.6,
+      "ok": true
     },
     "012871": {
       "code": "012871",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.1,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.9,
+      "ok": true
     },
     "012860": {
       "code": "012860",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0.35,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.35,
+      "ok": true
     },
     "050025": {
       "code": "050025",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于50万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 7,
+      "annualTotal": 0.8,
+      "ok": true
     },
     "006075": {
       "code": "006075",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0.35,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.15,
+      "ok": true
     },
     "018738": {
       "code": "018738",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0.01,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.81,
+      "ok": true
     },
     "007721": {
       "code": "007721",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 0.1,
+      "purchaseOrig": 1,
+      "purchaseTier": "小于500万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.8,
+      "ok": true
     },
     "007722": {
       "code": "007722",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0.25,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.05,
+      "ok": true
     },
     "022523": {
       "code": "022523",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0.25,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 4,
+      "annualTotal": 1.05,
+      "ok": true
     },
     "096001": {
       "code": "096001",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 1,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 0.15,
+      "purchaseOrig": 1.5,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 6,
+      "annualTotal": 1.2,
+      "ok": true
     },
     "008401": {
       "code": "008401",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 1,
+      "custody": 0.2,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.5,
+      "ok": true
     },
     "017028": {
       "code": "017028",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.1,
+      "purchaseOrig": 1,
+      "purchaseTier": "小于50万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 4,
+      "annualTotal": 0.75,
+      "ok": true
     },
     "017030": {
       "code": "017030",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.15,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.05,
+      "ok": true
     },
     "017641": {
       "code": "017641",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于50万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 7,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "019305": {
       "code": "019305",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.95,
+      "ok": true
     },
     "018064": {
       "code": "018064",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于100万元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.75,
+      "ok": true
     },
     "018065": {
       "code": "018065",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.15,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.05,
+      "ok": true
     },
     "003718": {
       "code": "003718",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 0.12,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于20万美元",
+      "purchaseDiscount": 0.1,
+      "purchaseTierCount": 7,
+      "annualTotal": 1,
+      "ok": true
     },
     "012861": {
       "code": "012861",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0.35,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.35,
+      "ok": true
     },
     "013425": {
       "code": "013425",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 1.2,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于10万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 7,
+      "annualTotal": 0.8,
+      "ok": true
     },
     "013499": {
       "code": "013499",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.2,
+      "sales": 0.35,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.15,
+      "ok": true
     },
     "013404": {
       "code": "013404",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 1,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 1.5,
+      "purchaseOrig": 1.5,
+      "purchaseTier": "小于20万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 6,
+      "annualTotal": 1.2,
+      "ok": true
     },
     "015545": {
       "code": "015545",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 1,
+      "custody": 0.2,
+      "sales": 0.3,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.5,
+      "ok": true
     },
     "017642": {
       "code": "017642",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 1.2,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于10万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 7,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "017643": {
       "code": "017643",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.5,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 1.2,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于10万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 7,
+      "annualTotal": 0.65,
+      "ok": true
     },
     "018066": {
       "code": "018066",
-      "ok": false,
-      "error": "fetch failed"
+      "mgmt": 0.6,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 1.2,
+      "purchaseOrig": 1.2,
+      "purchaseTier": "小于20万美元",
+      "purchaseDiscount": 1,
+      "purchaseTierCount": 5,
+      "annualTotal": 0.75,
+      "ok": true
     }
   }
 }
