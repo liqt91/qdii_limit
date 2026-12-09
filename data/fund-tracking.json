@@ -1,16 +1,16 @@
 {
   "updatedAt": "2026-12-09",
-  "asOf": "2026-12-07",
+  "asOf": "2026-12-08",
   "asOfSet": [
-    "2026-12-07"
+    "2026-12-08"
   ],
   "codes": {
     "160213": {
       "code": "160213",
       "index": "纳斯达克100指数",
-      "trackingError": 1.11,
+      "trackingError": 1.1,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -19,16 +19,16 @@
       "index": "标准普尔500指数",
       "trackingError": 1.23,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "161130": {
       "code": "161130",
       "index": "纳斯达克100指数",
-      "trackingError": 1.56,
+      "trackingError": 1.55,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -37,7 +37,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.01,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -46,16 +46,16 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.28,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "019736": {
       "code": "019736",
       "index": "纳斯达克100指数",
-      "trackingError": 1.85,
+      "trackingError": 1.84,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -64,7 +64,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.85,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -73,7 +73,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.03,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -82,7 +82,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.03,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -91,7 +91,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.28,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -100,7 +100,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.28,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -109,7 +109,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.36,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -118,7 +118,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.36,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -127,7 +127,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.5,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -136,7 +136,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.5,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -145,7 +145,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.5,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -154,7 +154,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.27,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -163,7 +163,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.27,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -172,7 +172,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 0.98,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -181,16 +181,16 @@
       "index": "纳斯达克100指数",
       "trackingError": 0.98,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "019524": {
       "code": "019524",
       "index": "纳斯达克100指数",
-      "trackingError": 1.69,
+      "trackingError": 1.68,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -199,7 +199,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.68,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -208,7 +208,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.68,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -217,7 +217,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.59,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -226,25 +226,25 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.6,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "016057": {
       "code": "016057",
       "index": "纳斯达克100指数",
-      "trackingError": 1.61,
+      "trackingError": 1.6,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "024237": {
       "code": "024237",
       "index": "纳斯达克100指数",
-      "trackingError": 1.61,
+      "trackingError": 1.6,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -253,7 +253,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.01,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -262,7 +262,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.01,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -271,7 +271,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.52,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -280,25 +280,25 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.52,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "018966": {
       "code": "018966",
       "index": "纳斯达克100指数",
-      "trackingError": 1.76,
+      "trackingError": 1.75,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "018967": {
       "code": "018967",
       "index": "纳斯达克100指数",
-      "trackingError": 1.76,
+      "trackingError": 1.75,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -307,7 +307,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.75,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -316,7 +316,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.61,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -325,16 +325,16 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.61,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "021838": {
       "code": "021838",
       "index": "纳斯达克100指数",
-      "trackingError": 1.62,
+      "trackingError": 1.61,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -343,7 +343,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.59,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -352,16 +352,16 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.59,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "012870": {
       "code": "012870",
       "index": "纳斯达克100指数",
-      "trackingError": 1.56,
+      "trackingError": 1.55,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -370,7 +370,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -379,7 +379,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -388,7 +388,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.1,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -397,7 +397,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.08,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -406,7 +406,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.17,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -415,14 +415,14 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.17,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "019738": {
       "code": "019738",
       "index": "纳斯达克100指数",
-      "trackingError": 1.85,
+      "trackingError": 1.84,
       "peerError": 2.38,
       "asOf": null,
       "isIndexFund": true,
@@ -431,7 +431,7 @@
     "019739": {
       "code": "019739",
       "index": "纳斯达克100指数",
-      "trackingError": 1.85,
+      "trackingError": 1.84,
       "peerError": 2.38,
       "asOf": null,
       "isIndexFund": true,
@@ -442,16 +442,16 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.3,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "016058": {
       "code": "016058",
       "index": "纳斯达克100指数",
-      "trackingError": 1.31,
+      "trackingError": 1.3,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -460,7 +460,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 0.31,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -469,7 +469,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 0.31,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -478,7 +478,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 0.3,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -487,7 +487,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 0.3,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -496,7 +496,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.3,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -505,7 +505,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.44,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -514,7 +514,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.52,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -523,7 +523,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.33,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -532,7 +532,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.34,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -541,25 +541,25 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.25,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "012871": {
       "code": "012871",
       "index": "纳斯达克100指数",
-      "trackingError": 1.25,
+      "trackingError": 1.24,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "012860": {
       "code": "012860",
       "index": "标准普尔500指数",
-      "trackingError": 1.24,
+      "trackingError": 1.23,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -568,7 +568,7 @@
       "index": "标准普尔500指数",
       "trackingError": 1.27,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -577,7 +577,7 @@
       "index": "标准普尔500指数",
       "trackingError": 1.27,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -586,7 +586,7 @@
       "index": "标准普尔500指数",
       "trackingError": 1.27,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -622,16 +622,16 @@
       "index": "S&P 500 EQUAL WEIGHTED TOTAL RETURN",
       "trackingError": 1.49,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "008401": {
       "code": "008401",
       "index": "S&P 500 EQUAL WEIGHTED TOTAL RETURN",
-      "trackingError": 1.49,
+      "trackingError": 1.48,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -640,7 +640,7 @@
       "index": "标准普尔500指数",
       "trackingError": 1.26,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -649,7 +649,7 @@
       "index": "标准普尔500指数",
       "trackingError": 1.26,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -658,7 +658,7 @@
       "index": "标准普尔500指数",
       "trackingError": 1.58,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -667,16 +667,16 @@
       "index": "标准普尔500指数",
       "trackingError": 1.59,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
     "018064": {
       "code": "018064",
       "index": "标准普尔500指数",
-      "trackingError": 2.22,
+      "trackingError": 2.21,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -685,7 +685,7 @@
       "index": "标准普尔500指数",
       "trackingError": 2.22,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -694,7 +694,7 @@
       "index": "标准普尔500指数",
       "trackingError": 0.86,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -703,7 +703,7 @@
       "index": "标准普尔500指数",
       "trackingError": 0.86,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -712,7 +712,7 @@
       "index": "标准普尔500指数",
       "trackingError": 0.76,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -721,7 +721,7 @@
       "index": "标准普尔500指数",
       "trackingError": 0.76,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -730,7 +730,7 @@
       "index": "S&P 500 EQUAL WEIGHTED TOTAL RETURN",
       "trackingError": 1.18,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -739,7 +739,7 @@
       "index": "S&P 500 EQUAL WEIGHTED TOTAL RETURN",
       "trackingError": 1.19,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -748,7 +748,7 @@
       "index": "标准普尔500指数",
       "trackingError": 1.28,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -757,7 +757,7 @@
       "index": "标准普尔500指数",
       "trackingError": 1.28,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     },
@@ -766,7 +766,7 @@
       "index": "标准普尔500指数",
       "trackingError": 0.77,
       "peerError": 2.38,
-      "asOf": "2026-12-07",
+      "asOf": "2026-12-08",
       "isIndexFund": true,
       "ok": true
     }
