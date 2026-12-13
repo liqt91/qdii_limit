@@ -1,32 +1,14 @@
 {
-  "date": "2026-12-11",
-  "fetchedAt": "2026-12-11T14:30:13+08:00",
-  "slot": "close",
+  "date": "2026-12-14",
+  "fetchedAt": "2026-12-14T07:50:10+08:00",
+  "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-12-11T09:40:11+08:00",
-      "time": "09:40",
-      "opened": 8,
-      "total": 135,
-      "families": 17,
-      "changed": null,
-      "byIndex": {
-        "标普500": {
-          "opened": 2,
-          "total": 120,
-          "families": 7,
-          "degraded": false,
-          "changed": null
-        }
-      }
-    },
-    {
-      "slot": "close",
-      "at": "2026-12-11T14:30:13+08:00",
-      "time": "14:30",
-      "opened": 8,
-      "total": 135,
+      "at": "2026-12-14T07:50:10+08:00",
+      "time": "07:50",
+      "opened": 9,
+      "total": 145,
       "families": 17,
       "changed": null,
       "byIndex": {
@@ -89,7 +71,7 @@
         {
           "code": "031065",
           "name": "建信纳斯达克100指数(QDII)T人民币",
-          "status": "UNKNOWN",
+          "status": "STOPPED",
           "limit": null,
           "type": "指数型-海外股票"
         },
@@ -168,7 +150,7 @@
           {
             "code": "031065",
             "name": "建信纳斯达克100指数(QDII)T人民币",
-            "status": "UNKNOWN",
+            "status": "STOPPED",
             "limit": null,
             "type": "指数型-海外股票"
           },
@@ -228,7 +210,7 @@
   "ms": {
     "available": true,
     "checked": 83,
-    "agree": 71,
+    "agree": 70,
     "mismatch": [
       {
         "code": "021000",
@@ -261,6 +243,17 @@
         "ms": {
           "status": "LIMITED",
           "limit": 200
+        }
+      },
+      {
+        "code": "160213",
+        "page": {
+          "status": "LIMITED",
+          "limit": 10
+        },
+        "ms": {
+          "status": "STOPPED",
+          "limit": null
         }
       },
       {
@@ -320,17 +313,6 @@
       },
       {
         "code": "013404",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 0
-        }
-      },
-      {
-        "code": "015545",
         "page": {
           "status": "STOPPED",
           "limit": null
