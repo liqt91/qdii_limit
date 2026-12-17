@@ -1,38 +1,20 @@
 {
-  "date": "2026-12-17",
-  "fetchedAt": "2026-12-17T14:30:16+08:00",
-  "slot": "close",
+  "date": "2026-12-18",
+  "fetchedAt": "2026-12-18T07:50:17+08:00",
+  "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-12-17T09:40:15+08:00",
-      "time": "09:40",
-      "opened": 9,
-      "total": 145,
+      "at": "2026-12-18T07:50:17+08:00",
+      "time": "07:50",
+      "opened": 8,
+      "total": 125,
       "families": 17,
       "changed": null,
       "byIndex": {
         "标普500": {
-          "opened": 2,
-          "total": 120,
-          "families": 7,
-          "degraded": false,
-          "changed": null
-        }
-      }
-    },
-    {
-      "slot": "close",
-      "at": "2026-12-17T14:30:16+08:00",
-      "time": "14:30",
-      "opened": 9,
-      "total": 145,
-      "families": 17,
-      "changed": null,
-      "byIndex": {
-        "标普500": {
-          "opened": 2,
-          "total": 120,
+          "opened": 1,
+          "total": 100,
           "families": 7,
           "degraded": false,
           "changed": null
@@ -228,8 +210,30 @@
   "ms": {
     "available": true,
     "checked": 83,
-    "agree": 71,
+    "agree": 67,
     "mismatch": [
+      {
+        "code": "019172",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
+      {
+        "code": "019173",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
       {
         "code": "021000",
         "page": {
@@ -316,28 +320,6 @@
         "ms": {
           "status": "LIMITED",
           "limit": 100
-        }
-      },
-      {
-        "code": "013404",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 0
-        }
-      },
-      {
-        "code": "015545",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 0
         }
       }
     ]
