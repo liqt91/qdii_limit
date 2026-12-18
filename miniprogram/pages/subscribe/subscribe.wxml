@@ -22,8 +22,4 @@
     {{busy ? '处理中…' : '+1 次通知'}}
   </view>
   <view class="msg {{quotaMsg ? 'is-err' : ''}}">{{quotaMsg}}</view>
-
-  <view class="foot">
-    <view class="foot-line">推送只写「今天几家开门、能买多少」。不收集手机号、定位等信息。</view>
-  </view>
 </view>
