@@ -40,8 +40,10 @@ const BUNDLE_JS = path.join(ROOT, 'miniprogram', 'data', 'bundle.js');
 
 const CHECK_ONLY = process.argv.includes('--check');
 
-// 小程序只服务纳指（与 src/data/loader.ts 的 NDX 逐字一致）
+// 小程序服务两个指数（与 src/data/loader.ts 的 NDX / SP500 逐字一致）。
+// 一份 bundle 装两份份额，每份额带 indexKey，客户端按 tab 过滤。
 const NDX = '纳斯达克100';
+const SP500 = '标普500';
 
 /* ── 读取源数据 ─────────────────────────────────────────────── */
 
@@ -156,11 +158,11 @@ function dayInfo(date) {
 /* ── 组装 ───────────────────────────────────────────────────── */
 
 function build() {
-  // ★ 小程序是「纳指额度」的只读壳，只装纳指份额。
-  //   funds.json 里另有标普500（有自己的网页分站），不在这里过滤的话，
-  //   bundle 会多 25 个份额，且首屏「N 家开门」直接从 17 变 24——小程序没有任何位置解释这个数。
+  // 小程序装两个指数（tab：纳指 / 标普）。每份额带 indexKey，由 store.assemble 按 tab 过滤。
+  // ★ 首屏「N 家开门」必须按 indexKey 过滤后再算——不过滤会把标普的组混进纳指，
+  //   数字从 17 变 24，而那一页没有任何位置解释这多出来的 7 家。
   const allFunds = readJson('funds.json', { funds: [] }).funds || [];
-  const funds = allFunds.filter((f) => f.indexKey === NDX);
+  const funds = allFunds.filter((f) => f.indexKey === NDX || f.indexKey === SP500);
   const history = readJson('history.json', {});
   const meta = readJson('fund-meta.json', {});
   const annRaw = readJson('announcements.json', { codes: {} });
@@ -208,6 +210,7 @@ function build() {
       const ov = overrides[code] || {};
       shares.push({
         code,
+        indexKey: f.indexKey,
         name: meta[code]?.name || `${f.company}${f.baseName}${f.currency === 'USD' ? '美元' : ''}${c.cls}类`,
         company: f.company,
         baseName: f.baseName,
@@ -255,7 +258,14 @@ function build() {
   // 摘要：给云函数「每日推送」用——它不需要整个 bundle，只要能填进模板的那句话。
   // 这里算一遍首屏口径（与 miniprogram/utils/store.js 的 assemble 独立实现，
   // 两者由 scripts/mp-check.mjs 交叉验证：数字必须完全相等）。
-  const summary = buildSummary({ shares, prevDate, snapDate, fetchMeta, time });
+  // 每个指数各算一份摘要。NDX 那份保留在 summary（历史字段，门禁与云函数都读它）；
+  // summaries 是两家的完整版，推送/标普页按 indexKey 取。
+  const summaries = {};
+  for (const key of [NDX, SP500]) {
+    const own = shares.filter((s) => s.indexKey === key);
+    if (own.length) summaries[key] = buildSummary({ shares: own, prevDate, snapDate, fetchMeta, time });
+  }
+  const summary = summaries[NDX] || null;
 
   return {
     generatedAt: fetchMeta?.fetchedAt || new Date().toISOString(),
@@ -263,6 +273,7 @@ function build() {
     prevDate,
     fetch: { time, slot: fetchMeta?.slot || null },
     summary,
+    summaries,
     shares,
     announcements,
     calendar,

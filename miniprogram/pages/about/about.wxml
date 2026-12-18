@@ -72,7 +72,7 @@
     </view>
     <view class="about-row">
       <text class="about-k">隐私</text>
-      <text class="about-v">不收集手机号、定位等信息。订阅只保存你主动填的邮箱；微信通知只记推送次数。</text>
+      <text class="about-v">不收集手机号、定位等信息。微信通知只记推送次数，不在小程序里收邮箱。</text>
     </view>
   </view>
 

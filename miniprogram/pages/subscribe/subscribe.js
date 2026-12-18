@@ -1,14 +1,13 @@
 const config = require('../../config.js');
 
 /**
- * 订阅页。
+ * 订阅页：微信订阅通知一条通道。
  *
- * 两条通道，各有各的门槛：
- *   1. 微信订阅通知：平台规则是「一次授权 = 一条消息」，所以这里用「攒次数」的办法——
- *      用户每点一次按钮就多攒一条发送额度，攒够 N 次就能推 N 天。次数存在云函数侧
- *      （云数据库），本地不存（换设备、清缓存都会丢）。
- *   2. 邮箱订阅：与网页版同一套名单（EdgeOne KV）。小程序端不直连——那需要把域名
- *      配进 request 合法域名，而域名得先完成 ICP 备案；改由云函数转发，绕开这个限制。
+ * 平台规则是「一次授权 = 一条消息」。所以这里用攒次数的办法：
+ * 每点一次按钮就请求一次订阅授权，用户允许了才记一条发送额度；攒够 N 次就能推 N 天。
+ * 次数存在云数据库（换设备、清缓存都不丢），由云函数 notify 管理。
+ *
+ * ★ 没有邮箱订阅——q 明确要求小程序只做微信通知。
  */
 Page({
   data: {
@@ -17,9 +16,6 @@ Page({
     quota: null,
     quotaMsg: '',
     busy: false,
-    email: '',
-    emailMsg: '',
-    emailState: '',
   },
 
   onLoad() {
@@ -66,6 +62,10 @@ Page({
   /** 攒一次发送额度：先请求订阅授权，用户允许了才记次数 */
   addQuota() {
     if (this.data.busy) return;
+    if (!config.CLOUD_ENV) {
+      this.setData({ quotaMsg: '还没开通云开发环境（config.js 的 CLOUD_ENV）' });
+      return;
+    }
     if (!config.SUBSCRIBE_TEMPLATE_ID) {
       this.setData({ quotaMsg: '还没配置订阅消息模板（config.js 的 SUBSCRIBE_TEMPLATE_ID）' });
       return;
@@ -79,7 +79,9 @@ Page({
         if (state !== 'accept') {
           this.setData({
             busy: false,
-            quotaMsg: state === 'reject' ? '你拒绝了通知授权，之后不会再弹窗。可在「设置-小程序-通知」里重新打开。' : '这次没有授权成功。',
+            quotaMsg: state === 'reject'
+              ? '你拒绝了通知授权，之后不会再弹窗。可在「设置-小程序-通知」里重新打开。'
+              : '这次没有授权成功。',
           });
           return;
         }
@@ -89,7 +91,7 @@ Page({
             this.setData({
               busy: false,
               quota: typeof rr.quota === 'number' ? rr.quota : this.data.quota,
-              quotaMsg: '',
+              quotaMsg: rr.capped ? '已到上限，攒太多了用不完。' : '',
             });
           })
           .catch((e) => {
@@ -100,35 +102,5 @@ Page({
         this.setData({ busy: false, quotaMsg: '请求授权失败：' + (e && e.errMsg ? e.errMsg : e) });
       },
     });
-  },
-
-  onEmailInput(e) {
-    this.setData({ email: e.detail.value, emailMsg: '', emailState: '' });
-  },
-
-  subscribeEmail() {
-    const email = (this.data.email || '').trim();
-    if (!email) {
-      this.setData({ emailMsg: '请填邮箱', emailState: 'err' });
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      this.setData({ emailMsg: '这个邮箱地址看起来不太对', emailState: 'err' });
-      return;
-    }
-    this.setData({ busy: true, emailMsg: '正在提交…', emailState: '' });
-    this.call('subscribe-email', { email: email })
-      .then((r) => {
-        const rr = r && r.result ? r.result : {};
-        this.setData({
-          busy: false,
-          emailMsg: rr.ok ? '已提交。若要求确认，请去邮箱点一下确认链接。' : rr.error || '提交失败',
-          emailState: rr.ok ? 'ok' : 'err',
-          email: rr.ok ? '' : this.data.email,
-        });
-      })
-      .catch((e) => {
-        this.setData({ busy: false, emailMsg: '提交失败：' + (e && e.message ? e.message : e), emailState: 'err' });
-      });
   },
 });

@@ -4,7 +4,7 @@
   <view wx:if="{{!ready}}" class="empty">正在载入…</view>
 
   <view wx:elif="{{empty}}" class="empty">
-    暂时没有数据。打开一次网页版（ndx.liqt91.top）确认站点正常后再试。
+    暂时没有数据。打开一次网页版（qdii.liqt91.top/ndx100）确认站点正常后再试。
   </view>
 
   <block wx:else>

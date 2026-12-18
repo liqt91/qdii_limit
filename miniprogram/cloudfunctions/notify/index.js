@@ -1,19 +1,31 @@
 /**
  * 云函数：订阅消息额度与每日推送
  *
- * 两个动作：
- *   action=query    查当前用户还剩几次推送额度
- *   action=add      攒额度（用户每点一次「+1 次通知」调一次，count 累加）
- *   action=dispatch 每日推送：给所有额度 > 0 的用户发一条订阅消息，发一条扣一次
+ * 动作：
+ *   action=query     查当前用户还剩几次推送额度（要用户上下文）
+ *   action=add       攒额度（用户点一次「+1 次通知」= 一次授权 = 一条）
+ *   action=test      自检：读线上 bundle + 渲染模板数据，不发消息、不扣额度
+ *   action=dispatch  每日推送：给所有额度 > 0 的用户发一条，发成功才扣一次
  *
  * 额度存在云数据库（不是本地存储）：换设备、清缓存、重新安装都不影响。
  * 发送失败**不扣**额度——用户攒了 50 次结果一次都没发出去，是最坏的体验。
  *
- * 定时触发：dispatch 需要在云开发控制台给本函数配一个定时触发器
- * （每天 14:50 触发一次，对齐抓取的收盘前那次）。开发工具里改 config.json 无效，
- * 触发器要在控制台配。详见 miniprogram/README.md。
+ * ★ 模板配置走环境变量，不在代码里写死模板 ID：
+ *   TPL_ID             订阅消息模板 ID（小程序后台 → 订阅消息 → 公共模板）
+ *   TPL_FIELDS         JSON，模板字段 → 内容类型，例：
+ *                      {"thing1":"headline","thing2":"summary","date3":"date"}
+ *                      内容类型：headline / summary / date / 其他=纯文本
+ *   TPL_STATE          miniprogramState：trial（体验版）/ formal（正式版），默认 trial
+ *   BUNDLE_URL         线上 bundle 地址，默认 https://qdii.liqt91.top/ndx-bundle.json
+ *
+ * ★ 数据不再从云存储下载：bundle 现在由 refresh.yml 推到静态站，云存储那份早就不更新了。
+ *   云函数用 Node 内置 https 拉线上 JSON（云函数出网不受 request 合法域名限制）。
+ *
+ * 定时触发：dispatch 要在云开发控制台给本函数配定时触发器（每天 14:50），
+ * 开发工具里改 config.json 无效。详见 miniprogram/README.md。
  */
 const cloud = require('wx-server-sdk');
+const https = require('https');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
@@ -23,36 +35,113 @@ const _ = db.command;
 const COLLECTION = 'subs';
 const MAX_QUOTA = 60;
 
-/** 订阅消息模板。字段名必须与自己申请模板时选的一致，否则发送会报 47003。 */
 const DISPATCH = {
-  templateId: '',
-  // 例：{ thing1: '事件', date2: '时间', thing3: '内容' }
-  fields: {},
-  miniprogramState: 'formal',
+  templateId: process.env.TPL_ID || '',
+  fields: parseFields(process.env.TPL_FIELDS),
+  miniprogramState: process.env.TPL_STATE || 'trial',
   page: 'pages/index/index',
+  bundleUrl: process.env.BUNDLE_URL || 'https://qdii.liqt91.top/ndx-bundle.json',
 };
 
-async function readSummary() {
+function parseFields(raw) {
+  if (!raw) return {};
   try {
-    const ctx = cloud.getWXContext();
-    const envId = ctx.ENV || '';
-    if (!envId) return null;
-    const res = await cloud.downloadFile({ fileID: `cloud://${envId}/data/bundle.json` });
-    const bundle = JSON.parse(res.fileContent.toString('utf8'));
-    return bundle.summary || null;
+    const v = JSON.parse(raw);
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   } catch (e) {
-    return null;
+    return {};
   }
+}
+
+/** 云函数里拉线上 bundle：Node 内置 https，无第三方依赖，不受 request 合法域名限制。 */
+function fetchBundle(url) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { timeout: 8000 }, (res) => {
+      if (res.statusCode !== 200) {
+        res.resume();
+        reject(new Error('HTTP ' + res.statusCode));
+        return;
+      }
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => {
+        body += chunk;
+        if (body.length > 4 * 1024 * 1024) req.destroy(new Error('bundle 太大'));
+      });
+      res.on('end', () => {
+        try {
+          resolve(JSON.parse(body));
+        } catch (e) {
+          reject(new Error('bundle 不是合法 JSON'));
+        }
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('拉取超时')));
+    req.on('error', reject);
+  });
+}
+
+/** 把两个指数的摘要拼成一条推送文本。summary 是老字段（纳指），summaries 是分指数的。 */
+async function readSummary() {
+  const bundle = await fetchBundle(DISPATCH.bundleUrl);
+  const summaries = bundle.summaries || {};
+  const keys = Object.keys(summaries);
+  if (!keys.length && bundle.summary) return { headline: bundle.summary.headline, text: pushText(bundle.summary) };
+  if (!keys.length) return null;
+  const parts = keys.map((k) => summaries[k]);
+  return {
+    headline: parts[0].headline,
+    text: parts.map(pushText).join('；'),
+    updatedLabel: parts[0].updatedLabel,
+  };
+}
+
+function pushText(s) {
+  return `${s.headline}。${s.summaryDelta || ''}`.trim();
 }
 
 exports.main = async (event) => {
   const action = (event && event.action) || 'query';
 
+  // ── 自检：不发消息、不扣额度，验证模板配置 + 线上数据 + 字段渲染都通 ──
+  if (action === 'test') {
+    const out = {
+      ok: false,
+      templateId: DISPATCH.templateId ? '已配置' : '未配置（环境变量 TPL_ID）',
+      fields: Object.keys(DISPATCH.fields),
+      state: DISPATCH.miniprogramState,
+      bundleUrl: DISPATCH.bundleUrl,
+    };
+    if (!DISPATCH.templateId) {
+      out.error = '模板未配置：先在云函数环境变量里设 TPL_ID';
+      return out;
+    }
+    try {
+      const summary = await readSummary();
+      if (!summary) {
+        out.error = '线上 bundle 没有摘要数据';
+        return out;
+      }
+      out.summary = summary.text;
+      out.data = buildData(summary);
+      out.ok = true;
+      return out;
+    } catch (e) {
+      out.error = '拉线上数据失败：' + (e && e.message ? e.message : e);
+      return out;
+    }
+  }
+
   // ── 定时推送：不需要用户上下文 ──
   if (action === 'dispatch') {
-    if (!DISPATCH.templateId) return { ok: false, error: '模板未配置' };
-    const summary = await readSummary();
-    if (!summary) return { ok: false, error: '云存储里没有 bundle.json' };
+    if (!DISPATCH.templateId) return { ok: false, error: '模板未配置（环境变量 TPL_ID）' };
+    let summary;
+    try {
+      summary = await readSummary();
+    } catch (e) {
+      return { ok: false, error: '拉线上数据失败：' + (e && e.message ? e.message : e) };
+    }
+    if (!summary) return { ok: false, error: '线上 bundle 没有摘要数据' };
 
     let sent = 0;
     let failed = 0;
@@ -133,23 +222,27 @@ exports.main = async (event) => {
 
 /**
  * 把摘要填进模板字段。
- * 模板字段名由申请模板时选定，这里按 DISPATCH.fields 的映射填空；
- * 没配映射就退化成一句纯文本（text 类型的模板）。
+ * 字段名由申请的模板决定，用环境变量 TPL_FIELDS 映射；没配映射就按 thing1 猜。
+ * 字段名对不上会报 47003——那是模板配错了，不是数据问题——不扣额度，改好重试即可。
  */
 function buildData(summary) {
-  const text = `${summary.headline}。${summary.summaryDelta || ''}`.trim();
+  const text = summary.text || `${summary.headline}。`.trim();
   const data = {};
   for (const key of Object.keys(DISPATCH.fields)) {
     const kind = DISPATCH.fields[key];
-    if (kind === 'headline') data[key] = { value: summary.headline };
-    else if (kind === 'summary') data[key] = { value: summary.summaryDelta || '—' };
-    else if (kind === 'date') data[key] = { value: summary.updatedLabel };
-    else data[key] = { value: text.slice(0, 20) };
+    if (kind === 'headline') data[key] = { value: cut(summary.headline, 20) };
+    else if (kind === 'summary') data[key] = { value: cut(text, 20) };
+    else if (kind === 'date') data[key] = { value: summary.updatedLabel || '今日' };
+    else data[key] = { value: cut(text, 20) };
   }
   if (!Object.keys(data).length) {
-    // 没配字段映射：只能按最常见的 thing1 猜。字段名对不上会报 47003，
-    // 那种情况是模板配错了，不是数据问题——不扣额度，重试即可。
-    data.thing1 = { value: text.slice(0, 20) };
+    data.thing1 = { value: cut(text, 20) };
   }
   return data;
+}
+
+/** 微信 thing 类型字段最多 20 个字符，超了会报 47003。 */
+function cut(s, n) {
+  const str = String(s == null ? '' : s);
+  return str.length > n ? str.slice(0, n - 1) + '…' : str;
 }

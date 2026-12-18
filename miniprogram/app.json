@@ -1,8 +1,9 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/calendar/calendar",
+    "pages/sp500/sp500",
     "pages/subscribe/subscribe",
+    "pages/calendar/calendar",
     "pages/about/about",
     "pages/detail/detail"
   ],
@@ -20,10 +21,9 @@
     "backgroundColor": "#fcfbf6",
     "borderStyle": "black",
     "list": [
-      { "pagePath": "pages/index/index", "text": "额度" },
-      { "pagePath": "pages/calendar/calendar", "text": "日历" },
-      { "pagePath": "pages/subscribe/subscribe", "text": "订阅" },
-      { "pagePath": "pages/about/about", "text": "关于" }
+      { "pagePath": "pages/index/index", "text": "纳指" },
+      { "pagePath": "pages/sp500/sp500", "text": "标普" },
+      { "pagePath": "pages/subscribe/subscribe", "text": "订阅" }
     ]
   },
   "style": "v2",

@@ -178,23 +178,28 @@ if (fs.existsSync(bundlePath)) {
     `bundle 数据日 ${bundle.snapDate} == fetch-meta.date ${fetchMeta.date}`
   );
   const funds = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'funds.json'), 'utf8'));
-  // 小程序只装纳指：分母也必须是纳指的份额数（不是 funds.json 全部）。
-  // 写成等值断言而不是「<=」——多装一个标普500 份额也该红，那会让首屏组数悄悄变化。
-  const expectShares = funds.funds
-    .filter((f) => f.indexKey === '纳斯达克100')
-    .reduce((a, f) => a + f.codes.length, 0);
+  // 两个指数各一份，每份额必须带 indexKey（客户端按它过滤，漏标会串到别的 tab）。
+  // 等值断言：少装一个份额也该红——首屏「N 家开门」会跟着变。
+  const expectBy = {};
+  for (const f of funds.funds) {
+    if (f.indexKey !== '纳斯达克100' && f.indexKey !== '标普500') continue;
+    expectBy[f.indexKey] = (expectBy[f.indexKey] || 0) + f.codes.length;
+  }
+  const expectTotal = Object.values(expectBy).reduce((a, b) => a + b, 0);
   assert(
-    bundle.shares.length === expectShares,
-    `bundle 份额数 ${bundle.shares.length} == 纳指在 funds.json 的 ${expectShares}`
+    bundle.shares.length === expectTotal,
+    `bundle 份额数 ${bundle.shares.length} == 两指数合计 ${expectTotal}`
   );
-  // 反向契约：标普500 的份额一个都不能进小程序 bundle（bundle 是纳指壳）
-  const inBundle = new Set(bundle.shares.map((s) => s.code));
-  const sp500Codes = funds.funds
-    .filter((f) => f.indexKey === '标普500')
-    .flatMap((f) => f.codes.map((c) => c.code));
+  for (const [key, expect] of Object.entries(expectBy)) {
+    const got = bundle.shares.filter((s) => s.indexKey === key);
+    assert(got.length === expect, `${key} 份额 ${got.length} == funds.json 的 ${expect}`);
+  }
+  const badKey = bundle.shares.filter((s) => s.indexKey !== '纳斯达克100' && s.indexKey !== '标普500');
+  assert(badKey.length === 0, `所有份额的 indexKey 都是纳指或标普（异常 ${badKey.length} 个）`);
+  // 分指数摘要：两家都必须有，推送/门禁按它取，缺失会让推送读到空文案
   assert(
-    sp500Codes.length > 0 && sp500Codes.every((c) => !inBundle.has(c)),
-    `标普500 的 ${sp500Codes.length} 个份额都不在小程序 bundle 里`
+    !!(bundle.summaries && bundle.summaries['纳斯达克100'] && bundle.summaries['标普500']),
+    'summaries 同时含纳指与标普两份摘要'
   );
 }
 
@@ -235,8 +240,60 @@ if (bundle) {
     } else {
       bad('fetch-meta.json 里没有 runs 记录，无法做第三方交叉验证');
     }
+
+    // 标普页：按 SP500_KEY 装配必须给出自己的一组数（不能串到纳指）。
+    const sp = store.assemble(store.readBundled(), store.SP500_KEY);
+    assert(!!sp, '标普500 页 assemble 能跑通');
+    if (sp) {
+      const ss = bundle.summaries && bundle.summaries['标普500'];
+      assert(!!ss, '标普500 摘要存在');
+      if (ss) {
+        assert(sp.opened === ss.opened, `标普开门组数一致：小程序 ${sp.opened} / Node ${ss.opened}`);
+        assert(sp.total === ss.total, `标普可投总额一致：小程序 ${sp.total} / Node ${ss.total}`);
+        assert(sp.monitored === ss.monitored, `标普监控组数一致：小程序 ${sp.monitored} / Node ${ss.monitored}`);
+      }
+      assert(sp.monitored !== assembled.monitored, '标普与纳指的组数不同（未按 indexKey 分家）');
+    }
   }
 }
+
+/* ── 5b. 导航与订阅形态 ─────────────────────────────────────── */
+section('5b. 导航与订阅形态');
+
+if (appJson) {
+  const tabs = (appJson.tabBar && appJson.tabBar.list) || [];
+  const tabTexts = tabs.map((t) => t.text).join(',');
+  assert(tabTexts === '纳指,标普,订阅', `tabBar 恰好三项：纳指,标普,订阅（实际 ${tabTexts}）`);
+  const tabPaths = tabs.map((t) => t.pagePath);
+  assert(tabPaths.includes('pages/sp500/sp500'), '标普 tab 指向 pages/sp500/sp500');
+  assert(!tabPaths.includes('pages/calendar/calendar'), '日历已移出 tabBar');
+  assert(!tabPaths.includes('pages/about/about'), '关于已移出 tabBar');
+}
+
+// 页面必须用各自的 indexKey 装配——只看 store.js 的行为抓不到「页面传错 key」。
+const spPageJs = fs.readFileSync(path.join(MP, 'pages', 'sp500', 'sp500.js'), 'utf8');
+assert(
+  /store\.assemble\(raw,\s*store\.SP500_KEY\)/.test(spPageJs),
+  '标普页按 SP500_KEY 装配（不是默认纳指）'
+);
+const idxPageJs = fs.readFileSync(path.join(MP, 'pages', 'index', 'index.js'), 'utf8');
+assert(
+  /store\.assemble\(raw\)/.test(idxPageJs),
+  '纳指页按默认 key 装配'
+);
+
+const subJs = fs.readFileSync(path.join(MP, 'pages', 'subscribe', 'subscribe.js'), 'utf8');
+const subWxml = fs.readFileSync(path.join(MP, 'pages', 'subscribe', 'subscribe.wxml'), 'utf8');
+assert(!/email/i.test(subJs) && !/邮箱/.test(subWxml), '订阅页没有邮箱订阅（JS 与 WXML 都不含）');
+assert(/wx\.requestSubscribeMessage\s*\(/.test(subJs), '订阅页接了 wx.requestSubscribeMessage');
+assert(/action:\s*['"]add['"]/.test(subJs), '订阅页授权成功后 notify add 记账');
+
+const notifyJs = fs.readFileSync(path.join(MP, 'cloudfunctions', 'notify', 'index.js'), 'utf8');
+assert(!/downloadFile/.test(notifyJs), 'notify 不再从云 storage 下载 bundle（死路径）');
+assert(/https\.get/.test(notifyJs), 'notify 用 https 拉线上 bundle');
+assert(/action === ['"]test['"]/.test(notifyJs), 'notify 有 test 自检动作');
+assert(/TPL_ID/.test(notifyJs), 'notify 模板 ID 走环境变量 TPL_ID');
+assert(/quota: _\.inc\(-1\)/.test(notifyJs), '发送成功后才扣额度');
 
 /* ── 6. 合规自检 ────────────────────────────────────────────── */
 section('6. 合规自检');

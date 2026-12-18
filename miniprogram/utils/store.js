@@ -249,8 +249,15 @@ function isTradingDay(date, holidays) {
  * 装配放在客户端做（而不是在抓取脚本里算好），是为了让「今天休市吗」「数据过期了吗」
  * 这类判断跟着设备当前日期走——静态站靠客户端脚本做同一件事。
  */
-function assemble(raw) {
+function assemble(raw, indexKey) {
   if (!raw || !raw.shares || !raw.shares.length) return null;
+  // 一份 bundle 装两个指数，按 indexKey 过滤后再算首屏、分组与变化。
+  // 不传 indexKey = 纳指（历史默认，兼容关于页/门禁的调用）。
+  var boardKey = indexKey || '纳斯达克100';
+  var allShares = raw.shares.filter(function (s) {
+    return s.indexKey === boardKey;
+  });
+  if (!allShares.length) return null;
 
   var today = fmt.todayCST();
   var holidays = raw.holidays || [];
@@ -261,8 +268,8 @@ function assemble(raw) {
   // 分组
   var map = {};
   var order = [];
-  for (var i = 0; i < raw.shares.length; i++) {
-    var s = raw.shares[i];
+  for (var i = 0; i < allShares.length; i++) {
+    var s = allShares[i];
     var key = s.company + '|' + s.baseName + '|' + s.currency;
     if (!map[key]) {
       map[key] = { key: key, company: s.company, baseName: s.baseName, currency: s.currency, shares: [] };
@@ -357,9 +364,9 @@ function assemble(raw) {
       for (var si = 0; si < cnyFamilies[ci].shares.length; si++) {
         var share = cnyFamilies[ci].shares[si];
         var full = null;
-        for (var fi = 0; fi < raw.shares.length; fi++) {
-          if (raw.shares[fi].code === share.code) {
-            full = raw.shares[fi];
+        for (var fi = 0; fi < allShares.length; fi++) {
+          if (allShares[fi].code === share.code) {
+            full = allShares[fi];
             break;
           }
         }
@@ -482,6 +489,8 @@ function headlineParts(text) {
 }
 
 module.exports = {
+  NDX_KEY: '纳斯达克100',
+  SP500_KEY: '标普500',
   assemble: assemble,
   loadCached: loadCached,
   fetchRemote: fetchRemote,

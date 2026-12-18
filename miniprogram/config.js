@@ -5,22 +5,22 @@
  * 小程序冷启动用 wx.request 拉它，失败回落缓存/包内数据——不需要云开发。
  * 需在小程序后台把 qdii.liqt91.top 加进 request 合法域名（一次性、免费）。
  *
- * 订阅消息模板 ID：SUBSCRIBE_TEMPLATE_ID 留空时订阅按钮提示「未配置」；
- * 邮箱订阅走 API_SUBSCRIBE/API_UNSUBSCRIBE。订阅次数走云函数（CLOUD_ENV 留空=未启用，
- * 与本次数据接入无关，保留占位避免订阅页逻辑改动）。
+ * 微信推送（订阅消息）需要三个值，缺一不可：
+ *   1. CLOUD_ENV             云开发环境 ID（小程序 → 云开发 → 设置）
+ *   2. SUBSCRIBE_TEMPLATE_ID 订阅消息模板 ID（后台 → 订阅消息 → 公共模板）
+ *   3. 云函数 notify 的环境变量 TPL_ID / TPL_FIELDS（见该函数头部与 README）
+ * 留空时订阅页会明确提示「未配置」，不会假装成功。
+ * ★ 小程序没有邮箱订阅——q 明确要求只做微信通知。
  */
 module.exports = {
   /** 每日刷新的 bundle（静态 JSON，与域名同站），小程序数据源 */
   API_BUNDLE: 'https://qdii.liqt91.top/ndx-bundle.json',
 
-  /** 订阅次数的云开发环境；留空=该能力未启用（不在本次数据接入范围） */
+  /** 微信推送的云开发环境 ID；留空=订阅页提示未配置 */
   CLOUD_ENV: '',
 
+  /** 订阅消息模板 ID；留空=订阅页提示未配置 */
   SUBSCRIBE_TEMPLATE_ID: '',
-
-  /** 邮箱订阅接口（由云函数转发，避开小程序的 request 合法域名限制） */
-  API_SUBSCRIBE: 'https://qdii.liqt91.top/api/subscribe',
-  API_UNSUBSCRIBE: 'https://qdii.liqt91.top/api/unsubscribe',
 
   /** 网页版地址：只在「关于」页作为纯文本给出，不做成可点跳转 */
   SITE_URL: 'https://qdii.liqt91.top',
