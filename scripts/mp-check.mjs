@@ -295,17 +295,32 @@ assert(/action === ['"]test['"]/.test(notifyJs), 'notify 有 test 自检动作')
 assert(/TPL_ID/.test(notifyJs), 'notify 模板 ID 走环境变量 TPL_ID');
 assert(/quota: _\.inc\(-1\)/.test(notifyJs), '发送成功后才扣额度');
 
-/* ── 5c. 数据来源标记（真机验证 wx.request 是否被平台放行） ──── */
-section('5c. 数据来源标记');
+/* ── 5c. 数据来源标记与云端取数（真机验证 → 云函数路径） ────── */
+section('5c. 数据来源标记与云端取数');
 
 const storeSrc = fs.readFileSync(path.join(MP, 'utils', 'store.js'), 'utf8');
 assert(/getSource:\s*getSource/.test(storeSrc), 'store 导出 getSource()');
 assert(
-  /online:\s*'线上'/.test(storeSrc) && /cache:\s*'本地缓存'/.test(storeSrc) && /bundled:\s*'包内兜底'/.test(storeSrc),
-  '来源三态文案齐全：线上 / 本地缓存 / 包内兜底'
+  /cloud:\s*'云端'/.test(storeSrc) && /online:\s*'线上'/.test(storeSrc) && /cache:\s*'本地缓存'/.test(storeSrc) && /bundled:\s*'包内兜底'/.test(storeSrc),
+  '来源四态文案齐全：云端 / 线上 / 本地缓存 / 包内兜底'
 );
 assert(/not in domain list/.test(storeSrc) && /域名未放行/.test(storeSrc), '域名被拦有短因映射');
+assert(/FunctionName|FUNCTION_NOT_FOUND/.test(storeSrc) && /云函数未部署/.test(storeSrc), '云函数未部署有短因映射');
 assert(/setSource\('online',\s*''\)/.test(storeSrc), '请求成功时清空失败原因（不留旧标记）');
+assert(/setSource\('cloud',\s*''\)/.test(storeSrc), '云函数取数成功时清空失败原因');
+assert(/fetchLatest:\s*fetchLatest/.test(storeSrc), 'store 导出 fetchLatest()');
+assert(
+  /wx\.cloud\.callFunction\(\{[\s\S]*?name:\s*'notify'[\s\S]*?action:\s*'bundle'/.test(storeSrc),
+  'store 通过云函数 notify(action=bundle) 取线上 bundle'
+);
+assert(/function fetchLatest\(\)[\s\S]*?config\.CLOUD_ENV/.test(storeSrc), '配了 CLOUD_ENV 才走云函数');
+const appJsSrc = fs.readFileSync(path.join(MP, 'app.js'), 'utf8');
+assert(/store\.fetchLatest\(\)/.test(appJsSrc), 'app 启动用 fetchLatest（云函数优先）');
+assert(!/store\.fetchRemote\(\)/.test(appJsSrc), 'app 不再直接调 fetchRemote（真机必被拦）');
+assert(
+  /action === 'bundle'/.test(notifyJs) && /bundle:\s*bundle/.test(notifyJs),
+  'notify 云函数提供 action=bundle 取数动作'
+);
 
 for (const name of ['index', 'sp500']) {
   const js = fs.readFileSync(path.join(MP, 'pages', name, name + '.js'), 'utf8');
@@ -318,12 +333,16 @@ for (const name of ['index', 'sp500']) {
 assert(/\.src-note\s*\{/.test(fs.readFileSync(path.join(MP, 'app.wxss'), 'utf8')), '来源标记有独立样式（灰墨小字，不用色块）');
 
 // 行为层：光看源码字符串抓不到「成功/失败不改状态」，用 mock wx 真跑一遍。
-function loadStoreWithWx(wxMock) {
+function loadStoreWithWx(wxMock, cfgOverride) {
   const target = path.join(MP, 'utils', 'store.js');
   const src = fs.readFileSync(target, 'utf8');
   const module = { exports: {} };
+  const baseReq = makeRequire(target);
+  const req = cfgOverride
+    ? (r) => (r.includes('config.js') ? Object.assign({}, baseReq(r), cfgOverride) : baseReq(r))
+    : baseReq;
   const fn = new Function('require', 'module', 'exports', 'wx', 'getCurrentPages', src);
-  fn(makeRequire(target), module, module.exports, wxMock, () => []);
+  fn(req, module, module.exports, wxMock, () => []);
   return module.exports;
 }
 if (typeof loadStoreWithWx({ getStorageSync: () => null, setStorageSync: () => {}, request: () => {} }).getSource !== 'function') {
@@ -362,6 +381,50 @@ if (typeof loadStoreWithWx({ getStorageSync: () => null, setStorageSync: () => {
   await S3.fetchRemote();
   const s3 = S3.getSource();
   assert(s3.label === '线上' && s3.reason === '', `请求成功 → 线上，且无失败短因（实际 ${s3.label}/${s3.reason}）`);
+
+  // 配了 CLOUD_ENV：走云函数 notify(action=bundle)，不再碰 wx.request
+  const cloudOkWx = {
+    getStorageSync: () => null,
+    setStorageSync: () => {},
+    request: () => { throw new Error('配了 CLOUD_ENV 不该再走 wx.request'); },
+    cloud: {
+      init: () => {},
+      callFunction: (o) => o.success({ result: { ok: true, bundle } }),
+    },
+  };
+  const S4 = loadStoreWithWx(cloudOkWx, { CLOUD_ENV: 'test-env' });
+  if (typeof S4.fetchLatest !== 'function') {
+    bad('store 未导出 fetchLatest()，行为层云端取数验证无法进行');
+  } else {
+  await S4.loadCached();
+  const got4 = await S4.fetchLatest();
+  const s4 = S4.getSource();
+  assert(!!got4, 'fetchLatest 在云函数成功时返回 bundle');
+  assert(s4.label === '云端' && s4.reason === '', `云函数成功 → 云端，且无失败短因（实际 ${s4.label}/${s4.reason}）`);
+
+  const cloudFailWx = {
+    getStorageSync: () => null,
+    setStorageSync: () => {},
+    request: () => { throw new Error('配了 CLOUD_ENV 不该再走 wx.request'); },
+    cloud: {
+      init: () => {},
+      callFunction: (o) => o.fail({ errMsg: 'cloud.callFunction:fail FunctionName parameter could not be found' }),
+    },
+  };
+  const S5 = loadStoreWithWx(cloudFailWx, { CLOUD_ENV: 'test-env' });
+  await S5.loadCached();
+  const got5 = await S5.fetchLatest();
+  const s5 = S5.getSource();
+  assert(got5 === null, '云函数失败时 fetchLatest 返回 null（由调用方回落到缓存/包内）');
+  assert(s5.label === '包内兜底' && s5.reason === '云函数未部署', `云函数未部署 → 包内兜底（云函数未部署）（实际 ${s5.label}/${s5.reason}）`);
+
+  // 未配 CLOUD_ENV：保持原来的静态站直连路径
+  const S6 = loadStoreWithWx(okWx);
+  await S6.loadCached();
+  await S6.fetchLatest();
+  const s6 = S6.getSource();
+  assert(s6.label === '线上' && s6.reason === '', `未配 CLOUD_ENV → fetchLatest 退回静态站直连（实际 ${s6.label}/${s6.reason}）`);
+  }
 }
 
 /* ── 6. 合规自检 ────────────────────────────────────────────── */

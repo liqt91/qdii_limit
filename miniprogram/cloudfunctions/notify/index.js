@@ -103,6 +103,21 @@ function pushText(s) {
 exports.main = async (event) => {
   const action = (event && event.action) || 'query';
 
+  // ── 取数：小程序拉最新 bundle 的水管 ──
+  // 真机 wx.request 被第三方平台的合法域名白名单拦住（2026-12-18 实测「包内兜底」），
+  // wx.cloud.callFunction 走微信私有协议、不占 request 合法域名；云函数出网也不受限，
+  // 所以由本函数 https.get 静态站 bundle 再回传。不经过云存储、不需要 CI 密钥。
+  // 返回体积 ≈ bundle.json（当前 208 KB），远低于云函数返回上限。
+  if (action === 'bundle') {
+    try {
+      const bundle = await fetchBundle(DISPATCH.bundleUrl);
+      if (!bundle || !bundle.shares) return { ok: false, error: '线上 bundle 没有份额数据' };
+      return { ok: true, bundle: bundle, fetchedAt: Date.now() };
+    } catch (e) {
+      return { ok: false, error: '拉线上数据失败：' + (e && e.message ? e.message : e) };
+    }
+  }
+
   // ── 自检：不发消息、不扣额度，验证模板配置 + 线上数据 + 字段渲染都通 ──
   if (action === 'test') {
     const out = {
