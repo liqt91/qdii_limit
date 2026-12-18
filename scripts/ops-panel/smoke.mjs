@@ -4,9 +4,9 @@
 // 做法：用桩替身顶替 GitHub API / raw.githubusercontent / 站点 API / dispatch 脚本 /
 // 日志文件，起真实的面板进程打 HTTP，断言：
 //   1. 页面 HTML 关键锚点（按钮、接口路径）；
-//   2. /api/status 聚合结果（dispatch 槽位、workflow runs、数据新鲜度、订阅数、PAT 剩余天数）；
-//   3. 手动触发：refresh 通、broadcast dry-run 通、broadcast send 无二次确认必须 400；
-//   4. 非法 job / 非法 mode / 未知路由 → 400/404；
+//   2. /api/status 聚合结果（dispatch 三槽位、refresh workflow runs、数据新鲜度、PAT 剩余天数）；
+//   3. 手动触发：refresh 通（本地脚本与 EO 端点两条路）；
+//   4. 非法 job / 未知路由 → 400/404；
 //   5. 主机守卫：PANEL_HOST=0.0.0.0 必须拒绝启动（exit 3）；
 //   6. 状态灯逻辑：dispatch 出现 500 → overall=bad；数据非今日 → overall=warn。
 //
@@ -24,7 +24,7 @@ const HERE = new URL('.', import.meta.url);
 const SERVER_PATH = fileURLToPath(new URL('server.mjs', HERE));
 const IS_WIN = process.platform === 'win32';
 
-// 与 server.mjs 相同的 CST 计算（server  import 有副作用，不能直接引）
+// 与 server.mjs 相同的 CST 计算（server import 有副作用，不能直接引）
 function cstParts(instant) {
   const d = new Date((instant == null ? Date.now() : instant) + 8 * 3600e3);
   const iso = d.toISOString();
@@ -36,7 +36,7 @@ const cstShiftDays = (n) => {
   const t = new Date(Date.UTC(y, m - 1, d + n, 12, 0, 0));
   return t.toISOString().slice(0, 10);
 };
-// 北京hh:mm 对应的 UTC 时刻串（dispatch 日志里存的是 UTC）
+// 北京 hh:mm 对应的 UTC 时刻串（dispatch 日志里存的是 UTC）
 function utcAtCst(dateStr, hhmm) {
   const [y, m, d] = dateStr.split('-').map(Number);
   const t = new Date(Date.UTC(y, m - 1, d, Number(hhmm.slice(0, 2)), Number(hhmm.slice(3)), 1) - 8 * 3600e3);
@@ -67,13 +67,11 @@ async function startStack(opts = {}) {
   const today = cstToday();
   const staleDate = cstShiftDays(-1);
 
-  // dispatch 日志 fixture：今天盘前/早盘各一跳 + 收盘前报一跳，**故意不写 14:30 那条**，
+  // dispatch 日志 fixture：今天盘前/早盘各一跳，**故意不写 14:30 那条**，
   // 用来验证「无记录的槽位记 unknown 而不是 missing」；failStack 把盘前那次换成 500。
-  // 时刻按新调度表（07:50 / 09:40 / 14:30 / 14:45），降级视图按落点归槽。
   const lines = [
     `${utcAtCst(today, '07:50')} refresh.yml -> HTTP ${opts.failRefresh ? 500 : 204}`,
     `${utcAtCst(today, '09:40')} refresh.yml -> HTTP 204`,
-    `${utcAtCst(today, '14:45')} broadcast.yml -> HTTP 204`,
     `${utcAtCst(cstShiftDays(-1), '07:50')} refresh.yml -> HTTP 204`,
   ];
   const dispatchLog = join(dir, 'gh-dispatch.log');
@@ -89,15 +87,11 @@ async function startStack(opts = {}) {
   // mock dispatch 脚本：记录参数、打印 HTTP 204（或 500 变体）
   const argsFile = join(dir, 'mock-args.txt');
   const mockOk = join(dir, IS_WIN ? 'mock-ok.cmd' : 'mock-ok.sh');
-  const mockFail = join(dir, IS_WIN ? 'mock-fail.cmd' : 'mock-fail.sh');
   if (IS_WIN) {
     writeFileSync(mockOk, '@echo off\r\necho %1 %2> "%MOCK_ARGS_FILE%"\r\necho mock %1 HTTP 204\r\nexit /b 0\r\n', 'utf8');
-    writeFileSync(mockFail, '@echo off\r\necho mock %1 HTTP 500\r\nexit /b 1\r\n', 'utf8');
   } else {
     writeFileSync(mockOk, '#!/usr/bin/env bash\necho "$1 ${2:-}" > "${MOCK_ARGS_FILE:?}"\necho "mock $1 HTTP 204"\nexit 0\n', 'utf8');
-    writeFileSync(mockFail, '#!/usr/bin/env bash\necho "mock $1 HTTP 500"\nexit 1\n', 'utf8');
     chmodSync(mockOk, 0o755);
-    chmodSync(mockFail, 0o755);
   }
 
   // 桩：GitHub API
@@ -106,7 +100,6 @@ async function startStack(opts = {}) {
     const u = new URL(req.url, 'http://x');
     ghAuthSeen = req.headers.authorization || '';
     if (u.pathname.endsWith('/actions/workflows/refresh.yml/runs')) return j(res, { workflow_runs: runs() });
-    if (u.pathname.endsWith('/actions/workflows/broadcast.yml/runs')) return j(res, { workflow_runs: runs() });
     if (u.pathname.endsWith('/commits')) return j(res, [commit()]);
     j(res, { error: 'stub 404' }, 404);
   });
@@ -117,15 +110,10 @@ async function startStack(opts = {}) {
     }
     j(res, { error: 'stub 404' }, 404);
   });
-  // 桩：站点（订阅数 + EdgeOne 调度层两个端点）
-  let subsAuthSeen = '';
+  // 桩：站点（EdgeOne 调度层两个端点）
   let eoDispatchSeen = null;
   const site = await startStub((req, res) => {
     const u = new URL(req.url, 'http://x');
-    if (u.pathname === '/api/subscribers') {
-      subsAuthSeen = req.headers.authorization || '';
-      return j(res, { ok: true, count: 7, emails: [] });
-    }
     if (u.pathname === '/api/jobs/status') {
       if (opts.eoDown) return j(res, { ok: false, error: 'kv_not_configured' }, 500);
       return j(res, eoPayload(opts.eoStatus || {}));
@@ -158,7 +146,6 @@ async function startStack(opts = {}) {
       AUDIT_LOG: join(dir, 'audit.log'),
       TOKEN_META: tokenMeta,
       GH_DISPATCH_TOKEN: 'smoke-token',
-      SUBSCRIBERS_TOKEN: 'smoke-subs',
       MOCK_ARGS_FILE: argsFile,
       // 手动触发走 EO 端点的开关：配了就走 https 站点端点（桩），没配走本地脚本
       ...(opts.eoCron ? { EO_CRON_SECRET: 'smoke-eo-secret' } : {}),
@@ -173,19 +160,16 @@ async function startStack(opts = {}) {
 
   const baseUrl = `http://127.0.0.1:${port}`;
   await waitReady(baseUrl);
-  return { dir, baseUrl, panel, panelExit, panelErr: () => panelErr, authSeen: () => ({ gh: ghAuthSeen, subs: subsAuthSeen }), srvs: [gh, raw, site], argsFile, dispatchLog, auditLog: join(dir, 'audit.log'), mockFail, eoDispatchSeen: () => eoDispatchSeen };
+  return { dir, baseUrl, panel, panelExit, panelErr: () => panelErr, authSeen: () => ({ gh: ghAuthSeen }), srvs: [gh, raw, site], argsFile, dispatchLog, auditLog: join(dir, 'audit.log'), eoDispatchSeen: () => eoDispatchSeen };
 }
 
-// EdgeOne /api/jobs/status 的桩载荷：今天三抓一报都成功、一条历史上的未鉴权 401、
-// 昨天一次 github_error 且告警已发（alerts.last 指向它）。over 供各栈按需覆盖。
+// EdgeOne /api/jobs/status 的桩载荷：今天三抓都成功、一条历史上的未鉴权 401、
+// 昨天一次 github_error。over 供各栈按需覆盖。
 // jobs 为 job×slot 双层结构，与 status.js 一致；事件带 slot，与 dispatch.js 一致。
-// ★ 401/409 现在不再进事件流水（改为 job_rejected_ 计数），这里保留一条历史事件
-//   是为了覆盖面板对旧数据的展示分支。
 function eoPayload(over = {}) {
   const at1 = new Date(Date.now() - 30 * 60000).toISOString();
   const at2 = new Date(Date.now() - 60 * 60000).toISOString();
   const at3 = new Date(Date.now() - 200 * 60000).toISOString();
-  const at4 = new Date(Date.now() - 190 * 60000).toISOString();
   const atOld = new Date(Date.now() - 26 * 3600e3).toISOString();
   const atFail = new Date(Date.now() - 25 * 3600e3).toISOString();
   return {
@@ -193,26 +177,20 @@ function eoPayload(over = {}) {
     cstToday: cstToday(),
     jobs: {
       refresh: {
-        preopen: { dispatchedToday: true, at: at1, via: 'nonce', mode: null },
-        intraday: { dispatchedToday: true, at: at2, via: 'nonce', mode: null },
-        close: { dispatchedToday: true, at: at3, via: 'nonce', mode: null },
-      },
-      broadcast: {
-        morning: { dispatchedToday: false, at: null, via: null, mode: null },
-        close: { dispatchedToday: true, at: at4, via: 'nonce', mode: 'send' },
+        preopen: { dispatchedToday: true, at: at1, via: 'nonce' },
+        intraday: { dispatchedToday: true, at: at2, via: 'nonce' },
+        close: { dispatchedToday: true, at: at3, via: 'nonce' },
       },
     },
-    rejected: { n: 3, first: atOld, last: atFail, lastError: 'unauthorized', lastStatus: 401, lastJob: 'broadcast', lastSlot: 'morning' },
+    rejected: { n: 3, first: atOld, last: atFail, lastError: 'unauthorized', lastStatus: 401, lastJob: 'refresh', lastSlot: 'preopen' },
     events: [
-      { at: at4, job: 'broadcast', slot: 'close', mode: 'send', via: 'nonce', status: 204, ok: true, error: null, alert: null },
-      { at: at3, job: 'refresh', slot: 'close', mode: null, via: 'nonce', status: 204, ok: true, error: null, alert: null },
-      { at: at2, job: 'refresh', slot: 'intraday', mode: null, via: 'nonce', status: 204, ok: true, error: null, alert: null },
-      { at: at1, job: 'refresh', slot: 'preopen', mode: null, via: 'nonce', status: 204, ok: true, error: null, alert: null },
-      { at: atOld, job: 'refresh', slot: 'preopen', mode: null, via: 'anonymous', status: 401, ok: false, error: 'unauthorized', alert: null },
-      { at: atFail, job: 'refresh', slot: 'preopen', mode: null, via: 'nonce', status: 502, ok: false, error: 'github_error', alert: 'sent' },
+      { at: at3, job: 'refresh', slot: 'close', via: 'nonce', status: 204, ok: true, error: null },
+      { at: at2, job: 'refresh', slot: 'intraday', via: 'nonce', status: 204, ok: true, error: null },
+      { at: at1, job: 'refresh', slot: 'preopen', via: 'nonce', status: 204, ok: true, error: null },
+      { at: atOld, job: 'refresh', slot: 'preopen', via: 'anonymous', status: 401, ok: false, error: 'unauthorized' },
+      { at: atFail, job: 'refresh', slot: 'preopen', via: 'nonce', status: 502, ok: false, error: 'github_error' },
     ],
-    alerts: { last: { at: atFail, job: 'refresh', status: 502, alert: 'sent' } },
-    config: { ghToken: true, cronSecret: true, alertEmail: true },
+    config: { ghToken: true, cronSecret: true },
     ...over,
   };
 }
@@ -297,7 +275,7 @@ async function main() {
     check('GET / 返回 200', page.status === 200, page.status);
     check('页面含标题', html.includes('qdii_limit 运维面板'));
     check('页面含 refresh 按钮', html.includes('立即 refresh'));
-    check('页面含真发信按钮', html.includes('broadcast 真发信'));
+    check('页面不再含 broadcast 发信按钮', !html.includes('broadcast 真发信'));
     check('页面引用 /api/status', html.includes('/api/status'));
 
     // 内联脚本必须可编译：整页嵌在服务端模板字符串里，客户端 JS 若写了 '\n' 之类
@@ -313,8 +291,7 @@ async function main() {
     }
     check('页面内联脚本可编译', compileErr === '', compileErr);
     // 编译过 ≠ 能跑：客户端脚本是独立作用域，引用服务端 const（如 SLOT_LABEL）编译不报错，
-    // 浏览器里却是 ReferenceError、整块卡片渲染不出来（2026-10-21 真实踩过：
-    // 客户端写 SLOT_LABEL[sl.slot]，调度卡整块空白，而冒烟只测了「能编译」）。
+    // 浏览器里却是 ReferenceError、整块卡片渲染不出来（2026-10-21 真实踩过）。
     // 所以槽位标签一律由服务端随 slot 对象下发（sl.label），这里静态守住这条约定。
     check('内联脚本不引用服务端常量 SLOT_LABEL', scriptMatch && !/SLOT_LABEL\s*\[/.test(scriptMatch[1]));
     check('槽位标签来自下发数据 sl.label', scriptMatch && /sl\.label/.test(scriptMatch[1]));
@@ -325,53 +302,37 @@ async function main() {
     check('overall === ok', s.overall === 'ok', s.overall);
     check('dispatch.source === edgeone（EO 优先）', s.dispatch && s.dispatch.source === 'edgeone', s.dispatch && s.dispatch.source);
     check('dispatch.state === ok', s.dispatch && s.dispatch.state === 'ok', JSON.stringify(s.dispatch && s.dispatch.state));
-    check('四个槽位都是 ok/204', Array.isArray(s.dispatch.slots) && s.dispatch.slots.length === 4 && s.dispatch.slots.every((x) => x.state === 'ok' && x.code === 204), JSON.stringify(s.dispatch.slots));
-    check('槽位顺序 = 三抓一报', s.dispatch.slots.map((x) => x.job + ':' + x.slot).join(',') === 'refresh:preopen,refresh:intraday,refresh:close,broadcast:close', JSON.stringify(s.dispatch.slots.map((x) => x.job + ':' + x.slot)));
+    check('三个槽位都是 ok/204', Array.isArray(s.dispatch.slots) && s.dispatch.slots.length === 3 && s.dispatch.slots.every((x) => x.state === 'ok' && x.code === 204), JSON.stringify(s.dispatch.slots));
+    check('槽位顺序 = 三抓', s.dispatch.slots.map((x) => x.job + ':' + x.slot).join(',') === 'refresh:preopen,refresh:intraday,refresh:close', JSON.stringify(s.dispatch.slots.map((x) => x.job + ':' + x.slot)));
     check('槽位标注触发方式 via=nonce', s.dispatch.slots.every((x) => x.via === 'nonce'), JSON.stringify(s.dispatch.slots.map((x) => x.via)));
-    check('槽位带中文标签（服务端下发，客户端不查表）', s.dispatch.slots.map((x) => x.label).join(',') === '盘前,早盘,收盘前,收盘前报', JSON.stringify(s.dispatch.slots.map((x) => x.label)));
+    check('槽位带中文标签（服务端下发，客户端不查表）', s.dispatch.slots.map((x) => x.label).join(',') === '盘前,早盘,收盘前', JSON.stringify(s.dispatch.slots.map((x) => x.label)));
     check('事件流可见收盘前槽位', s.dispatch.recent.some((e) => e.slot === 'close' && e.ok === true), JSON.stringify(s.dispatch.recent));
     check('事件流水进入面板（含今日与昨日）', Array.isArray(s.dispatch.recent) && s.dispatch.recent.length >= 3 && s.dispatch.recent.some((e) => e.cstDate === cstToday() && e.ok === true), JSON.stringify(s.dispatch.recent));
     check('历史未鉴权事件仍可读（旧数据兼容）', s.dispatch.recent.some((e) => e.via === 'anonymous' && e.code === 401), JSON.stringify(s.dispatch.recent));
     check('今日被拒计数下发给面板', s.dispatch.rejected && s.dispatch.rejected.n === 3 && s.dispatch.rejected.lastError === 'unauthorized', JSON.stringify(s.dispatch.rejected));
-    check('最近告警=已发送', s.dispatch.alerts && s.dispatch.alerts.last && s.dispatch.alerts.last.alert === 'sent', JSON.stringify(s.dispatch.alerts));
     check('调度鉴权已配置可见', s.dispatch.config && s.dispatch.config.cronSecret === true, JSON.stringify(s.dispatch.config));
     check('refresh runs 最新 success', Array.isArray(s.runs.refresh) && s.runs.refresh[0].conclusion === 'success');
-    check('broadcast runs 最新 success', Array.isArray(s.runs.broadcast) && s.runs.broadcast[0].conclusion === 'success');
     check('run 时长 900s', s.runs.refresh[0].durationSec === 900, s.runs.refresh[0].durationSec);
     check('数据日期为今日', s.data && s.data.date === cstToday() && s.data.isToday === true, JSON.stringify(s.data));
     check('最近数据 commit 展示', s.data && s.data.lastDataCommit && s.data.lastDataCommit.message.includes('daily scrape'));
-    check('订阅数 7', s.subscribers && s.subscribers.count === 7, JSON.stringify(s.subscribers));
     check('PAT 剩余约 200 天', s.token && s.token.state === 'recorded' && s.token.daysLeft >= 199 && s.token.daysLeft <= 200, JSON.stringify(s.token));
     check('初始无审计记录', Array.isArray(s.audit) && s.audit.length === 0);
     check('GitHub API 带了 token', ok.authSeen().gh === 'Bearer smoke-token', ok.authSeen().gh);
-    check('订阅接口带了 token', ok.authSeen().subs === 'Bearer smoke-subs', ok.authSeen().subs);
 
     // 手动触发：refresh
     const r1 = await postJson(ok.baseUrl + '/api/dispatch', { job: 'refresh' });
     check('refresh 触发 ok', r1.status === 200 && r1.body && r1.body.ok === true && r1.body.exitCode === 0, JSON.stringify(r1.body));
     check('refresh 输出含 HTTP 204', r1.body && /HTTP 204/.test(r1.body.output || ''), r1.body && r1.body.output);
+    const argsText = await import('node:fs/promises').then((fs) => fs.readFile(ok.argsFile, 'utf8').catch(() => ''));
+    check('脚本收到 refresh 参数', argsText.trim() === 'refresh', argsText);
     const st2 = await getJson(ok.baseUrl + '/api/status');
     check('审计记录已写入', Array.isArray(st2.body.audit) && st2.body.audit.length === 1 && st2.body.audit[0].job === 'refresh' && st2.body.audit[0].via === 'panel', JSON.stringify(st2.body.audit));
-
-    // broadcast dry-run
-    const r2 = await postJson(ok.baseUrl + '/api/dispatch', { job: 'broadcast', mode: 'dry-run' });
-    check('broadcast dry-run ok', r2.status === 200 && r2.body && r2.body.ok === true, JSON.stringify(r2.body));
-
-    // broadcast send 无二次确认 → 必须 400
-    const r3 = await postJson(ok.baseUrl + '/api/dispatch', { job: 'broadcast', mode: 'send' });
-    check('broadcast send 无确认 → 400 confirm_required', r3.status === 400 && r3.body && r3.body.error === 'confirm_required', `status=${r3.status} body=${JSON.stringify(r3.body)}`);
-
-    // broadcast send 带确认 → ok，且脚本收到 send 参数
-    const r4 = await postJson(ok.baseUrl + '/api/dispatch', { job: 'broadcast', mode: 'send', confirm: 'send' });
-    check('broadcast send 带确认 ok', r4.status === 200 && r4.body && r4.body.ok === true, JSON.stringify(r4.body));
-    const argsText = await import('node:fs/promises').then((fs) => fs.readFile(ok.argsFile, 'utf8').catch(() => ''));
-    check('脚本收到 broadcast send', argsText.trim() === 'broadcast send', argsText);
 
     // 非法请求
     const r5 = await postJson(ok.baseUrl + '/api/dispatch', { job: 'nope' });
     check('非法 job → 400 bad_job', r5.status === 400 && r5.body && r5.body.error === 'bad_job', `status=${r5.status}`);
-    const r6 = await postJson(ok.baseUrl + '/api/dispatch', { job: 'broadcast', mode: 'whatever' });
-    check('非法 mode → 400 bad_mode', r6.status === 400 && r6.body && r6.body.error === 'bad_mode', `status=${r6.status}`);
+    const r6 = await postJson(ok.baseUrl + '/api/dispatch', { job: 'broadcast' });
+    check('broadcast 已移除 → 400 bad_job', r6.status === 400 && r6.body && r6.body.error === 'bad_job', `status=${r6.status}`);
     const r7 = await fetch(ok.baseUrl + '/api/nope');
     check('未知路由 → 404', r7.status === 404, r7.status);
   } finally {
@@ -385,22 +346,16 @@ async function main() {
       eoStatus: eoPayload({
         jobs: {
           refresh: {
-            preopen: { dispatchedToday: false, at: null, via: null, mode: null },
-            intraday: { dispatchedToday: true, at: new Date(Date.now() - 60 * 60000).toISOString(), via: 'nonce', mode: null },
-            close: { dispatchedToday: true, at: new Date(Date.now() - 200 * 60000).toISOString(), via: 'nonce', mode: null },
-          },
-          broadcast: {
-            morning: { dispatchedToday: false, at: null, via: null, mode: null },
-            close: { dispatchedToday: true, at: new Date(Date.now() - 190 * 60000).toISOString(), via: 'nonce', mode: 'send' },
+            preopen: { dispatchedToday: false, at: null, via: null },
+            intraday: { dispatchedToday: true, at: new Date(Date.now() - 60 * 60000).toISOString(), via: 'nonce' },
+            close: { dispatchedToday: true, at: new Date(Date.now() - 200 * 60000).toISOString(), via: 'nonce' },
           },
         },
         events: [
-          { at: new Date(Date.now() - 190 * 60000).toISOString(), job: 'broadcast', slot: 'close', mode: 'send', via: 'nonce', status: 204, ok: true, error: null, alert: null },
-          { at: new Date(Date.now() - 200 * 60000).toISOString(), job: 'refresh', slot: 'close', mode: null, via: 'nonce', status: 204, ok: true, error: null, alert: null },
-          { at: new Date(Date.now() - 60 * 60000).toISOString(), job: 'refresh', slot: 'intraday', mode: null, via: 'nonce', status: 204, ok: true, error: null, alert: null },
-          { at: failAt, job: 'refresh', slot: 'preopen', mode: null, via: 'nonce', status: 502, ok: false, error: 'github_error', alert: 'sent' },
+          { at: new Date(Date.now() - 200 * 60000).toISOString(), job: 'refresh', slot: 'close', via: 'nonce', status: 204, ok: true, error: null },
+          { at: new Date(Date.now() - 60 * 60000).toISOString(), job: 'refresh', slot: 'intraday', via: 'nonce', status: 204, ok: true, error: null },
+          { at: failAt, job: 'refresh', slot: 'preopen', via: 'nonce', status: 502, ok: false, error: 'github_error' },
         ],
-        alerts: { last: { at: failAt, job: 'refresh', status: 502, alert: 'sent' } },
       }),
     });
     try {
@@ -409,8 +364,6 @@ async function main() {
       check('dispatch.state === fail', s.dispatch.state === 'fail', s.dispatch.state);
       check('失败槽位带 502 与时间（仅盘前 refresh）', s.dispatch.slots[0].state === 'fail' && s.dispatch.slots[0].code === 502 && !!s.dispatch.slots[0].at && s.dispatch.slots[0].slot === 'preopen', JSON.stringify(s.dispatch.slots[0]));
       check('收盘前 refresh 槽位不受盘前失败影响', s.dispatch.slots[2].state === 'ok', JSON.stringify(s.dispatch.slots[2]));
-      const la2 = s.dispatch.alerts && s.dispatch.alerts.last;
-      check('告警摘要指向这次失败', !!la2 && la2.status === 502 && la2.alert === 'sent', JSON.stringify(s.dispatch.alerts));
     } finally {
       await stopStack(bad);
       rmSync(bad.dir, { recursive: true, force: true });
@@ -436,7 +389,6 @@ async function main() {
       check('降级时 note 说明来源', String(s.dispatch.note || '').includes('EdgeOne 状态端点不可达'), s.dispatch.note);
       check('本地日志按落点归槽：盘前 / 早盘都读到 204', s.dispatch.slots[0].state === 'ok' && s.dispatch.slots[1].state === 'ok', JSON.stringify(s.dispatch.slots));
       check('本地日志：收盘前无记录 → unknown（不伪装成 missing）', s.dispatch.slots[2].state === 'unknown', JSON.stringify(s.dispatch.slots[2]));
-      check('本地日志：收盘前报按 12:00 分界归到 close', s.dispatch.slots[3].state === 'ok', JSON.stringify(s.dispatch.slots[3]));
       check('EO 不可达 → overall=warn', s.overall === 'warn', s.overall);
     } finally {
       await stopStack(down);
@@ -444,27 +396,13 @@ async function main() {
     }
   }
 
-  // ---- 栈 5：告警渠道异常（alert=failed）→ warn ----
-  {
-    const af = await startStack({ eoStatus: eoPayload({ alerts: { last: { at: new Date().toISOString(), job: 'refresh', status: 502, alert: 'failed' } } }) });
-    try {
-      const s = (await getJson(af.baseUrl + '/api/status')).body;
-      check('告警发送失败 → overall=warn', s.overall === 'warn', s.overall);
-      check('页面数据里告警状态是 failed', (s.dispatch.alerts.last || {}).alert === 'failed', JSON.stringify(s.dispatch.alerts));
-    } finally {
-      await stopStack(af);
-      rmSync(af.dir, { recursive: true, force: true });
-    }
-  }
-
-  // ---- 栈 6：手动触发走 EO 端点（EO_CRON_SECRET 已配）----
+  // ---- 栈 5：手动触发走 EO 端点（EO_CRON_SECRET 已配）----
   {
     const eo = await startStack({ eoCron: true });
     try {
       const r1 = await postJson(eo.baseUrl + '/api/dispatch', { job: 'refresh' });
       check('EO 路径 refresh 触发 ok', r1.status === 200 && r1.body && r1.body.ok === true && r1.body.via === 'edgeone', JSON.stringify(r1.body));
       // 防呆：EO 路径被破坏时桩根本没被调用，seen 是 null——取不到要让检查项自然失败，而不是崩
-      const seenBody = () => (eo.eoDispatchSeen() && eo.eoDispatchSeen().body) || {};
       const seen1 = eo.eoDispatchSeen();
       check('EO 端点收到 job=refresh 与 cron_secret', !!seen1 && seen1.body.job === 'refresh' && seen1.body.cron_secret === 'smoke-eo-secret', JSON.stringify(seen1 && seen1.body));
       check('refresh 不带 mode 字段', !!seen1 && !('mode' in seen1.body), JSON.stringify(seen1 && seen1.body));
@@ -473,21 +411,14 @@ async function main() {
       check('审计记录 via=edgeone', Array.isArray(st.body.audit) && st.body.audit.length === 1 && st.body.audit[0].via === 'edgeone', JSON.stringify(st.body.audit));
 
       const r2 = await postJson(eo.baseUrl + '/api/dispatch', { job: 'broadcast', mode: 'dry-run' });
-      check('EO 路径 dry-run ok', r2.status === 200 && r2.body.ok === true);
-      check('dry-run 映射为 mode=dry', seenBody().mode === 'dry', JSON.stringify(seenBody()));
-      const r3 = await postJson(eo.baseUrl + '/api/dispatch', { job: 'broadcast', mode: 'send' });
-      check('EO 路径真发信无确认 → 400', r3.status === 400 && r3.body.error === 'confirm_required', `status=${r3.status}`);
-      const r4 = await postJson(eo.baseUrl + '/api/dispatch', { job: 'broadcast', mode: 'send', confirm: 'send' });
-      check('EO 路径真发信带确认 ok', r4.status === 200 && r4.body.ok === true);
-      check('真发信映射为 mode=send', seenBody().mode === 'send', JSON.stringify(seenBody()));
-      check('真发信带 edition（12:00 后手点发收盘前报）', ['morning', 'close'].includes(seenBody().edition), JSON.stringify(seenBody()));
+      check('EO 路径 broadcast 已移除 → 400 bad_job', r2.status === 400 && r2.body.error === 'bad_job', `status=${r2.status}`);
     } finally {
       await stopStack(eo);
       rmSync(eo.dir, { recursive: true, force: true });
     }
   }
 
-  // ---- 栈 4：主机守卫 ----
+  // ---- 栈 6：主机守卫 ----
   {
     const guard = spawn(process.execPath, [SERVER_PATH], {
       env: { ...process.env, PANEL_HOST: '0.0.0.0', PANEL_PORT: '18799' },

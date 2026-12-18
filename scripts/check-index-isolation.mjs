@@ -662,57 +662,11 @@ if (CHECK_DIST) {
       ok(`/f/${code} 回跳指向${label}`, html.includes(`← 返回${label}`));
     }
 
-    // 7.7 订阅页「最近日报」必须带「今日能买」清单（邮件正文最后一段的镜像）
-    // ★ 2026-10-26：邮件正文加了「代码 + 额度」，墙上没有 —— 用户一眼看出「预览和信不一样」。
-    //   订阅页存在的意义就是把「订阅后收到什么」摊开，缺这一段等于把卖点藏起来。
-    //   这里验渲染层（dist），源码层「loader 必须复用 digest.mjs 的实现」在 check:broadcast 里。
-    const sub = readPage(path.join('subscribe', 'index.html'));
-    ok('dist/subscribe/index.html 存在', sub !== null);
-    if (sub) {
-      ok('订阅页日报墙渲染了「今日能买」清单', sub.includes('dw-buy-row'));
-      // 标题与内容必须对得上：每组「今日能买（人民币份额 16 个）」下面就得真有 16 个份额。
-      // ★ 只断言「页面上出现过某句话」是假绿：47 组里改坏一组，全页搜索照样命中
-      //   （2026-10-26 负向注入实测没红）。
-      const groups = sub.split('class="dw-buy"').slice(1).map((s) => s.split('class="dw-buy"')[0]);
-      const badGroups = [];
-      for (const g of groups) {
-        const m = g.match(/class="dw-buy-h">今日能买（(?:人民币|美元)份额 (\d+) 个）/);
-        const n = (g.match(/class="dw-buy-sh"/g) || []).length;
-        if (!m) badGroups.push('缺标题');
-        else if (Number(m[1]) !== n) badGroups.push(`${m[1]}≠${n}`);
-      }
-      eq('每组「今日能买（…份额 N 个）」的 N == 实际画出的份额数', badGroups.slice(0, 3).join(','), '');
-      ok('清单组数 > 0', groups.length > 0, `${groups.length} 组`);
-      // 只数清单块里的代码（<i>A类</i><b>019736</b>），别把变化清单/详情链接里的数字算进来
-      const shown = new Set([...sub.matchAll(/class="dw-buy-sh"><i>[^<]*<\/i><b>(\d{6})<\/b>/g)].map((m) => m[1]));
-      ok('清单里的代码全部来自名录', shown.size > 0 && [...shown].every((c) => codeSets[NDX].has(c) || codeSets[SP500].has(c)), `${shown.size} 个`);
-      // 最新一天（纳指）的可买份额必须全在墙上——漏一个就是「订阅前看不到这只」
-      const ndxDates = Object.keys(history)
-        .filter((c) => codeSets[NDX].has(c))
-        .flatMap((c) => history[c].map((d) => d.date))
-        .sort();
-      const lastDate = ndxDates[ndxDates.length - 1];
-      const buyableNow = [];
-      const stoppedNow = [];
-      for (const code of codeSets[NDX]) {
-        const hit = (history[code] || []).find((d) => d.date === lastDate);
-        if (!hit) continue;
-        if (hit.status === 'OPEN' || hit.status === 'LIMITED') buyableNow.push(code);
-        else if (hit.status === 'STOPPED') stoppedNow.push(code);
-      }
-      if (buyableNow.length) {
-        // ★ 只能看**最新那一天**的卡片：墙上是 30 天归档，今天暂停的份额在十天前
-        //   多半是能买的，拿全页做「暂停不许出现」的断言必然误报（实测撞了 3 个）。
-        const firstDay = (sub.split('class="dw-day"')[1] || '').split('class="dw-day"')[0];
-        const shownFirst = new Set([...firstDay.matchAll(/class="dw-buy-sh"><i>[^<]*<\/i><b>(\d{6})<\/b>/g)].map((m) => m[1]));
-        const missing = buyableNow.filter((c) => !shownFirst.has(c));
-        ok(`${lastDate} 纳指可买的 ${buyableNow.length} 个份额都在墙上`, missing.length === 0, missing.slice(0, 5).join(','));
-        const leaked = stoppedNow.filter((c) => shownFirst.has(c));
-        ok('暂停的份额不进最新那天的清单', leaked.length === 0, leaked.slice(0, 3).join(','));
-      } else {
-        console.log(`  --  ${lastDate} 纳指没有可买份额，跳过清单等值断言`);
-      }
-    }
+    // 7.7 2026-12-18 邮件订阅链路已移除：/subscribe 页与顶栏「订阅」入口都不该再存在
+    ok('dist/subscribe/index.html 已移除', readPage(path.join('subscribe', 'index.html')) === null);
+    const homeHtml = readPage(path.join('ndx100', 'index.html')) || '';
+    ok('顶栏不再含 /subscribe 链接', !homeHtml.includes('href="/subscribe"'));
+
   }
 }
 
@@ -1048,9 +1002,8 @@ for (const dead of ['accent-open', 'accent-changed', 'accent-faint', 'cal-trade-
 //    ★ 2026-10-26 第二轮把日历那四项从这份名单里移出去了——它们不是「能买」：
 //      柱子说的是额度、书签说的是哪一周、环说的是今天。名单里留的只剩
 //      「状态结论」本身（日报墙、变化行的「变好」）。
+// 2026-12-18：日报墙随订阅页一起删除（.dw-*），名单里只剩变化行。
 for (const [where, sel, prop] of [
-  ['日报墙的日期圆点', '.dw-dot', 'background'],
-  ['日报墙的可投数字', '.dw-idx-sum b', 'color'],
   ['变化行「变好」的方点', '.cl-dot-opened, .cl-dot-limit-up', 'background'],
 ]) {
   ok(
@@ -1445,13 +1398,13 @@ if (CHECK_DIST) {
       eq(`${p_(rel)} 顶栏站名带指数名`, brandTextOf(h), b.slug === 'sp500' ? '标普500开门日报' : '纳指100开门日报');
     }
     // 共用页：没有指数身份 → 换成 QDII 字标（用户原话「其他情况用QDII logo，包括我的基金、订阅」）。
-    for (const rel of [path.join('my', 'index.html'), path.join('subscribe', 'index.html')]) {
+    for (const rel of [path.join('my', 'index.html')]) {
       eq(`${p_(rel)} 站标字是 QDII`, markTextOf(pageOf(rel)), 'QDII');
       ok(`${p_(rel)} 站标不用字母形态（共用页不冒充板块）`, markPathOf(pageOf(rel)) === null);
       eq(`${p_(rel)} 顶栏站名不再重复 QDII`, brandTextOf(pageOf(rel)), '开门日报');
     }
     // 共用页没有指数身份：纸色与色带都必须回到中性，否则「我在哪个板块」会被说错
-    for (const rel of [path.join('my', 'index.html'), path.join('subscribe', 'index.html')]) {
+    for (const rel of [path.join('my', 'index.html')]) {
       const h = pageOf(rel);
       ok(`${p_(rel)} 存在`, h !== null);
       if (!h) continue;

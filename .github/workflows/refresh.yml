@@ -1,18 +1,15 @@
 name: Daily Data Refresh
 
-# 每日抓取数据并回写仓库。**只负责数据，不发任何邮件**（发信见 broadcast.yml）。
+# 每日抓取数据并回写仓库。**只负责数据**（2026-12-18 邮件链路已移除，不再发任何邮件）。
 #
-# 为什么和发信拆开：
-#   1. scrape.mjs 只用 Node 内置模块，不需要 npm ci —— 这一步从 50 秒降到 15 秒级，
-#      也少掉「装依赖失败」这一整类故障；
-#   2. 发信失败不该把「数据更新成功」标记成失败（以前混在一起，红了分不清是谁坏了）；
-#   3. 想重试发信时，不必重跑抓取、也不必再 push 一次数据。
+# 为什么只保留抓取：scrape.mjs 只用 Node 内置模块，不需要 npm ci —— 从 50 秒降到
+# 15 秒级，也少掉「装依赖失败」这一整类故障。
 #
 # 回写那次 push 会触发 EdgeOne Pages 自动重建。
 # GitHub 对公开仓库有「60 天无活动则停用定时任务」的规则，每日 commit 同时也保住了它。
 
 # 定时由轻量云 crontab 触发（lhins-0ky4jsqs 的 crontab → gh-dispatch.sh → GitHub API，
-# 见 docs/ops/定时触发.md）。EdgeOne schedules 尚未生效：部署环境未绑定 SUBS_KV，
+# 见 docs/ops/定时触发.md）。EdgeOne schedules 尚未生效：部署环境未绑定 JOBS_KV，
 # dispatch 对 nonce-only 调用 fail closed（2026-12-18 实测 /api/jobs/status 返回 kv_not_configured）。
 # 不再依赖 GitHub 自带 schedule——实测延迟可达 2h44m（2026-10-20）。
 
@@ -29,11 +26,6 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    # secrets 不能直接进 if，也不能靠「步骤级 env 在其自身 if 里判断」（会静默跳过）。
-    # 官方推荐：job 级算成布尔标记，步骤 if 判断它。
-    env:
-      # 有 NOTIFY_WEBHOOK（飞书/Server酱，留作兼容）或 ALERT_EMAIL（Brevo 邮件，默认）就跑通知
-      HAS_NOTIFY: ${{ secrets.NOTIFY_WEBHOOK != '' || secrets.ALERT_EMAIL != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,16 +72,10 @@ jobs:
       - name: Verify index isolation
         run: node scripts/check-index-isolation.mjs --no-dist
 
-      # 发信口径门禁：订阅偏好裁剪（只订标普的人不许收到纳指的数字）、老记录默认只纳指、
-      # 三份指数白名单一致、默认版次是 close（收盘前报）。全是字符串拼装，错了不会抛异常，
-      # 只会在某个人信箱里安静地出现别人的数——所以必须进 CI，别靠人看。
-      - name: Verify broadcast rules
-        run: node scripts/check-broadcast.mjs
-
       # 小程序 bundle：从刚抓完的 data/*.json 现生成（public/ 线上真身 + 包内 json/js 兜底）。
       # 必须放在 scrape 之后、commit 之前——这样 bundle 与当天数据同源，且随本次 push 一起
       # 触发 EdgeOne Pages 重建，上线后 https://qdii.liqt91.top/ndx-bundle.json 即为最新。
-      # 小程序冷启动用 wx.request 拉它，无需发版（零云服务）。
+      # 小程序冷启动由云函数 notify(action=bundle) 拉它，数据每天变也不用发版。
       - name: Sync mini-program bundle
         run: node scripts/mp-sync.mjs
 
@@ -107,18 +93,3 @@ jobs:
             git commit -m "data: daily scrape $(date -u +%Y-%m-%d)"
             git push origin "HEAD:${{ github.ref_name }}"
           fi
-
-      # 管理员自通知（可选，单收件人）：默认走 Brevo 事务邮件发到站长邮箱
-      # （Server酱/飞书未开通；与 /api/subscribe 复用 BREVO_API_KEY / MAIL_FROM）。
-      # 放在这里而不是发信 job 里：数据抓完就能立刻知道变化，且不受发信失败影响。
-      # 注意：这一步只覆盖「抓取成功后的变化摘要」；dispatch 这一跳的失败告警在
-      # EdgeOne 边缘函数里（edge-functions/api/jobs/dispatch.js），两者互补。
-      - name: Admin notify (optional)
-        if: ${{ env.HAS_NOTIFY == 'true' }}
-        env:
-          NOTIFY_WEBHOOK: ${{ secrets.NOTIFY_WEBHOOK }}
-          NOTIFY_CHANNEL: ${{ secrets.NOTIFY_CHANNEL }}
-          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
-          MAIL_FROM: ${{ secrets.MAIL_FROM }}
-          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
-        run: node scripts/notify.mjs

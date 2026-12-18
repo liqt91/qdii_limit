@@ -466,7 +466,7 @@ async function main() {
       const scan = SCANNERS[k] ? SCANNERS[k](snap.rows) : [];
       shadow.gapsByIndex[k] = gapFor(k, scan);
     }
-    shadow.gaps = shadow.gapsByIndex[NDX]; // 兼容：notify.mjs 读的是顶层 gaps
+    shadow.gaps = shadow.gapsByIndex[NDX]; // 兼容：既有读取方读的是顶层 gaps
   }
 
   // ── 旁路③：晨星对账（独立第二意见，只对「详情页抓成功」的份额比）──

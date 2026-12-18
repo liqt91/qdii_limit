@@ -340,19 +340,6 @@ a { color: inherit; text-decoration: none; }
   color: var(--ink);
   border-bottom-color: var(--ink);
 }
-.site-nav .btn-sub {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--paper);
-  background: var(--ink);
-  padding: 6px 12px;
-  border-radius: 2px;
-  border-bottom: none;
-  transition: opacity .14s ease;
-}
-.site-nav .btn-sub:hover { opacity: 0.82; color: var(--paper); }
-
 /* ── 顶部上下文行（等宽小字） ── */
 .ctx {
   display: flex;
@@ -1539,8 +1526,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ── 我的基金 ── */
 /* 输入线不横贯整栏：760px 的下划线太宽，视觉上把这一小块拉散。
-   收到 460px——与订阅页邮箱输入线（.form 的 max-width）同宽，
-   也和上面 .my-hint 的 56ch（约 460px）左对齐成同一列。 */
+   收到 460px，也和上面 .my-hint 的 56ch（约 460px）左对齐成同一列。 */
 .my-input {
   width: 100%;
   max-width: 460px;
@@ -1557,10 +1543,9 @@ a { color: inherit; text-decoration: none; }
 }
 .my-input::placeholder { color: var(--ghost); font-family: var(--sans); }
 .my-input:focus { outline: none; border-bottom-color: var(--ink); }
-/* 我的基金页与订阅页的引导语（各 50+ 字）若按 14px 排会超过 760px 的栏宽，
-   而旧的 max-width:56ch（约 460px）又只容三十几字，于是都在句子中间折行、
-   第二行只剩半句，读起来像被切断。统一降一档到 13.5px 并放开宽度：
-   两段都在 750px 内排成一行。 */
+/* 我的基金页的引导语（50+ 字）若按 14px 排会超过 760px 的栏宽，
+   而旧的 max-width:56ch（约 460px）又只容三十几字，于是会在句子中间折行、
+   第二行只剩半句，读起来像被切断。降一档到 13.5px 并放开宽度。 */
 .my-hint {
   color: var(--ink-2);
   font-size: 13.5px;
@@ -1645,163 +1630,6 @@ a { color: inherit; text-decoration: none; }
   color: var(--ink-3);
   font-size: 13.5px;
   background: transparent;
-}
-
-/* ── 订阅表单 ── */
-.form { max-width: 460px; margin-top: 22px; }
-.form label {
-  display: block;
-  font-family: var(--mono);
-  font-size: 11.5px; font-weight: 400;
-  letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--ink-3);
-  margin-bottom: 8px;
-}
-.form input[type="email"],
-.form input[type="text"] {
-  width: 100%;
-  padding: 11px 0;
-  border: none;
-  border-bottom: 1px solid var(--rule-2);
-  border-radius: 0;
-  font-family: var(--mono);
-  font-size: 14.5px;
-  background: transparent;
-  color: var(--ink);
-  margin-bottom: 18px;
-  transition: border-color .14s ease;
-}
-.form input::placeholder { color: var(--ghost); font-family: var(--sans); }
-.form input:focus { outline: none; border-bottom-color: var(--ink); }
-.form button {
-  background: var(--ink);
-  color: var(--paper);
-  border: none;
-  border-radius: 2px;
-  padding: 10px 22px;
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  transition: opacity .14s ease;
-}
-.form button:hover { opacity: .82; }
-.form button:disabled { cursor: default; opacity: .38; }
-/* 订阅范围（指数多选）：跟着纸感规矩走——不画框、不做药丸，只有一条细线与等宽小标。
-   fieldset 默认带边框与内边距，必须显式清掉，否则会在这个极简表单里冒出一个灰框。 */
-.form .pick { border: none; padding: 0; margin: 0 0 20px; }
-.form .pick legend {
-  padding: 0;
-  margin-bottom: 10px;
-  font-family: var(--mono);
-  font-size: 11.5px; font-weight: 400;
-  letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--ink-3);
-}
-.form .pick-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 24px 0 0;
-  font-family: var(--sans);
-  font-size: 13.5px; font-weight: 400;
-  letter-spacing: 0; text-transform: none;
-  color: var(--ink-2);
-  cursor: pointer;
-}
-.form .pick-item input[type="checkbox"] {
-  width: 13px; height: 13px;
-  margin: 0;
-  accent-color: var(--ink);
-  cursor: pointer;
-}
-.form .pick-item input[type="checkbox"]:disabled { cursor: default; }
-.form-ok { color: var(--ok); font-weight: 500; margin-top: 12px; }
-.form-status { margin: 14px 0 0; font-size: 13.5px; line-height: 1.7; }
-.form-status.is-ok { color: var(--ok); }
-.form-status.is-err { color: var(--stop); }
-/* 说明段：不套 .form 的 460px 宽度（那会把长句在中间折断），
-   也不设 max-width——直接吃满 760px 的栏宽，一行排完。 */
-.form-notes { margin-top: 20px; }
-.note { color: var(--ink-3); font-size: 12.5px; margin: 0 0 12px; line-height: 1.85; }
-/* 蜜罐：移出视口而非 display:none，避免部分爬虫识别 */
-.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-
-/* ── 订阅页日报墙：最近 30 个交易日的日报归档，卷轴纸感 ──
-   每天一条像一封邮件（纳指段 + 标普段同屏），与真实群发邮件同源。
-   无卡片框：靠发丝线分行 + 留白，和全站卷轴风一致。 */
-.digest-section { margin-top: 44px; }
-.digest-title { font-size: 15px; font-weight: 500; color: var(--ink); margin: 0 0 6px; letter-spacing: -0.01em; }
-.digest-hint { color: var(--ink-2); font-size: 13.5px; line-height: 1.8; margin: 0 0 16px; }
-.dw {
-  max-height: 560px;
-  overflow-y: auto;
-  border-top: 1px solid var(--rule);
-  padding-right: 4px;
-  scrollbar-width: thin;
-}
-.dw-day { padding: 16px 0; border-bottom: 1px solid var(--rule); }
-.dw-date {
-  display: flex; align-items: center; gap: 8px;
-  font-family: var(--mono); font-size: 13.5px; font-weight: 500; color: var(--ink);
-  margin-bottom: 10px;
-}
-.dw-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
-.dw-idx { padding: 8px 0 4px; }
-.dw-idx + .dw-idx { border-top: 1px solid color-mix(in srgb, var(--rule) 55%, transparent); margin-top: 4px; }
-.dw-idx-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 4px; }
-/* 指数名不许被右侧那串「7 家开门 · 合计 135 元可投（09:40 抓取…）」挤成两行：
-   390 宽实测「纳指100」断成「纳指」/「100」，读起来像两个词。放不下时让右侧整体折行。 */
-.dw-idx-name { font-size: 13px; font-weight: 500; color: var(--ink-2); white-space: nowrap; flex: none; }
-.dw-idx-sum { font-size: 13px; color: var(--ink); }
-.dw-idx-sum b { font-weight: 500; color: var(--ok); font-family: var(--mono); }
-.dw-delta { font-size: 13px; color: var(--ink-3); line-height: 1.5; margin-bottom: 2px; }
-.dw-no-data { font-size: 12.5px; color: var(--ink-3); font-style: italic; margin: 2px 0 0; }
-
-/* 第 1 段末尾的抓取时刻说明：弱于正文，点明数据时点。
-   整段不可拆：390 宽下「（09:40 抓取，收盘前那次没跑成）」会被切成两行、
-   单独掉一个「成）」到下一行（实测）。放不下就整段换行。 */
-.dw-note { font-size: 11.5px; color: var(--ink-3); margin-left: 4px; font-family: var(--mono); white-space: nowrap; }
-
-/* 第 3 段「盘中」：与第 2 段「较上一交易日」用发丝线 + 缩进区分，仍是同一张纸的语言 */
-.dw-intraday { margin: 6px 0 2px; padding: 6px 0 2px 10px; border-left: 2px solid color-mix(in srgb, var(--rule-2) 60%, transparent); }
-.dw-delta-intra { display: flex; align-items: center; gap: 6px; }
-.dw-intra-tag {
-  font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em;
-  color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
-  border-radius: 3px; padding: 0 4px; line-height: 16px;
-}
-
-/* 第 4 段「今日能买」：邮件正文最后一段原样搬上来——一家一行，代码 + 额度。
-   它回答的是「照着这行去下单」，所以不新造颜色：代码最深（要能抄）、额度次之、
-   类别最浅，全走墨阶。额度也不借橄榄（那是热力条/限额标签的编码位），
-   一段参考数据不需要颜色。 */
-.dw-buy { margin: 8px 0 2px; }
-.dw-buy + .dw-buy { margin-top: 6px; }
-.dw-buy-h { font-size: 11.5px; line-height: 1.6; color: var(--ink-3); letter-spacing: 0.02em; }
-.dw-buy-row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 9px; line-height: 1.75; }
-.dw-buy-name { font-size: 12.5px; color: var(--ink-2); }
-.dw-buy-sh { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; font-family: var(--mono); font-size: 12px; }
-.dw-buy-sh i { font-style: normal; font-family: var(--sans); font-size: 11.5px; color: var(--ink-3); }
-.dw-buy-sh b { font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
-.dw-buy-sh em { font-style: normal; font-weight: 500; color: var(--ink-2); }
-.dw-buy-sep { color: var(--rule-2); }
-
-/* 日报墙里的变化清单：比首页更紧凑，仍复用 .changelog-list 圆点语言 */
-.dw .changelog-list { margin-top: 4px; }
-.dw .changelog-list .cl-row { padding: 7px 0; }
-.dw .changelog-list .cl-name { font-size: 13px; }
-.dw .changelog-list .cl-transition { font-size: 12.5px; }
-.dw-empty { color: var(--ink-3); font-size: 13.5px; line-height: 1.7; }
-
-@media (max-width: 600px) {
-  .dw .changelog-list .cl-row { flex-wrap: wrap; row-gap: 4px; }
-  .dw .changelog-list .cl-transition { margin-left: auto; }
-  /* 窄屏一格放不下三个份额，折行时那个「·」会吊在上一行末尾（390 宽实测
-     「… C类 012752 10元 ·」/「D类 023422 10元」），像「后面还有」。间距已经够分开，
-     窄屏直接不要它。 */
-  .dw-buy-sep { display: none; }
-  .dw-buy-row { column-gap: 12px; }
 }
 
 /* ── 页脚：底栏左版权、右备案号位 ── */
@@ -1969,14 +1797,12 @@ a { color: inherit; text-decoration: none; }
   .sec-a, .sec-extra { width: 100%; text-align: right; margin-top: 2px; }
   .sec-extra { justify-content: flex-end; flex-wrap: wrap; row-gap: 6px; }
   /* 顶栏在窄屏折成两行：品牌一行、导航一行。
-     2026-10-23 导航从 4 项变 5 项（多了标普500 分站），390 宽下挤到会把
-     「纳指」「标普500」「我的基金」「历史」「订阅」全部拆成竖排两字——没横向滚动，
-     但读起来是乱码。nowrap 挡住词内折行，换行只发生在两个 flex 项之间。 */
+     导航现为三项（纳指 / 标普 / 我的基金）；390 宽下不加 nowrap 会把短词拆成竖排两字。
+     nowrap 挡住词内折行，换行只发生在两个 flex 项之间。 */
   .site-head-inner { flex-wrap: wrap; row-gap: 8px; }
   .site-brand { font-size: 14px; }
   .site-nav { width: 100%; justify-content: space-between; gap: 8px; }
   .site-nav a { font-size: 13px; white-space: nowrap; }
-  .site-nav .btn-sub { padding: 5px 10px; }
   .mast-lead { font-size: 23px; }
   /* 窄屏柱条更密（每组只剩几 px）且装饰带更高：再淡一档，别压标题。
      同比例下调（桌面 0.40/0.30 → 这里 0.32/0.21），不是照抄墨色版的旧数值。 */

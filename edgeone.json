@@ -38,19 +38,6 @@
         "slot": "close",
         "nonce": "1440685b9dca09d0c26840248fdfac205ed0b4f1ddbe1ac4"
       }
-    },
-    {
-      "name": "broadcast-1445",
-      "cron": "45 14 * * *",
-      "timezone": "Asia/Shanghai",
-      "path": "/api/jobs/dispatch",
-      "method": "POST",
-      "payload": {
-        "job": "broadcast",
-        "mode": "send",
-        "edition": "close",
-        "nonce": "1440685b9dca09d0c26840248fdfac205ed0b4f1ddbe1ac4"
-      }
     }
   ]
 }

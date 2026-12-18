@@ -11,16 +11,12 @@
     "tracking": "node scripts/fetch-tracking.mjs",
     "import:history": "node scripts/import-history.mjs",
     "import:limits": "node scripts/import-limits-from-announcements.mjs",
-    "check:data": "node scripts/check-freshness.mjs",
     "check:index": "node scripts/check-index-isolation.mjs",
-    "check:broadcast": "node scripts/check-broadcast.mjs",
     "calendar:build": "node scripts/build-us-calendar.mjs",
     "calendar:check": "node scripts/build-us-calendar.mjs --check && node scripts/check-cn-holidays.mjs",
     "build": "astro build",
     "ci:build": "node scripts/scrape.mjs && astro build",
     "preview": "astro preview",
-    "send": "node scripts/send.mjs",
-    "send:dry": "node scripts/send.mjs --dry-run",
     "ops:smoke": "node scripts/ops-panel/smoke.mjs",
     "jobs:smoke": "node scripts/jobs-dispatch-smoke.mjs",
     "mp:sync": "node scripts/mp-sync.mjs",
@@ -29,7 +25,6 @@
     "mp:og": "node scripts/mp-og-image.mjs"
   },
   "dependencies": {
-    "astro": "^5.0.0",
-    "nodemailer": "^10.1.7"
+    "astro": "^5.0.0"
   }
 }

@@ -22,7 +22,7 @@
 - **我的基金** `/my`：在浏览器 localStorage 里存基金代码，纯前端过滤展示（不上传，跨两个指数）
   - 按指数分段 + 「全部 / 纳指 / 标普500」**真筛选**（只改本地状态与 URL hash，不换页面）
   - 顶部持仓小结分指数给数、**绝不相加**（两个指数的额度是两件独立的事）
-- **订阅** `/subscribe`：本站原生表单，同域边缘函数收邮箱（见下）
+> 2026-12-18 起**不再提供邮件订阅**，站内也没有 `/subscribe` 页面；每日通知只走微信小程序订阅消息（见 `miniprogram/README.md`）。
 
 > 注：只展示**人民币份额**。美元份额仍在 `funds.json` 目录与抓取范围内（历史数据继续累积），
 > 只是不在站内首页渲染——过滤点在 `src/data/loader.ts` 的 `loadTodaySnapshot()`，日后想展示删掉那两行即可。
@@ -47,49 +47,45 @@ npm run preview    # 预览构建产物
 1. 登录 [EdgeOne Pages 控制台](https://console.cloud.tencent.com/edgeone/pages)，「新建项目 → 导入 Git 仓库」连到本 GitHub 仓库。
 2. 框架预设选 **Astro**（连仓库后自动识别 install/build/dist）；**构建命令务必用 `npm run build`**，
    **不要**填裸 `astro build`——EdgeOne 构建 shell 里没有全局 astro，裸跑会 `command not found`（exit 127）。
-3. 首次部署即用当前代码 + 已提交的 `data/` 构建出一个线上站点，分配 `*.edgeone.app` 默认域名。
+3. 首次部署即用当前代码 + 已提交的 `data/` 构建出一个线上站点，分配默认域名。
    - 国内版：国内 CDN 快，绑自定义域名需 **ICP 备案**；国际版：免备案、全球快但国内慢。
 4. **绑定自定义子域名 `qdii.liqt91.top`（推荐）**：在 EdgeOne 项目「自定义域名」里添加 `qdii.liqt91.top`，
    按控制台提示在 DNS 给 `qdii` 加一条 **CNAME**（指向 EdgeOne 提供的地址，或把 `liqt91.top` 整体 NS 托管给 EdgeOne），
-   等证书下发后该子域名即生效。`astro.config.mjs` 的 `site` 已填 `https://qdii.liqt91.top`，
-   这样 sitemap / canonical / 绝对链接都用正式域名，搜索引擎与分享卡片不会指向 `*.edgeone.app`。
+   等证书下发后该子域名即生效。`astro.config.mjs` 的 `site` 已填 `https://qdii.liqt91.top`。
 
-   > **⚠ 换域后必须同步三个环境变量，漏一个就静默失败**
-   >
-   > | 变量 | 位置 | 漏了会怎样 |
-   > |---|---|---|
-   > | `ALLOWED_ORIGIN` | EdgeOne 项目环境变量 | 订阅表单被 **403** 拒掉，页面只显示「提交失败」 |
-   > | `SITE_URL` | 同上 | 确认信 / 退订链接指向旧域，点开是 404 |
-   > | `SUBSCRIBERS_URL` / `UNSUBSCRIBE_URL` | GitHub Secrets | 发信 job 拉不到名单 / 邮件没有退订链接 |
-   >
-   > 代码里的默认值已全部改成 `qdii.liqt91.top`，但**线上实际值以控制台为准**。
-   > 2026-10-23 实测：`liqt91.top` 有解析，`ndx` / `sp500` / `qdii` 三个子域当时都没解析——
-   > 绑域名是部署的必做步骤，不是可选项。
+### 1b. EdgeOne 调度所需的变量与 KV（一次性，可选）
 
-### 2. 定时触发与 GitHub Actions（两个独立 workflow，已内置）
+邮件链路移除后，EdgeOne 侧只剩「定时触发 → `/api/jobs/dispatch`」这一跳需要配置：
 
-抓数据与发邮件**故意拆成两个 workflow**，各自调度、各自失败，互不牵连。
+- **KV 存储**：创建一个命名空间，绑定到本项目，变量名填 **`JOBS_KV`**（只有绑定后调度路径才放行；
+  未绑定时 `/api/jobs/dispatch` 对 schedule 的 nonce 调用直接 500，`/api/jobs/status` 也返回 500）。
+- **环境变量**：
+
+| 变量 | 说明 |
+|---|---|
+| `GH_DISPATCH_TOKEN` | 细粒度 PAT（Actions: write），用于调 GitHub `workflow_dispatch` |
+| `GH_REPO` | 默认 `liqt91/qdii_limit`，可不填 |
+| `DISPATCH_NONCE` | 随机长串，必须与 `edgeone.json` 里 `payload.nonce` 一致 |
+| `CRON_SECRET` | 建议配置；运维面板/curl 鉴权调用用，配了才能当天重跑 |
+
+> 2026-12-18：`broadcast.yml`、`/api/subscribe`、`/api/confirm`、`/api/unsubscribe`、`/api/subscribers`
+> 与 Brevo/SMTP 相关环境变量均已删除，不再需要配置。
+
+### 2. 定时触发与 GitHub Actions（单一 workflow，已内置）
 
 **定时不在 GitHub**——自带 schedule 实测延迟可达 2h44m（2026-10-20），已弃用。现在由
-`edgeone.json` 的 schedules 在北京时间 **07:50 / 09:40 / 14:30** 触发抓取、**14:45** 触发发信：
-POST 到本站边缘函数 `/api/jobs/dispatch`（payload 带 nonce 防伪造），由它用 GitHub token 调
-`workflow_dispatch` 跑对应 workflow。也可以在 Actions 页手动触发。
+`edgeone.json` 的 schedules 在北京时间 **07:50 / 09:40 / 14:30** 触发抓取：POST 到本站边缘函数
+`/api/jobs/dispatch`（payload 带 nonce），由它用 GitHub token 调 `workflow_dispatch` 跑 `refresh.yml`。
+也可以在 Actions 页手动触发。
 
 | workflow | 时间（北京） | 职责 |
 |---|---|---|
-| `refresh.yml` | 07:50 / 09:40 / 14:30 | 日历自检 → `scrape.mjs` 抓今日数据 → 年费/跟踪误差（非阻断）→ 两项门禁 → 回写 `data/` 并 push |
-| `broadcast.yml` | 14:45 | 校验数据是今天的 → 拉订阅名单 → SMTP 群发收盘前日报（手动触发默认 dry-run） |
+| `refresh.yml` | 07:50 / 09:40 / 14:30 | 日历自检 → `scrape.mjs` 抓今日数据 → 年费/跟踪误差（非阻断）→ 口径隔离门禁 → `mp-sync.mjs` 生成小程序 bundle → 回写 `data/` 并 push |
 
-为什么拆开：
-- `scrape.mjs` 只用 Node 内置模块，**不需要 `npm ci`**，抓取那一步从 50 秒降到 15 秒级，也少掉「装依赖失败」一整类故障；
-- 发信失败不该把「数据更新成功」染红（以前混在一起，红了分不清是谁坏了）；
-- 想重试发信时，不必重跑抓取、也不必再 push 一次数据。
-
+- `scrape.mjs` 只用 Node 内置模块，**不需要 `npm ci`**，抓取那一步从 50 秒降到 15 秒级。
 - **健康门禁联动**：覆盖率 < 90% 时 `scrape.mjs` 以非零码退出，job 中止、不回写、EdgeOne 保留上次好构建。
-- **发信前二次门禁**：`broadcast.yml` 先跑 `scripts/check-freshness.mjs`，要求 `history.json` 最新日期**就是今天**
-  且覆盖率达标，否则退出码 2、一封信都不发——宁可当天不发，也不把旧数据当今天推出去。
-- **手动触发**：两个 workflow 都是 `workflow_dispatch`；`broadcast.yml` 的 `Run workflow` 默认
-  `mode=dry-run`（只打印不发信），确认无误再选 `send`。
+- **手动触发**：`refresh.yml` 是 `workflow_dispatch`。
+- 2026-12-18 邮件链路（`broadcast.yml`、`scripts/send.mjs`、`scripts/notify.mjs` 等）已整体移除。
 
 > 历史部署用的 `scripts/deploy-cos.sh`（coscli + COS）已弃用；如需改回 COS 见 git 历史。
 
@@ -185,8 +181,7 @@ node scripts/import-limits-from-announcements.mjs --start=2026-09-16  # 指定�
   防止天天基金改版或网络抖动时把「今日全暂停 / 全未知」当真事发出来。抓取本身也做了
   指数退避 + 抖动重试、响应大小上限、HTTPS 主机白名单、原子写（`tmp → rename`）。
 - **每日变化**：构建时 `loader.loadDailyChanges()` 对比每只人民币份额最近两天，产出「开门 / 暂停 /
-  额度变动」清单，首页「今日变化」区块展示；`scripts/notify.mjs` 在 CI 构建后把同一份变化推送至
-  `NOTIFY_WEBHOOK`（飞书机器人 text 格式），无变化或数据不完整时静默跳过。
+  额度变动」清单，首页「今日变化」区块展示。
 - **额度待核验**：个别份额页面显示「限大额」却未公布具体上限，`loader` 会打 `limitMissing` 标记，
   前端显示「限额待核验 / 含待核验额度（≈）」，**不臆造金额**——宁可未知、不赌错。
 
@@ -205,11 +200,11 @@ node scripts/import-limits-from-announcements.mjs --start=2026-09-16  # 指定�
 | 标普500 | `/sp500/` | 标普500开门日报 | 25（16 人民币 + 9 美元），7 家公司 |
 
 根 `/` 不承载内容，只做一次 `meta refresh` 到 `/ndx100/`（带 `noindex` + canonical）。
-两个指数的历史页各占一条路由（`/ndx100/daily`、`/sp500/daily`），`/my`、`/subscribe`、
-`/f/<code>` 跨指数共用。
+历史已并入看板页底部（`#history`），`/ndx100/daily`、`/sp500/daily` 只是跳转壳；
+`/my`、`/f/<code>` 跨指数共用。
 
-两个分站共用：抓取管线、数据文件（`history.json` 按 code 平铺）、交易日历、订阅名单、
-边缘函数、小程序（小程序只装纳指）。差异只有 `indexKey` 与由它派生的文案。
+两个分站共用：抓取管线、数据文件（`history.json` 按 code 平铺）、交易日历、边缘函数、小程序
+（小程序双指数，见 `miniprogram/README.md`）。差异只有 `indexKey` 与由它派生的文案。
 
 **加一个指数要改三处**，其余全部自动适配：
 
@@ -226,9 +221,9 @@ node scripts/import-limits-from-announcements.mjs --start=2026-09-16  # 指定�
 
 - `loader.ts` 的每个聚合函数都收 `indexKey`，**默认值一律是纳指**（既有页面、日报、小程序不传参时
   行为与扩容前逐字节一致）
-- `digest.mjs` 的 `aggregateCny` / `computeCoverage` / `summarizeDay` / `latestDate` 同样必须传
+- `digest.mjs` 的 `aggregateCny` / `computeCoverage` / `summarizeDay` 同样必须传
 - `scrape.mjs` 把 fetch-meta 的**顶层字段永远写成纳指**，其它指数放进 `runs[].byIndex`
-- `scripts/check-index-isolation.mjs`（`npm run check:index`）是专门的门禁，49 项断言覆盖
+- `scripts/check-index-isolation.mjs`（`npm run check:index`）是专门的门禁，120+ 项断言覆盖
   代码集合互斥、覆盖率 ≤100%、fetch-meta 与重算值一致、dist 渲染层不串台；2026-10-23 换路由后
   又加了一节「路由结构」：根路径必须是跳 /ndx100 的壳、`/daily` 兼容壳存在、两个历史页逐日数字
   各自等于本指数重算值且彼此不同、`/my` 的 `aria-current` 恰好一个、`knownCodes` 等于两指数并集。
@@ -244,84 +239,15 @@ Map 对未收录的 code 返回 `undefined`，于是 `fund-meta` 里任何别的
 `sp500.liqt91.top`：DNS 加 CNAME → EdgeOne 控制台绑定子域名，再加一条 rewrite
 （`/` → `/sp500/index.html`）即可，不需要第二次构建。
 
-## 订阅功能
+## 订阅与推送
 
-访客全程只访问本域名：不跳转、不出现第三方品牌、国内无需任何代理。整条链路零服务器。
+2026-12-18 起本站**已移除邮件订阅链路**（`/subscribe` 页面、`/api/subscribe` / `confirm` / `unsubscribe` /
+`subscribers` 四个边缘函数、`broadcast.yml` 每日群发、Brevo/SMTP 配置全部删除）。
 
-1. **收邮箱（同域边缘函数）**：`/subscribe` 是本站原生表单，`fetch POST /api/subscribe`
-   → `edge-functions/api/subscribe.js`，跑在 EdgeOne 边缘节点，写入 KV。
-   - 邮箱归一化为小写、SHA-256 后做 key，重复订阅幂等；
-   - **订阅范围（`indices`）**：表单上勾「纳指100 / 标普500」，随请求体一起进来；
-     一个不勾会被前端拦下，接口收到空值则按「两个都要」处理。
-   - 蜜罐字段 + Origin 校验防刷，另建议在控制台对 `/api/subscribe` 加限频规则；
-   - 只收集邮箱一个字段，页面已写明用途与退订方式。
-2. **双重确认（默认开启）**：提交后不直接入名单，而是写 `pend_<sha>` 并调 Brevo 事务邮件 API
-   发一封确认信，链接指到本站 `GET /api/confirm?t=<token>`。
-   - 点了链接才把记录转成 `sub_<sha>`（真正入名单），确认链接 1 天有效；
-   - 值是 JSON `{email, indices, ts}`。**老记录是纯邮箱字符串，读时一律按「只订纳指」**
-     （2026-10-23 之前只有纳指日报，替老订阅者补上标普500 等于替他做决定）；
-   - 已确认的邮箱再提交一次只做**范围合并**（只增不减），不重发确认信——这是「加订一个指数」的入口；
-   - 优势：别人无法拿你的邮箱「代填」让你收日报；打错的地址进不了名单——硬退信会毁掉新域名的发信信誉；
-   - 同一邮箱 10 分钟内重复提交不重发（防被用来轰炸某人邮箱）；
-   - 发信失败会回滚 `pend_`/`tok_` 并返回 502，不留「有记录、无链接」的死状态；
-   - 需要退回「填了即入名单」时，把环境变量 `REQUIRE_CONFIRM` 设成 `false` 即可，不用改代码。
-3. **取名单（带鉴权的只读接口）**：`GET /api/subscribers`，需 `Authorization: Bearer <SUBSCRIBERS_TOKEN>`，
-   分页遍历 KV 返回 `{count, emails, subscribers:[{email,indices}], byIndex}`。
-   **只返回已确认的 `sub_`**，`pend_`/`tok_` 一律不出现。名单放在自己的腾讯云账号里，换发信服务商不用迁移。
-4. **每日群发（收盘前报）**：`broadcast.yml` 每天 14:45 拉名单 → `scripts/send.mjs` 用 SMTP 逐封发送。
-   场外申购 15:00 截止，所以这一封给的是当日快照 + 「较上一交易日」+「较盘前」。
-   **无变化也发**（正文含「今日无变化」）。每封底部带签名退订链接。
-   - **按订阅范围裁剪**：每人一封，正文里只有他订的指数那一节（只订标普的人看不到纳指的数字）；
-   - **按指数各判数据可用性**：`check-freshness` 分指数验新鲜度与覆盖率，不可用的指数
-     不进 `DIGEST_INDICES`，其订户当天直接跳过（宁可不发，也不发旧数据）；
-     有指数被剔除时 job 末尾会把 run 标红。
-   - 口径由 `npm run check:broadcast` 守着（74 项：裁剪不串台、老记录默认纳指、
-     三处指数白名单一致、默认版次必须是 `close`）。
-5. **退订**：`GET /api/unsubscribe?e=<email>&t=<sha256(email + ':' + UNSUB_SECRET)>`，
-   校验通过就真删 `sub_<sha>`。签名算法只存在于 `scripts/unsub.mjs`（发送侧）与
-   `edge-functions/api/unsubscribe.js`（校验侧），测试直接 import 前者去敲后者，任一端改口径立刻红。
-6. **管理员自通知（可选）**：`refresh.yml` 里跑 `scripts/notify.mjs`，把变化推给站长自己（飞书/微信）。
+每日提醒只保留**微信小程序订阅消息**（`miniprogram/` 的「订阅」页 + 云函数 `notify`），
+数据由小程序自己从静态站 bundle / 云函数拉取，不依赖本站邮箱名单。
 
-### 一次性配置
-
-**EdgeOne 侧**
-- 存储 → KV → 开通账户并创建命名空间 → 绑定到本项目，运行时变量名填 `SUBS_KV`；
-- 项目 → 环境变量：
-
-| 变量 | 说明 |
-|---|---|
-| `SUBSCRIBERS_TOKEN` | ≥32 位随机串，`/api/subscribers` 的 Bearer 口令 |
-| `BREVO_API_KEY` | Brevo → SMTP & API → API Keys，用于发确认信 |
-| `MAIL_FROM` | 确认信发件人，如 `QDII 开门日报 <digest@liqt91.top>`（域名须在 Brevo 验证过） |
-| `UNSUB_SECRET` | 退订链接签名密钥，与 GitHub Secrets 同名同值 |
-| `REQUIRE_CONFIRM` | 默认 `true`（双重确认）；填 `false` 退回单确认 |
-| `SITE_URL` | 默认 `https://qdii.liqt91.top`，确认/退订链接的域名前缀 |
-| `ALLOWED_ORIGIN` | 默认 `https://qdii.liqt91.top`，跨站提交会被 403 |
-
-- 安全防护 → 给 `/api/subscribe` 加精确限频（免费版含 1 条该规则，优先给它）。
-
-**GitHub 侧（Settings → Secrets → Actions）**
-
-| Secret | 用途 |
-|---|---|
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | SMTP 凭据（Brevo：`smtp-relay.brevo.com` 端口 `587`） |
-| `MAIL_FROM` | 发件人，如 `QDII 开门日报 <digest@liqt91.top>` |
-| `SUBSCRIBERS_URL` | `https://qdii.liqt91.top/api/subscribers` |
-| `SUBSCRIBERS_TOKEN` | 与 EdgeOne 环境变量同名同值 |
-| `UNSUBSCRIBE_URL` | `https://qdii.liqt91.top/api/unsubscribe`；不配则日报不带退订链接（日志会警告） |
-| `UNSUB_SECRET` | 与 EdgeOne 环境变量同名同值 |
-| `UNSUBSCRIBE_MAILTO`（可选） | 追加 `<mailto:>` 到 `List-Unsubscribe` 头 |
-| `NOTIFY_WEBHOOK` + `NOTIFY_CHANNEL`（可选） | 站长自通知：`feishu`（默认）/`wechat`（Server酱） |
-
-### 免费额度与已知限制
-
-- 免费额度：EdgeOne Edge Functions 300 万次/月 + KV 1 GB；GitHub Actions（公开仓库）免费；Brevo 300 封/天永久免费。几百人规模全部在额度内。
-- **送达率才是最大变量**：Brevo 往 QQ/163 发信，**必须**在 `liqt91.top` 的 DNS 配好它给的 SPF/DKIM（TXT 记录），
-  否则大概率进垃圾箱。这一步不做，前面所有体验优化都白费。
-- Brevo 自带退订页在境外域名，国内可能打不开；日报里的退订链接指向本站 `/api/unsubscribe`，不依赖它。
-- 双重确认的确认信本身也要过 QQ/163 的垃圾箱。域名没养起来前若确认信大面积进垃圾箱，订阅转化会归零——
-  此时把 `REQUIRE_CONFIRM` 设为 `false` 可临时退回单确认，先拿到人、再慢慢养域名。
-- 早期方案已弃用：Formspree 只收不发；Buttondown 国内打不开（`buttondown.com` 不可达 → 订阅按钮必然失败）。
+（历史方案存档见 git 历史与 `docs/worklog/`。）
 
 ## 目录结构
 
@@ -332,17 +258,15 @@ src/
   components/  FamilyCard（家族额度表）、LimitHeat（21 天额度热力）、WeekCal（周历）、
                JumpPage（跳转垫片）、IndexSwitch、SiteHeader 等
   pages/       ndx100/、sp500/（各一页看板 + 一页历史跳转壳）、f/[code]（详情）、
-               my（我的基金）、subscribe（订阅）
+               my（我的基金）
 public/        logo / favicon / og.png / sw.js（Service Worker）/ webmanifest
 scripts/       scrape.mjs 抓取、fetch-fees / fetch-tracking（年费/跟踪误差）、
                build-us-calendar（美股日历生成与自检）、import-history / import-limits（历史回填）、
-               digest / send / notify（日报构建/SMTP 群发/站长自通知）、unsub（退订签名）、
-               check-index-isolation / check-broadcast / check-freshness（门禁）、
+               digest（数据口径共享模块）、check-index-isolation（门禁）、
                ops-panel（运维面板）、mp-sync / mp-upload 等（小程序发布链）
-edge-functions/api/  subscribe 收邮箱入 KV、confirm 双重确认、subscribers 拉名单（Bearer 鉴权）、
-               unsubscribe 退订、jobs/dispatch + jobs/status（EdgeOne 定时 → GitHub 触发）
-miniprogram/   微信小程序端（只装纳指份额）
+edge-functions/api/jobs/  dispatch（定时 → GitHub 触发）、status（调度只读状态）
+miniprogram/   微信小程序端（纳指 / 标普双指数 + 微信订阅消息）
 data/          funds.json 目录、history.json / fund-meta.json / fund-fees.json / fund-tracking.json、
                calendars/（美股/A 股日历产物，refresh.yml 逐日自检）
-.github/       workflows/refresh.yml 抓取+回写、workflows/broadcast.yml 群发（均 workflow_dispatch）
+.github/       workflows/refresh.yml 抓取+回写（workflow_dispatch）
 ```

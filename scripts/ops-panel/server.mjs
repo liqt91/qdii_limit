@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// qdii_limit 运维面板 —— 聚合「定时触发 → workflow → 数据/站点/订阅」全链路状态，可手动触发。
+// qdii_limit 运维面板 —— 聚合「定时触发 → workflow → 数据/站点」全链路状态，可手动触发。
 //
 // 安全模型（改代码前先读）：
 //   * 默认只听 127.0.0.1:8780，访问靠 SSH 隧道，不进公网。启动时校验监听地址，
 //     只放行回环与 Tailscale 段（100.x），其它一律拒绝启动（exit 3）——防误配成 0.0.0.0。
 //   * 面板无登录态：能连上 127.0.0.1:8780，说明流量已经过了 SSH 这一关。
-//   * broadcast 真发信必须二次确认（confirm=send），防误触群发。
-//   * 所有面板触发写审计日志（AUDIT_LOG），手动发信可追溯。
+//   * 所有面板触发写审计日志（AUDIT_LOG）。
+//   * 2026-12-18 邮件链路移除后只保留 refresh 一个 job。
 //
 // 零依赖：只用 Node 内置模块。要求 Node >= 18（fetch / AbortSignal.timeout）。
 //
@@ -53,7 +53,6 @@ const CFG = {
   auditLog: process.env.AUDIT_LOG || '/var/log/ops-panel-audit.log',
   tokenMeta: process.env.TOKEN_META || '/root/.gh_dispatch_token.meta.json',
   ghToken: readSecret(process.env.GH_DISPATCH_TOKEN_FILE || '/root/.gh_dispatch_token', 'GH_DISPATCH_TOKEN'),
-  subsToken: readSecret(process.env.SUBSCRIBERS_TOKEN_FILE || '/root/.subs_token', 'SUBSCRIBERS_TOKEN'),
 };
 
 // 监听地址守卫：只放行回环与 Tailscale CGNAT 段。宁可起不来，也不误暴露到公网。
@@ -129,7 +128,7 @@ async function collectRuns() {
     return { error: 'no_token', hint: '未配置 GH_DISPATCH_TOKEN，workflow 状态不可见（dispatch 仍可触发）' };
   }
   const out = {};
-  for (const [wf, key] of [['refresh.yml', 'refresh'], ['broadcast.yml', 'broadcast']]) {
+  for (const [wf, key] of [['refresh.yml', 'refresh']]) {
     try {
       const j = await fetchJson(
         `${CFG.ghApiBase}/repos/${CFG.repo}/actions/workflows/${wf}/runs?per_page=3`,
@@ -175,22 +174,6 @@ async function collectData() {
   return base;
 }
 
-async function collectSubs() {
-  if (!CFG.subsToken) return { state: 'unconfigured', hint: '未配置 SUBSCRIBERS_TOKEN，订阅数不可见' };
-  try {
-    const r = await fetch(`${CFG.siteOrigin}/api/subscribers`, {
-      headers: { authorization: `Bearer ${CFG.subsToken}` },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (r.status === 401) return { error: 'token 无效（401），检查 EdgeOne 与两侧是否一致' };
-    const j = await r.json();
-    if (!j.ok) return { error: j.error || 'unknown' };
-    return { count: j.count };
-  } catch (e) {
-    return { error: String(e.message || e) };
-  }
-}
-
 function collectTokenMeta() {
   try {
     const m = JSON.parse(readFileSync(CFG.tokenMeta, 'utf8'));
@@ -220,21 +203,17 @@ function parseDispatchLog(text) {
   return out;
 }
 
-// 一天四跳：盘前抓 07:50 → 早盘抓 09:40 → 收盘前抓 14:30 → 收盘前报 14:45（北京时间）。
-// slot 与 dispatch.js 的 resolveSlot / KV 闸键一一对应：refresh 用 payload.slot、
-// broadcast 用 payload.edition。
+// 一天三跳：盘前抓 07:50 → 早盘抓 09:40 → 收盘前抓 14:30（北京时间）。
+// slot 与 dispatch.js 的 resolveSlot / KV 闸键一一对应：refresh 用 payload.slot。
 // ★ 07:50 与 09:40 都是 refresh，闸键必须靠 slot 区分（preopen / intraday）；
 //   09:40 这一抓专为覆盖早盘公告窗口（07:51 之后才发的当日额度调整）。
-// ★ 08:10 的早报已于 2026-10-21 下线，现在每天只发一封**收盘前报**（14:45，场外 15:00 截止前）。
-//   别再把这一跳叫「下午报」或「早报」——名字错了，补发时就容易挑错 edition。
+// ★ 2026-12-18 邮件链路已移除，14:45 的 broadcast 与「收盘前报」不再存在。
 const SLOTS = [
   { job: 'refresh', wf: 'refresh.yml', hhmm: '07:50', slot: 'preopen', label: '盘前' },
   { job: 'refresh', wf: 'refresh.yml', hhmm: '09:40', slot: 'intraday', label: '早盘' },
   { job: 'refresh', wf: 'refresh.yml', hhmm: '14:30', slot: 'close', label: '收盘前' },
-  { job: 'broadcast', wf: 'broadcast.yml', hhmm: '14:45', slot: 'close', label: '收盘前报' },
 ];
-// 按 job 索引而不是按 slot 索引：close 同时属于 refresh 与 broadcast，
-// 单靠 slot 名取不到唯一标签（以前 SLOT_LABEL[slot] 只够两槽用）。
+// 按 job 索引而不是按 slot 索引，给标签留出扩展位。
 const SLOT_LABEL = Object.fromEntries(SLOTS.map((s) => [`${s.job}:${s.slot}`, s.label]));
 const slotLabel = (job, slot) => SLOT_LABEL[`${job}:${slot}`] || slot || '';
 // 标签必须在服务端算好塞进 slot 对象：整页内联脚本是独立作用域，拿不到这里的常量
@@ -243,14 +222,12 @@ function labelize(slots) {
   return slots.map((s) => ({ ...s, label: slotLabel(s.job, s.slot) }));
 }
 // 本地日志降级视图用：没有 slot 字段，只能按时刻落点归槽。
-// 09:00 前算盘前、09:00–12:00 算早盘、12:00 之后算收盘前（broadcast 半分界在 12:00）。
+// 09:00 前算盘前、09:00–12:00 算早盘、12:00 之后算收盘前。
 const cstMinutes = (t) => Number(String(t).slice(0, 2)) * 60 + Number(String(t).slice(3, 5));
 const SLOT_WINDOW = {
   'refresh:preopen': (m) => m < 9 * 60,
   'refresh:intraday': (m) => m >= 9 * 60 && m < 12 * 60,
   'refresh:close': (m) => m >= 12 * 60,
-  'broadcast:morning': (m) => m < 12 * 60,
-  'broadcast:close': (m) => m >= 12 * 60,
 };
 
 // EdgeOne 调度层状态（GET /api/jobs/status，只读、无鉴权）。拿不到不猜：
@@ -333,14 +310,13 @@ function collectDispatch(eo) {
     const recent = (eo.events || []).slice(0, 6).map((e) => ({
       cstDate: Number.isFinite(new Date(e.at).getTime()) ? cstParts(new Date(e.at).getTime()).date : null,
       cstTime: Number.isFinite(new Date(e.at).getTime()) ? cstParts(new Date(e.at).getTime()).time : null,
-      wf: e.job === 'broadcast' ? 'broadcast.yml' : 'refresh.yml',
+      wf: 'refresh.yml',
       slot: e.slot || null,
       code: e.status,
       via: e.via,
       ok: e.ok,
-      alert: e.alert,
     }));
-    return { source: 'edgeone', state, slots, recent, alerts: eo.alerts || { last: null }, config: eo.config || null, rejected: eo.rejected || null, note: null };
+    return { source: 'edgeone', state, slots, recent, config: eo.config || null, rejected: eo.rejected || null, note: null };
   }
   const entries = collectLocalDispatch();
   if (entries) {
@@ -369,8 +345,7 @@ function collectDispatch(eo) {
       source: 'local-log',
       state,
       slots,
-      recent: entries.slice(-6).reverse().map((e) => ({ cstDate: e.cstDate, cstTime: e.cstTime, wf: e.wf, slot: null, code: e.code, via: 'cron', ok: e.code === 204, alert: null })),
-      alerts: { last: null },
+      recent: entries.slice(-6).reverse().map((e) => ({ cstDate: e.cstDate, cstTime: e.cstTime, wf: e.wf, slot: null, code: e.code, via: 'cron', ok: e.code === 204 })),
       config: null,
       rejected: null,
       note: `EdgeOne 状态端点不可达（${eo ? eo.error : '未查询'}）；已回退本地脚本日志。crontab 已退役，该日志可能停在退役前，仅作降级视图。`,
@@ -381,7 +356,6 @@ function collectDispatch(eo) {
     state: 'unknown',
     slots: labelize(SLOTS.map((s) => ({ job: s.job, wf: s.wf, hhmm: s.hhmm, slot: s.slot, state: 'unknown', at: null, code: null, via: null, note: null }))),
     recent: [],
-    alerts: { last: null },
     config: null,
     rejected: null,
     note: eo ? `EdgeOne 状态端点不可达（${eo.error}），本地也无 dispatch 日志。` : 'EdgeOne 状态端点未查询，本地无 dispatch 日志。',
@@ -391,24 +365,21 @@ function collectDispatch(eo) {
 function computeOverall(s) {
   if (s.dispatch.state === 'fail' || s.dispatch.state === 'missing') return 'bad';
   if (s.runs && !s.runs.error) {
-    for (const key of ['refresh', 'broadcast']) {
+    for (const key of ['refresh']) {
       const latest = Array.isArray(s.runs[key]) ? s.runs[key][0] : null;
       if (latest && latest.status === 'completed' && latest.conclusion !== 'success') return 'bad';
     }
   }
   if (s.dispatch.source !== 'edgeone') return 'warn';
-  const lastAlert = s.dispatch.alerts && s.dispatch.alerts.last;
-  if (lastAlert && lastAlert.alert !== 'sent') return 'warn';
   if (s.dispatch.config && s.dispatch.config.cronSecret === false) return 'warn';
   if (s.data && s.data.error === undefined && s.data.isToday === false) return 'warn';
   if (s.token && s.token.state === 'recorded' && s.token.daysLeft <= 30) return 'warn';
-  if (s.subscribers && s.subscribers.error) return 'warn';
   if (s.runs && s.runs.error) return 'warn';
   return 'ok';
 }
 
 async function collectStatus() {
-  const [runs, data, subscribers, eo] = await Promise.all([collectRuns(), collectData(), collectSubs(), collectEO()]);
+  const [runs, data, eo] = await Promise.all([collectRuns(), collectData(), collectEO()]);
   const s = {
     now: new Date().toISOString(),
     cstToday: cstToday(),
@@ -416,7 +387,6 @@ async function collectStatus() {
     dispatch: collectDispatch(eo),
     runs,
     data,
-    subscribers,
     token: collectTokenMeta(),
     audit: readAudit(),
     busy: dispatchBusy,
@@ -487,16 +457,11 @@ function readAudit() {
 function validateDispatch(body) {
   if (!body || typeof body !== 'object') return { error: 'bad_request' };
   const job = String(body.job || '');
-  if (job !== 'refresh' && job !== 'broadcast') return { error: 'bad_job' };
-  const mode = body.mode === undefined ? 'send' : String(body.mode);
-  if (job === 'broadcast' && mode !== 'dry-run' && mode !== 'send') return { error: 'bad_mode' };
-  if (job === 'broadcast' && mode === 'send' && body.confirm !== 'send') {
-    return { error: 'confirm_required', hint: '真发信需要二次确认：confirm=send' };
-  }
-  return { job, mode: job === 'refresh' ? null : mode };
+  if (job !== 'refresh') return { error: 'bad_job' };
+  return { job };
 }
 
-async function runDispatch(job, mode) {
+async function runDispatch(job) {
   if (dispatchBusy) return { ok: false, error: 'busy', hint: '已有一个触发在执行，稍后再试' };
   dispatchBusy = true;
   const startedAt = new Date();
@@ -504,32 +469,23 @@ async function runDispatch(job, mode) {
     // 优先走 EdgeOne 端点（DISPATCH_VIA=local 可强制回退本地脚本）：
     // 服务器 PAT 过期不影响面板触发，且每次点击都是对 EO 调度路径的活体验证。
     if (CFG.eoCronSecret && CFG.dispatchVia !== 'local') {
-      // 手动触发也带时点：按当前时刻就近落槽（与调度同款三分法），
-      // refresh 有 preopen/intraday/close 三档，broadcast 只有 morning/close 两版。
-      // 鉴权调用不受每日闸与组合白名单限制，这里传 slot/edition 是为了语义正确——
-      // 12:00 之后手点 broadcast 发的应是收盘前报（close），不是盘前报重发。
+      // 手动触发也带时点：按当前时刻就近落槽（与调度同款三分法）。
+      // 鉴权调用不受每日闸与组合白名单限制，传 slot 是为语义正确。
       const mins = cstParts().minutes;
-      const refreshSlot = mins >= 12 * 60 ? 'close' : mins >= 9 * 60 ? 'intraday' : 'preopen';
-      const edition = mins >= 12 * 60 ? 'close' : 'morning';
+      const slot = mins >= 12 * 60 ? 'close' : mins >= 9 * 60 ? 'intraday' : 'preopen';
       const r = await fetch(`${CFG.siteOrigin}/api/jobs/dispatch`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          job,
-          mode: job === 'broadcast' ? (mode === 'dry-run' ? 'dry' : 'send') : undefined,
-          slot: job === 'refresh' ? refreshSlot : undefined,
-          edition: job === 'broadcast' ? edition : undefined,
-          cron_secret: CFG.eoCronSecret,
-        }),
+        body: JSON.stringify({ job, slot, cron_secret: CFG.eoCronSecret }),
         signal: AbortSignal.timeout(90000),
       });
       const j = await r.json().catch(() => null);
       const ok = r.ok && !!j && j.ok === true;
       const output = JSON.stringify(j);
-      audit({ at: startedAt.toISOString(), via: 'edgeone', job, mode, ok, exitCode: r.status, output: output.slice(0, 500) });
-      return { ok, job, mode, exitCode: r.status, output: output.slice(0, 1000), at: startedAt.toISOString(), via: 'edgeone' };
+      audit({ at: startedAt.toISOString(), via: 'edgeone', job, ok, exitCode: r.status, output: output.slice(0, 500) });
+      return { ok, job, exitCode: r.status, output: output.slice(0, 1000), at: startedAt.toISOString(), via: 'edgeone' };
     }
-    const args = job === 'refresh' ? ['refresh'] : ['broadcast', mode === 'dry-run' ? 'dry' : 'send'];
+    const args = ['refresh'];
     const res = await runScript(CFG.dispatchScript, args, 90000);
     const output = (res.stdout + res.stderr).trim();
     const ok = res.code === 0 && /HTTP 204/.test(output);
@@ -537,7 +493,6 @@ async function runDispatch(job, mode) {
       at: startedAt.toISOString(),
       via: 'panel',
       job,
-      mode,
       ok,
       exitCode: res.code,
       output: output.slice(0, 500),
@@ -545,7 +500,6 @@ async function runDispatch(job, mode) {
     return {
       ok,
       job,
-      mode,
       exitCode: res.code,
       output: output.slice(0, 1000),
       at: startedAt.toISOString(),
@@ -610,7 +564,7 @@ const server = http.createServer(async (req, res) => {
         json(res, v, 400);
         return;
       }
-      json(res, await runDispatch(v.job, v.mode));
+      json(res, await runDispatch(v.job));
       return;
     }
     json(res, { error: 'not_found' }, 404);
@@ -622,7 +576,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(CFG.port, CFG.host, () => {
   console.log(`qdii_limit 运维面板：http://${CFG.host}:${CFG.port}（仅限本机/隧道访问，勿暴露公网）`);
   if (!CFG.ghToken) console.warn('提醒：未配置 GH_DISPATCH_TOKEN，workflow 运行状态将不可见');
-  if (!CFG.subsToken) console.warn('提醒：未配置 SUBSCRIBERS_TOKEN，订阅数将不可见');
   if (!CFG.eoCronSecret) console.warn('提醒：未配置 EO_CRON_SECRET，手动触发将回退本地 gh-dispatch.sh（依赖服务器 PAT）');
 });
 
@@ -679,16 +632,13 @@ a{color:var(--ink)}
   <section class="card"><h2>调度（EdgeOne）<span class="v" id="dispatch-state"></span></h2><div id="dispatch"></div><div class="log" id="dispatch-log"></div></section>
   <section class="card"><h2>workflow 最近运行</h2><div id="runs"></div></section>
   <section class="card"><h2>数据新鲜度</h2><div id="data"></div></section>
-  <section class="card"><h2>订阅与凭据</h2><div id="misc"></div></section>
+  <section class="card"><h2>凭据与审计</h2><div id="misc"></div></section>
 </div>
 <section class="ops">
   <h2>手动触发</h2>
   <button id="btn-refresh">立即 refresh</button>
-  <button id="btn-dry">broadcast dry-run</button>
-  <button id="btn-send" class="danger">broadcast 真发信</button>
-  <span id="confirm-wrap" style="display:none">确认请输入 <input id="confirm-input" placeholder="send" autocomplete="off"> <button id="btn-send-go">确认发送</button></span>
   <div id="result"></div>
-  <div class="note">broadcast 真发信会立即群发日报给全部订阅者，故需二次确认。所有面板触发都写入审计日志（/var/log/ops-panel-audit.log）。</div>
+  <div class="note">所有面板触发都写入审计日志（/var/log/ops-panel-audit.log）。</div>
 </section>
 <script>
 var $ = function (id) { return document.getElementById(id); };
@@ -726,7 +676,7 @@ var SOURCE_TEXT = { edgeone: 'EdgeOne 调度', 'local-log': '本地日志（降�
 var VIA_TEXT = { nonce: '调度触发', cron_secret: '鉴权手动', cron: 'cron 时代', anonymous: '未鉴权' };
 // 槽位中文名由服务端随 slot 对象下发（sl.label）；这里只保留事件流用的兜底映射，
 // 因为事件里的 slot 字符串没有附带 job 上下文。
-var SLOT_CN = { preopen: '盘前', intraday: '早盘', close: '收盘前', morning: '盘前报' };
+var SLOT_CN = { preopen: '盘前', intraday: '早盘', close: '收盘前' };
 
 function slotDot(state) {
   if (state === 'ok') return 'ok';
@@ -741,15 +691,7 @@ function evtLine(e) {
   // 2026-10-21 实测踩过两次；smoke.mjs 的「内联脚本可编译」断言专防这个。
   var left = (e.cstDate || '??') + ' ' + (e.cstTime || '--') + '  ' + String(e.wf || '').replace('.yml', '') + (e.slot ? '·' + (SLOT_CN[e.slot] || e.slot) : '');
   var right = e.code == null ? '网络异常' : 'HTTP ' + e.code;
-  if (e.ok) {
-    right += ' ok';
-  } else if (e.alert === 'sent') {
-    right += ' 失败·告警已发';
-  } else if (e.alert) {
-    right += ' 失败·告警异常(' + e.alert + ')';
-  } else {
-    right += ' 拒绝';
-  }
+  right += e.ok ? ' ok' : (e.code == null || e.code >= 500 ? ' 失败' : ' 拒绝');
   if (e.via === 'anonymous') right += '（未鉴权调用）';
   return left + '  ' + right;
 }
@@ -759,14 +701,13 @@ function renderRuns(runs) {
     return row('状态', esc((runs && runs.hint) || '不可见'));
   }
   var html = '';
-  ['refresh', 'broadcast'].forEach(function (key) {
+  ['refresh'].forEach(function (key) {
     var list = runs[key];
-    var label = key === 'refresh' ? 'refresh' : 'broadcast';
-    if (!Array.isArray(list)) { html += row(label, '查询失败'); return; }
-    if (!list.length) { html += row(label, '无运行记录'); return; }
+    if (!Array.isArray(list)) { html += row(key, '查询失败'); return; }
+    if (!list.length) { html += row(key, '无运行记录'); return; }
     list.forEach(function (r, i) {
       var st = r.status !== 'completed' ? 'pending' : (r.conclusion === 'success' ? 'ok' : 'bad');
-      var name = (i === 0 ? label : label + ' #' + (i + 1)) + ' · ' + fmtCst(r.startedAt);
+      var name = (i === 0 ? key : key + ' #' + (i + 1)) + ' · ' + fmtCst(r.startedAt);
       html += '<div class="row"><span class="k">' + dot(st) + esc(name) + '</span><span class="v">' +
         esc(r.status === 'completed' ? (r.conclusion || r.status) : r.status) + ' · ' + dur(r.durationSec) + ' ' + link(r.htmlUrl) + '</span></div>';
     });
@@ -796,11 +737,6 @@ function render(s) {
     '今日被拒',
     rj && rj.n ? esc('共 ' + rj.n + ' 次 · 最近 ' + String(rj.last || '').replace('T', ' ').slice(0, 16) + ' · ' + (rj.lastError || '—') + '（' + (rj.lastJob || '?') + '/' + (rj.lastSlot || '?') + '）') : '无'
   );
-  var la = d.alerts && d.alerts.last;
-  html += row(
-    '最近告警',
-    la ? esc(fmtCst(la.at)) + ' · ' + esc(la.job) + ' · ' + esc(la.alert === 'sent' ? '已发送' : la.alert || '—') : '最近无告警'
-  );
   html += d.config
     ? row('调度鉴权', d.config.cronSecret ? 'CRON_SECRET 已配置' : '未配置（当天无法重跑）')
     : row('调度鉴权', '不可见');
@@ -823,8 +759,6 @@ function render(s) {
   $('data').innerHTML = dh;
 
   var mh = '';
-  var sub = s.subscribers || {};
-  mh += sub.state === 'unconfigured' ? row('订阅数', '未配置 token') : (sub.error ? row('订阅数', esc(sub.error)) : row('订阅数', esc(sub.count) + ' 人'));
   var t = s.token || {};
   mh += t.state === 'recorded'
     ? row('PAT 到期', esc(String(t.expiresAt).slice(0, 10)) + ' · 剩余 ' + esc(t.daysLeft) + ' 天')
@@ -836,8 +770,6 @@ function render(s) {
 
   var busy = !!s.busy;
   $('btn-refresh').disabled = busy;
-  $('btn-dry').disabled = busy;
-  $('btn-send').disabled = busy;
   if (busy) $('result').textContent = '有触发正在执行…';
 }
 
@@ -851,8 +783,6 @@ function dispatch(body) {
     return r.json().then(function (j) { return { status: r.status, body: j }; });
   }).then(function (o) {
     $('result').textContent = 'HTTP ' + o.status + ' · ' + JSON.stringify(o.body);
-    $('confirm-wrap').style.display = 'none';
-    $('confirm-input').value = '';
     setTimeout(refresh, 800);
   }).catch(function (e) {
     $('result').textContent = '请求失败：' + e;
@@ -860,15 +790,6 @@ function dispatch(body) {
 }
 
 $('btn-refresh').onclick = function () { dispatch({ job: 'refresh' }); };
-$('btn-dry').onclick = function () { dispatch({ job: 'broadcast', mode: 'dry-run' }); };
-$('btn-send').onclick = function () { $('confirm-wrap').style.display = 'inline'; $('confirm-input').focus(); };
-$('btn-send-go').onclick = function () {
-  if ($('confirm-input').value.trim() !== 'send') {
-    $('result').textContent = '请输入 send 二次确认';
-    return;
-  }
-  dispatch({ job: 'broadcast', mode: 'send', confirm: 'send' });
-};
 
 function refresh() {
   fetch('/api/status').then(function (r) { return r.json(); }).then(render).catch(function (e) {

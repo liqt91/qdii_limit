@@ -1,6 +1,6 @@
 ---
 // 顶栏。2026-10-23 起站点在 qdii.liqt91.top，两个指数各占一个路径前缀：
-//   /ndx100 纳指100、/sp500 标普500；/my、/subscribe、/f/<code> 跨指数共用。
+//   /ndx100 纳指100、/sp500 标普500；/my、/f/<code> 跨指数共用。
 // 导航第一项是指数名而不是「今日」：两个看板长得一样，只有把指数名放进导航，
 // 读者才知道自己在看哪一个。
 import { INDEXES, NDX, SP500 } from '../data/loader';
@@ -26,8 +26,7 @@ const activeKey = navKey === null ? null : (navKey ?? (path.startsWith('/sp500')
 const brandHref = activeKey === SP500 ? '/sp500/' : '/ndx100/';
 
 // 只列两个指数；INDEXES 里若以后加第三个，导航会自动多一项。
-// 标签用短名（纳指 / 标普500）而不是全称「纳斯达克100」：390 宽下 6 个导航项 +
-// 品牌名会把「纳斯达克100」压成「纳斯达 / 克100」两行，订阅按钮也竖排。
+// 标签用短名（纳指 / 标普500）而不是全称「纳斯达克100」：窄屏下全称会被压成两行。
 // 超链接上的名字用 navLabel（「纳指」/「标普」），正文里仍用 short（「标普500」）。
 // 两项等长，导航栏才不会因为其中一个突然长一截而错位。
 const indexNav = INDEXES.map((i) => ({
@@ -38,8 +37,9 @@ const indexNav = INDEXES.map((i) => ({
 
 // 站标：两种形态，靠「这一页有没有指数身份」分开。
 //   有指数身份（/ndx100、/sp500、/f/<code>）→ 方块 + 挖空单字母 N / S；
-//   没有指数身份（/my、/subscribe）→ 方块 + 字标 QDII。
-// 2026-10-26 用户原话：「纳指、标普还是单字母logo，其他情况用QDII logo，包括我的基金、订阅」。
+//   没有指数身份（/my）→ 方块 + 字标 QDII。
+// 2026-10-26 用户原话：「纳指、标普还是单字母logo，其他情况用QDII logo」。
+// 2026-12-18：导航去掉「订阅」（邮件订阅链路已整体移除），现为三项。
 // ★ 共用页原来是借 N —— 那会说错话：/my 不是纳指页，顶着 N 等于把读者按进了纳指板块。
 //   QDII 是站点本身的缩写，两页都成立。
 // 两个形态的底色都取 --accent（纳指蓝 / 标普红 / 共用页墨色），字/字形用纸色，
@@ -75,7 +75,6 @@ const markStroke = isSp ? 2.9 : 2.6;
         <a href={i.href} aria-current={activeKey === i.key ? 'page' : undefined}>{i.label}</a>
       ))}
       <a href="/my" aria-current={isCurrent('/my') ? 'page' : undefined}>我的基金</a>
-      <a class="btn-sub" href="/subscribe">订阅</a>
     </nav>
   </div>
 </header>
