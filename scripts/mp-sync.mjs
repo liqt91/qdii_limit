@@ -5,9 +5,12 @@
  * 为什么要有这一步：
  *   小程序的包内 JSON 是「随版本发布」的，而数据每天变。把数据打进包里，
  *   每更新一次数据就得重新提审一次（审核要几小时到几天），这条链路走不通。
- *   所以数据的真身放在云存储里，这个脚本只负责：
- *     1. 把站上已有的多份 JSON 合成一份小程序用得上的 bundle（少一次请求、少一份重复）
- *     2. 顺带生成一份包内兜底（云开发没配好时小程序也能看到最近一次数据）
+ *   所以数据的真身放在静态站上（public/ndx-bundle.json → 上线后根路径可访问），
+ *   这个脚本负责把多份 JSON 合成一份 bundle，并写两个落点：
+ *     1. public/ndx-bundle.json —— 线上真身，refresh.yml 每天重新生成并随 push 上线，
+ *        小程序冷启动用 wx.request 拉它（零云服务、不需发版）
+ *     2. miniprogram/data/bundle.json —— 包内兜底，断网/线上失败时也能看到最近一次数据
+ *   两份字节完全相同，--check 会同时校验。
  *
  * 口径全部沿用网页版（src/data/loader.ts、src/data/trading-days.ts）：
  *   - 分组：company + baseName + currency
@@ -25,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
+const WEB_OUT = path.join(ROOT, 'public', 'ndx-bundle.json');
 const OUT = path.join(ROOT, 'miniprogram', 'data', 'bundle.json');
 
 const CHECK_ONLY = process.argv.includes('--check');
@@ -355,20 +359,25 @@ const bundle = build();
 const text = JSON.stringify(bundle);
 
 if (CHECK_ONLY) {
-  const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-  if (cur !== text) {
-    console.error('✗ miniprogram/data/bundle.json 与 data/*.json 不同步，请跑 node scripts/mp-sync.mjs');
-    process.exit(1);
+  for (const p of [OUT, WEB_OUT]) {
+    const cur = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
+    if (cur !== text) {
+      console.error(`✗ ${path.relative(ROOT, p)} 与 data/*.json 不同步，请跑 node scripts/mp-sync.mjs`);
+      process.exit(1);
+    }
   }
-  console.log('✓ bundle 与 data/ 一致');
+  console.log('✓ bundle 与 data/ 一致（包内 + public/ 两份）');
   process.exit(0);
 }
 
-fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, text, 'utf8');
+for (const p of [OUT, WEB_OUT]) {
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, text, 'utf8');
+}
 
 const kb = (Buffer.byteLength(text) / 1024).toFixed(1);
 console.log(`✓ 写出 ${path.relative(ROOT, OUT)}`);
+console.log(`✓ 写出 ${path.relative(ROOT, WEB_OUT)}（静态站托管，小程序数据源）`);
 console.log(
   `  数据日 ${bundle.snapDate} · 基准日 ${bundle.prevDate || '—'} · 份额 ${bundle.shares.length} · ` +
     `公告 ${Object.keys(bundle.announcements).length} 码 · 日历 ${Object.keys(bundle.calendar).length} 天 · ${kb} KB`

@@ -84,6 +84,13 @@ jobs:
       - name: Verify broadcast rules
         run: node scripts/check-broadcast.mjs
 
+      # 小程序 bundle：从刚抓完的 data/*.json 现生成两份（public/ 线上真身 + 包内兜底）。
+      # 必须放在 scrape 之后、commit 之前——这样 bundle 与当天数据同源，且随本次 push 一起
+      # 触发 EdgeOne Pages 重建，上线后 https://qdii.liqt91.top/ndx-bundle.json 即为最新。
+      # 小程序冷启动用 wx.request 拉它，无需发版（零云服务）。
+      - name: Sync mini-program bundle
+        run: node scripts/mp-sync.mjs
+
       # history.json 是 30 天柱状图的数据源，CI checkout 的是已提交版，不回写会逐天丢数据。
       # 无变化时跳过提交，避免每天产生空 commit。
       - name: Commit data back
@@ -91,6 +98,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/history.json data/fund-meta.json data/fetch-meta.json data/announcements.json data/fund-fees.json data/fund-tracking.json
+          git add public/ndx-bundle.json miniprogram/data/bundle.json
           if git diff --cached --quiet; then
             echo "no data changes, skip commit"
           else

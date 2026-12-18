@@ -2,9 +2,9 @@
  * 数据加载与装配。
  *
  * 三层来源，优先级从高到低：
- *   1. 云存储 data/bundle.json（最新，抓取脚本每天写）
+ *   1. 静态站 ndx-bundle.json（最新，refresh.yml 每天重新生成并随 push 上线）
  *   2. 本地缓存（storage，上次成功拿到的，12 小时内直接用）
- *   3. 包内 data/bundle.json（构建期打包的兜底，云开发没配好时也能看）
+ *   3. 包内 data/bundle.json（构建期打包的兜底，断网/线上失败时也能看）
  *
  * 装配（assemble）把原始 bundle 变成页面直接能渲染的结构，口径与网页版一致：
  *   - 分组：company + baseName + currency
@@ -47,52 +47,48 @@ function writeCache(bundle) {
   }
 }
 
-/* ── 云存储 ───────────────────────────────────────────────── */
+/* ── 线上静态 JSON ─────────────────────────────────────────── */
 
-function cloudReady() {
-  return !!(config.CLOUD_ENV && config.CLOUD_BUNDLE);
-}
-
-function initCloud() {
-  if (!cloudReady()) return false;
+/** res.data 在基础库里可能是对象也可能是字符串，统一成 bundle 对象 */
+function parseBundle(data) {
+  if (!data) return null;
+  if (typeof data === 'object') return data.shares ? data : null;
   try {
-    if (!wx.cloud) return false;
-    wx.cloud.init({ env: config.CLOUD_ENV, traceUser: false });
-    return true;
+    const obj = JSON.parse(data);
+    return obj && obj.shares ? obj : null;
   } catch (e) {
-    return false;
+    return null;
   }
 }
 
 /**
- * 从云存储拉最新 bundle。
- * 云开发没配置 / 网络失败 / 文件不存在 → 返回 null，调用方回落到缓存与包内数据。
+ * 从静态站拉最新 bundle。
+ * 未配合法域名 / 网络失败 / 内容不合法 → 返回 null，调用方回落到缓存与包内数据。
+ * 加时间戳查询参数绕开 CDN/本地对 URL 的缓存，保证「打开即新数据」。
  */
 function fetchRemote() {
   return new Promise(function (resolve) {
-    if (!initCloud()) {
+    if (!config.API_BUNDLE) {
       resolve(null);
       return;
     }
-    wx.cloud.downloadFile({
-      fileID: config.CLOUD_BUNDLE,
+    wx.request({
+      url: config.API_BUNDLE,
+      data: { t: Date.now() },
+      method: 'GET',
+      dataType: 'json',
       success: function (res) {
-        wx.getFileSystemManager().readFile({
-          filePath: res.tempFilePath,
-          encoding: 'utf8',
-          success: function (r) {
-            try {
-              const bundle = JSON.parse(r.data);
-              writeCache(bundle);
-              resolve(bundle);
-            } catch (e) {
-              resolve(null);
-            }
-          },
-          fail: function () {
-            resolve(null);
-          },
-        });
+        if (res.statusCode !== 200) {
+          resolve(null);
+          return;
+        }
+        const bundle = parseBundle(res.data);
+        if (!bundle) {
+          resolve(null);
+          return;
+        }
+        writeCache(bundle);
+        resolve(bundle);
       },
       fail: function () {
         resolve(null);
@@ -101,7 +97,7 @@ function fetchRemote() {
   });
 }
 
-/** 缓存优先的加载：先给缓存（能立刻渲染），再给云端最新 */
+/** 缓存优先的加载：先给缓存（能立刻渲染），再给线上最新 */
 function loadCached() {
   return new Promise(function (resolve) {
     const c = readCache();

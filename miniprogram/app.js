@@ -5,9 +5,9 @@
  * 小程序里不放任何开户 / 购买 / 跳转入口——这是它能被个人主体上架的前提。
  *
  * 数据流：
- *   抓取脚本 → data/*.json → scripts/mp-sync.mjs → miniprogram/data/bundle.json
- *     →（云开发）云存储 data/bundle.json → 小程序 wx.cloud.downloadFile
- *   包内 data/bundle.json 是兜底：云存储还没配好时也能看到最近一次的数据。
+ *   抓取脚本 → data/*.json → scripts/mp-sync.mjs → public/ndx-bundle.json
+ *     → 静态站 https://qdii.liqt91.top/ndx-bundle.json → 小程序 wx.request 拉取
+ *   包内 data/bundle.json 是兜底：断网或线上失败时也能看到最近一次的数据。
  */
 const store = require('./utils/store.js');
 
@@ -20,7 +20,7 @@ App({
   },
 
   onLaunch() {
-    // 冷启动时先读缓存渲染，再异步拉云存储覆盖：首屏不等网络
+    // 冷启动时先读缓存渲染，再异步拉线上静态 JSON 覆盖：首屏不等网络
     store.loadCached().then((cached) => {
       if (cached) this.globalData.bundle = cached;
       store.fetchRemote().then((fresh) => {
