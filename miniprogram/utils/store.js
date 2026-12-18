@@ -4,7 +4,7 @@
  * 三层来源，优先级从高到低：
  *   1. 静态站 ndx-bundle.json（最新，refresh.yml 每天重新生成并随 push 上线）
  *   2. 本地缓存（storage，上次成功拿到的，12 小时内直接用）
- *   3. 包内 data/bundle.json（构建期打包的兜底，断网/线上失败时也能看）
+ *   3. 包内 data/bundle.js（构建期打包的兜底，断网/线上失败时也能看）
  *
  * 装配（assemble）把原始 bundle 变成页面直接能渲染的结构，口径与网页版一致：
  *   - 分组：company + baseName + currency
@@ -20,8 +20,10 @@ const fmt = require('./format.js');
 
 function readBundled() {
   try {
-    // 包内兜底数据（由 scripts/mp-sync.mjs 生成）
-    return require('../data/bundle.json');
+    // 包内兜底数据（由 scripts/mp-sync.mjs 生成）。
+    // ★ 必须是 .js 模块：微信 require 不认 .json，发布编译会报
+    //   "Couldn't resolve the Js file"。bundle.js = module.exports = <bundle.json>。
+    return require('../data/bundle.js');
   } catch (e) {
     return null;
   }

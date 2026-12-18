@@ -6,7 +6,8 @@
  *   1. 工程结构：app.json 合法、每个页面四件套齐、tabBar 指向的页面存在、sitemap 在
  *   2. JS 语法：所有 .js 能编译（只编译不执行）
  *   3. WXML：标签配平；事件处理函数在对应 .js 里真的存在
- *   4. 数据同步：miniprogram/data/bundle.json 与 data/*.json 一致
+ *   4. 数据同步：miniprogram/data/bundle.json 与 data/*.json 一致；
+ *      bundle.js 是 bundle.json 包成 module.exports 的运行时副本（微信 require 只认 .js）
  *   5. 口径交叉验证：三个互相独立的实现必须给出同一个答案
  *        · 小程序端装配（miniprogram/utils/store.js 的 assemble）
  *        · Node 端摘要（scripts/mp-sync.mjs 的 buildSummary）
@@ -155,9 +156,21 @@ const bundlePath = path.join(MP, 'data', 'bundle.json');
 assert(fs.existsSync(bundlePath), 'miniprogram/data/bundle.json 存在');
 let bundle = null;
 if (fs.existsSync(bundlePath)) {
-  bundle = JSON.parse(fs.readFileSync(bundlePath, 'utf8'));
+  const bundleRaw = fs.readFileSync(bundlePath, 'utf8');
+  bundle = JSON.parse(bundleRaw);
   const same = JSON.stringify(bundle) === JSON.stringify(JSON.parse(JSON.stringify(bundle)));
   assert(same, 'bundle.json 可解析');
+  // 微信 require 只认 .js 模块：包内兜底必须是 module.exports = <bundle.json>。
+  // 等值断言（不是 existsSync），手改/漏同步 bundle.js 都会红。
+  const bundleJsPath = path.join(MP, 'data', 'bundle.js');
+  const jsExpected = `module.exports = ${bundleRaw};`;
+  assert(fs.existsSync(bundleJsPath), 'miniprogram/data/bundle.js 存在（微信兜底模块）');
+  if (fs.existsSync(bundleJsPath)) {
+    assert(
+      fs.readFileSync(bundleJsPath, 'utf8') === jsExpected,
+      'bundle.js === module.exports + bundle.json（字节同源，未手改）'
+    );
+  }
   // 与 data/*.json 的同步：重跑 mp-sync 的计算，比对 snapDate / prevDate / 份额数
   const fetchMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'fetch-meta.json'), 'utf8'));
   assert(

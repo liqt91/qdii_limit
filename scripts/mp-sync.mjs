@@ -6,11 +6,15 @@
  *   小程序的包内 JSON 是「随版本发布」的，而数据每天变。把数据打进包里，
  *   每更新一次数据就得重新提审一次（审核要几小时到几天），这条链路走不通。
  *   所以数据的真身放在静态站上（public/ndx-bundle.json → 上线后根路径可访问），
- *   这个脚本负责把多份 JSON 合成一份 bundle，并写两个落点：
+ *   这个脚本负责把多份 JSON 合成一份 bundle，并写三个落点：
  *     1. public/ndx-bundle.json —— 线上真身，refresh.yml 每天重新生成并随 push 上线，
  *        小程序冷启动用 wx.request 拉它（零云服务、不需发版）
- *     2. miniprogram/data/bundle.json —— 包内兜底，断网/线上失败时也能看到最近一次数据
- *   两份字节完全相同，--check 会同时校验。
+ *     2. miniprogram/data/bundle.json —— 包内数据的同源副本（源产物，供门禁比对）
+ *     3. miniprogram/data/bundle.js —— 包内兜底模块，store.js require 它
+ *        ★ 微信小程序的 require() 只认 .js 模块，直接 require .json 会在上传/发布时
+ *          报 "Couldn't resolve the Js file"。所以兜底必须是 module.exports = {...}
+ *          的 JS 文件（内容就是那份 JSON，字节同源）；bundle.json 仅留作比对源。
+ *   1/2 字节完全相同，3 是 2 包成 module.exports，--check 会同时校验三份。
  *
  * 口径全部沿用网页版（src/data/loader.ts、src/data/trading-days.ts）：
  *   - 分组：company + baseName + currency
@@ -19,7 +23,7 @@
  * 改口径时两处一起改。
  *
  * 用法：
- *   node scripts/mp-sync.mjs            生成 miniprogram/data/bundle.json
+ *   node scripts/mp-sync.mjs            生成三份 bundle（public json + 包内 json/js）
  *   node scripts/mp-sync.mjs --check    只校验，不写文件（CI 用）
  */
 import fs from 'node:fs';
@@ -30,6 +34,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
 const WEB_OUT = path.join(ROOT, 'public', 'ndx-bundle.json');
 const OUT = path.join(ROOT, 'miniprogram', 'data', 'bundle.json');
+// 微信小程序 require 只认 .js 模块；兜底数据必须是 JS 形态，否则发布编译期报
+// "Couldn't resolve the Js file"。内容就是 OUT 那份 JSON 包成 module.exports。
+const BUNDLE_JS = path.join(ROOT, 'miniprogram', 'data', 'bundle.js');
 
 const CHECK_ONLY = process.argv.includes('--check');
 
@@ -357,26 +364,39 @@ function buildSummary({ shares, prevDate, snapDate, fetchMeta, time }) {
 
 const bundle = build();
 const text = JSON.stringify(bundle);
+// 微信 require 的兜底模块：与 JSON 字节同源，只包一层 module.exports。
+// 一份大对象字面量直接赋值即可，JSON 文本本身是合法 JS 表达式。
+// ★ 刻意不加结尾换行：bundle.json 是单行无换行，js 若留一个 LF，在
+//   core.autocrlf=true 的机器上 checkout 会变 CRLF，让字节等值门禁假红。
+//   零 LF 的文件 autocrlf 无从转换，跨平台字节恒等。
+const jsText = `module.exports = ${text};`;
+
+const TARGETS = [
+  [OUT, text],
+  [WEB_OUT, text],
+  [BUNDLE_JS, jsText],
+];
 
 if (CHECK_ONLY) {
-  for (const p of [OUT, WEB_OUT]) {
+  for (const [p, expected] of TARGETS) {
     const cur = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
-    if (cur !== text) {
+    if (cur !== expected) {
       console.error(`✗ ${path.relative(ROOT, p)} 与 data/*.json 不同步，请跑 node scripts/mp-sync.mjs`);
       process.exit(1);
     }
   }
-  console.log('✓ bundle 与 data/ 一致（包内 + public/ 两份）');
+  console.log('✓ bundle 与 data/ 一致（包内 json/js + public/ 三份）');
   process.exit(0);
 }
 
-for (const p of [OUT, WEB_OUT]) {
+for (const [p, content] of TARGETS) {
   fs.mkdirSync(path.dirname(p), { recursive: true });
-  fs.writeFileSync(p, text, 'utf8');
+  fs.writeFileSync(p, content, 'utf8');
 }
 
 const kb = (Buffer.byteLength(text) / 1024).toFixed(1);
 console.log(`✓ 写出 ${path.relative(ROOT, OUT)}`);
+console.log(`✓ 写出 ${path.relative(ROOT, BUNDLE_JS)}（包内兜底，微信 require 的 JS 模块）`);
 console.log(`✓ 写出 ${path.relative(ROOT, WEB_OUT)}（静态站托管，小程序数据源）`);
 console.log(
   `  数据日 ${bundle.snapDate} · 基准日 ${bundle.prevDate || '—'} · 份额 ${bundle.shares.length} · ` +

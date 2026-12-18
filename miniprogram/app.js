@@ -7,7 +7,8 @@
  * 数据流：
  *   抓取脚本 → data/*.json → scripts/mp-sync.mjs → public/ndx-bundle.json
  *     → 静态站 https://qdii.liqt91.top/ndx-bundle.json → 小程序 wx.request 拉取
- *   包内 data/bundle.json 是兜底：断网或线上失败时也能看到最近一次的数据。
+ *   包内 data/bundle.js 是兜底：断网或线上失败时也能看到最近一次的数据
+ *   （微信 require 不认 .json，兜底必须是 module.exports 的 JS 模块）。
  */
 const store = require('./utils/store.js');
 

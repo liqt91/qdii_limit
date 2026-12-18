@@ -6,15 +6,22 @@
 ```
 抓取脚本 → data/*.json → scripts/mp-sync.mjs
                             ├─ public/ndx-bundle.json       线上真身
-                            └─ miniprogram/data/bundle.json 包内兜底
+                            ├─ miniprogram/data/bundle.json 包内数据副本（供门禁比对）
+                            └─ miniprogram/data/bundle.js   包内兜底（store.js require 它）
 public/ndx-bundle.json 随 refresh.yml 每日 push → EdgeOne Pages 重建
                             → https://qdii.liqt91.top/ndx-bundle.json
-小程序冷启动 wx.request 拉取 ↑ → 失败回落本地缓存 / 包内数据
+小程序冷启动 wx.request 拉取 ↑ → 失败回落本地缓存 / 包内 bundle.js
 ```
 
-数据不打包进小程序包当作**唯一来源**：包内 JSON 随版本发布走，而数据每天变，打进包里
+数据不打包进小程序包当作**唯一来源**：包内数据随版本发布走，而数据每天变，打进包里
 每更新一次就得重新提审一次。线上真身走静态站，小程序每次打开都拉，零云服务、不需发版；
-包内那份 `data/bundle.json` 只是断网/线上失败时的兜底。
+包内那份 `data/bundle.js` 只是断网/线上失败时的兜底。
+
+> **为什么兜底是 `.js` 不是 `.json`**：微信小程序的 `require()` 只接受 JS 模块，直接
+> `require('../data/bundle.json')` 会在上传/发布编译期报
+> `Couldn't resolve the Js file "../data/bundle.json"`（预览和 Node 自检都不报，只有真发布报）。
+> `bundle.js` 的内容就是 `module.exports = <bundle.json>`，由 `mp-sync.mjs` 同步生成，
+> 门禁会逐字节校验两者同源。别把它改回 `.json`。
 
 ## 一、上架前要办的三件事
 
@@ -71,15 +78,15 @@ module.exports = {
 ## 四、数据更新（全自动，无需人工）
 
 `refresh.yml` 每天抓取回写后会自动跑 `node scripts/mp-sync.mjs`，同时生成
-`public/ndx-bundle.json`（线上真身）和 `miniprogram/data/bundle.json`（包内兜底），
-两份随本次 push 一起上线——EdgeOne Pages 重建后，`https://qdii.liqt91.top/ndx-bundle.json`
+`public/ndx-bundle.json`（线上真身）和 `miniprogram/data/bundle.json` + `bundle.js`（包内兜底），
+三份随本次 push 一起上线——EdgeOne Pages 重建后，`https://qdii.liqt91.top/ndx-bundle.json`
 就是当天最新数据。**不需要手动上传，也不需要重新发小程序版本。**
 
-本地改了 `data/*.json` 后想手动同步、或要校验两份是否一致：
+本地改了 `data/*.json` 后想手动同步、或要校验三份是否一致：
 
 ```bash
-node scripts/mp-sync.mjs          # 重新生成两份 bundle
-node scripts/mp-sync.mjs --check  # 只校验两份与 data/ 一致，不写文件（CI 用）
+node scripts/mp-sync.mjs          # 重新生成三份 bundle
+node scripts/mp-sync.mjs --check  # 只校验三份与 data/ 一致，不写文件（CI 用）
 ```
 
 校验（建议进 CI，与抓取同一个 job 里跑）：
@@ -98,7 +105,7 @@ node scripts/mp-check.mjs      # 结构 / 语法 / 事件绑定 / 数据同步 /
 小程序数据走 `wx.request`，必须把域名加进白名单，否则真机上拉不到（会回落包内兜底）：
 
 1. 注册小程序：在 <https://mp.weixin.qq.com> 用邮箱注册、个人主体实名。
-   **你现在找不到后台，就是因为 `appid` 还是 `touristappid`（测试号），没有真实账号。**
+   `project.config.json` 里 `appid` 已经是真实账号（`wxaf6c0c1d8253e6a1`），后台即在上述网址登录。
 2. 登录后进入：**开发 → 开发管理 → 开发设置 → 服务器域名 → request 合法域名 → 修改**
    （需管理员微信扫码验证）。
 3. 填 `qdii.liqt91.top`（**不带** `https://`）。主域名 `liqt91.top` 已备案，微信保存时
