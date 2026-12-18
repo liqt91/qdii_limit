@@ -1,12 +1,12 @@
 {
   "date": "2026-12-18",
-  "fetchedAt": "2026-12-18T07:50:17+08:00",
+  "fetchedAt": "2026-12-18T09:40:14+08:00",
   "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-12-18T07:50:17+08:00",
-      "time": "07:50",
+      "at": "2026-12-18T09:40:14+08:00",
+      "time": "09:40",
       "opened": 8,
       "total": 125,
       "families": 17,
@@ -24,8 +24,8 @@
   ],
   "shadow": {
     "available": true,
-    "checked": 71,
-    "agree": 71,
+    "checked": 75,
+    "agree": 75,
     "mismatch": [],
     "recovered": [],
     "gaps": {
@@ -36,7 +36,7 @@
         {
           "code": "030171",
           "name": "博时纳斯达克100ETF发起式联接(QDII)T人民币",
-          "status": "UNKNOWN",
+          "status": "STOPPED",
           "limit": null,
           "type": "指数型-海外股票"
         },
@@ -115,7 +115,7 @@
           {
             "code": "030171",
             "name": "博时纳斯达克100ETF发起式联接(QDII)T人民币",
-            "status": "UNKNOWN",
+            "status": "STOPPED",
             "limit": null,
             "type": "指数型-海外股票"
           },
@@ -199,7 +199,7 @@
           {
             "code": "031837",
             "name": "博时标普500ETF联接T(人民币)",
-            "status": "UNKNOWN",
+            "status": "STOPPED",
             "limit": null,
             "type": "指数型-海外股票"
           }
@@ -210,21 +210,10 @@
   "ms": {
     "available": true,
     "checked": 83,
-    "agree": 67,
+    "agree": 73,
     "mismatch": [
       {
         "code": "019172",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 10
-        }
-      },
-      {
-        "code": "019173",
         "page": {
           "status": "STOPPED",
           "limit": null
@@ -290,28 +279,6 @@
         }
       },
       {
-        "code": "019174",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 1
-        }
-      },
-      {
-        "code": "019175",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 1
-        }
-      },
-      {
         "code": "022523",
         "page": {
           "status": "STOPPED",
@@ -320,6 +287,39 @@
         "ms": {
           "status": "LIMITED",
           "limit": 100
+        }
+      },
+      {
+        "code": "017641",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
+      {
+        "code": "013404",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 0
+        }
+      },
+      {
+        "code": "015545",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 0
         }
       }
     ]
