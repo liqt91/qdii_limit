@@ -11,8 +11,8 @@ name: Daily Data Refresh
 # 回写那次 push 会触发 EdgeOne Pages 自动重建。
 # GitHub 对公开仓库有「60 天无活动则停用定时任务」的规则，每日 commit 同时也保住了它。
 
-# 定时由外部 cron 触发（腾讯轻量云 lhins-0ky4jsqs 的 crontab，见运维文档），
-# 不再依赖 GitHub 自带 schedule——实测延迟可达 2h44m（2026-10-20）。
+# 定时由 EdgeOne schedules 触发（edgeone.json 的 schedules → /api/jobs/dispatch → GitHub API
+# workflow_dispatch），不再依赖 GitHub 自带 schedule——实测延迟可达 2h44m（2026-10-20）。
 
 on:
   workflow_dispatch:
