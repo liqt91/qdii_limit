@@ -295,6 +295,75 @@ assert(/action === ['"]test['"]/.test(notifyJs), 'notify 有 test 自检动作')
 assert(/TPL_ID/.test(notifyJs), 'notify 模板 ID 走环境变量 TPL_ID');
 assert(/quota: _\.inc\(-1\)/.test(notifyJs), '发送成功后才扣额度');
 
+/* ── 5c. 数据来源标记（真机验证 wx.request 是否被平台放行） ──── */
+section('5c. 数据来源标记');
+
+const storeSrc = fs.readFileSync(path.join(MP, 'utils', 'store.js'), 'utf8');
+assert(/getSource:\s*getSource/.test(storeSrc), 'store 导出 getSource()');
+assert(
+  /online:\s*'线上'/.test(storeSrc) && /cache:\s*'本地缓存'/.test(storeSrc) && /bundled:\s*'包内兜底'/.test(storeSrc),
+  '来源三态文案齐全：线上 / 本地缓存 / 包内兜底'
+);
+assert(/not in domain list/.test(storeSrc) && /域名未放行/.test(storeSrc), '域名被拦有短因映射');
+assert(/setSource\('online',\s*''\)/.test(storeSrc), '请求成功时清空失败原因（不留旧标记）');
+
+for (const name of ['index', 'sp500']) {
+  const js = fs.readFileSync(path.join(MP, 'pages', name, name + '.js'), 'utf8');
+  const xml = fs.readFileSync(path.join(MP, 'pages', name, name + '.wxml'), 'utf8');
+  assert(/const src = store\.getSource\(\)/.test(js), `${name} 页 apply 读取统一来源状态`);
+  assert(/sourceLabel:\s*src\.label/.test(js) && /sourceReason:\s*src\.reason/.test(js), `${name} 页把来源写进渲染数据`);
+  assert(/数据来源：\{\{sourceLabel\}\}/.test(xml), `${name} 页首屏显示数据来源`);
+  assert(/\{\{sourceReason\}\}/.test(xml), `${name} 页首屏显示失败短因`);
+}
+assert(/\.src-note\s*\{/.test(fs.readFileSync(path.join(MP, 'app.wxss'), 'utf8')), '来源标记有独立样式（灰墨小字，不用色块）');
+
+// 行为层：光看源码字符串抓不到「成功/失败不改状态」，用 mock wx 真跑一遍。
+function loadStoreWithWx(wxMock) {
+  const target = path.join(MP, 'utils', 'store.js');
+  const src = fs.readFileSync(target, 'utf8');
+  const module = { exports: {} };
+  const fn = new Function('require', 'module', 'exports', 'wx', 'getCurrentPages', src);
+  fn(makeRequire(target), module, module.exports, wxMock, () => []);
+  return module.exports;
+}
+if (typeof loadStoreWithWx({ getStorageSync: () => null, setStorageSync: () => {}, request: () => {} }).getSource !== 'function') {
+  bad('store 未提供 getSource()，行为层来源验证无法进行');
+} else {
+  const blockedWx = {
+    getStorageSync: () => null,
+    setStorageSync: () => {},
+    request: (o) => o.fail({ errMsg: 'request:fail url not in domain list' }),
+  };
+  const S1 = loadStoreWithWx(blockedWx);
+  await S1.loadCached();
+  await S1.fetchRemote();
+  const s1 = S1.getSource();
+  assert(s1.label === '包内兜底' && s1.reason === '域名未放行', `请求被拦且无缓存 → 包内兜底（域名未放行）（实际 ${s1.label}/${s1.reason}）`);
+
+  const cachedAt = Date.now();
+  const cachedWx = {
+    getStorageSync: () => ({ savedAt: cachedAt, bundle }),
+    setStorageSync: () => {},
+    request: (o) => o.fail({ errMsg: 'request:fail url not in domain list' }),
+  };
+  const S2 = loadStoreWithWx(cachedWx);
+  await S2.loadCached();
+  await S2.fetchRemote();
+  const s2 = S2.getSource();
+  assert(s2.label === '本地缓存' && s2.reason === '域名未放行', `请求被拦但有缓存 → 本地缓存（域名未放行）（实际 ${s2.label}/${s2.reason}）`);
+
+  const okWx = {
+    getStorageSync: () => null,
+    setStorageSync: () => {},
+    request: (o) => o.success({ statusCode: 200, data: bundle }),
+  };
+  const S3 = loadStoreWithWx(okWx);
+  await S3.loadCached();
+  await S3.fetchRemote();
+  const s3 = S3.getSource();
+  assert(s3.label === '线上' && s3.reason === '', `请求成功 → 线上，且无失败短因（实际 ${s3.label}/${s3.reason}）`);
+}
+
 /* ── 6. 合规自检 ────────────────────────────────────────────── */
 section('6. 合规自检');
 

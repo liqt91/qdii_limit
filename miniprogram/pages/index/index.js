@@ -17,6 +17,8 @@ Page({
     usdFamilies: [],
     changes: [],
     hasChanges: false,
+    sourceLabel: '',
+    sourceReason: '',
   },
 
   onLoad() {
@@ -50,6 +52,7 @@ Page({
       return;
     }
     const md = require('../../utils/format.js').mdLabel(a.snapDate);
+    const src = store.getSource();
     this.setData({
       ready: true,
       empty: false,
@@ -65,6 +68,8 @@ Page({
       usdFamilies: a.usdFamilies,
       changes: a.changes,
       hasChanges: a.changes.length > 0,
+      sourceLabel: src.label,
+      sourceReason: src.reason,
     });
   },
 

@@ -16,6 +16,41 @@
 const config = require('../config.js');
 const fmt = require('./format.js');
 
+/* ── 数据来源标记（真机验证用） ────────────────────────────────
+   页面首屏会显示「数据来源：线上 / 本地缓存 / 包内兜底」。
+   这不是装饰：第三方平台代管了服务器域名，wx.request 在真机上是否放行
+   无法从代码里推断。扫体验版时看这一行就能定性：
+     · 线上                  → 域名已放行，静态站方案成立，什么都不用改
+     · 本地缓存（域名未放行） → 设备上曾成功过，但本次请求被拦
+     · 包内兜底（域名未放行） → 请求被拦且无缓存，必须走云开发绕开白名单
+   reason 只对失败态赋值，成功时清空；读源统一走 getSource()，别在页面里
+   另存一份状态——两个页面共享同一份加载链，重复记账必然对不上。
+   ------------------------------------------------------------ */
+var SOURCE_LABEL = {
+  online: '线上',
+  cache: '本地缓存',
+  bundled: '包内兜底',
+};
+var sourceState = { source: '', reason: '' };
+
+function setSource(source, reason) {
+  sourceState.source = source;
+  sourceState.reason = reason || '';
+}
+
+function getSource() {
+  return { source: sourceState.source, reason: sourceState.reason, label: SOURCE_LABEL[sourceState.source] || '' };
+}
+
+/** 把 wx.request 的 errMsg 压成一眼能读的短因，不把整串英文错误抛给用户 */
+function shortReason(errMsg) {
+  var s = String(errMsg || '');
+  if (/not in domain list|url not in domain/i.test(s)) return '域名未放行';
+  if (/timeout|timed out/i.test(s)) return '超时';
+  if (/ssl|certificate/i.test(s)) return '证书错误';
+  return '网络失败';
+}
+
 /* ── 原始数据 ─────────────────────────────────────────────── */
 
 function readBundled() {
@@ -81,18 +116,22 @@ function fetchRemote() {
       dataType: 'json',
       success: function (res) {
         if (res.statusCode !== 200) {
+          setSource(sourceState.source || 'bundled', 'HTTP ' + res.statusCode);
           resolve(null);
           return;
         }
         const bundle = parseBundle(res.data);
         if (!bundle) {
+          setSource(sourceState.source || 'bundled', '数据无效');
           resolve(null);
           return;
         }
+        setSource('online', '');
         writeCache(bundle);
         resolve(bundle);
       },
-      fail: function () {
+      fail: function (err) {
+        setSource(sourceState.source || 'bundled', shortReason(err && err.errMsg));
         resolve(null);
       },
     });
@@ -104,10 +143,12 @@ function loadCached() {
   return new Promise(function (resolve) {
     const c = readCache();
     if (c) {
+      setSource('cache', sourceState.reason);
       resolve(c);
       return;
     }
     const b = readBundled();
+    setSource('bundled', sourceState.reason);
     resolve(b);
   });
 }
@@ -491,6 +532,8 @@ function headlineParts(text) {
 module.exports = {
   NDX_KEY: '纳斯达克100',
   SP500_KEY: '标普500',
+  getSource: getSource,
+  SOURCE_LABEL: SOURCE_LABEL,
   assemble: assemble,
   loadCached: loadCached,
   fetchRemote: fetchRemote,

@@ -91,6 +91,16 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 .mast-summary .tnum { font-family: var(--mono); font-weight: 600; color: var(--ink); }
 .mast-updated-t { font-family: var(--mono); margin-left: 4px; }
 
+/* 数据来源标记：灰墨小字，不用色块。它说的是「这份数据从哪来」，
+   不是基金状态，所以不许染成 --ok / --warn。 */
+.src-note {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
 .stale-hint {
   margin-top: 14px;
   padding: 8px 10px;

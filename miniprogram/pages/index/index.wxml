@@ -20,6 +20,7 @@
       <view wx:if="{{isStale}}" class="stale-hint">
         今日数据尚未更新，当前展示 {{snapDateMd}} 的数据。
       </view>
+      <view class="src-note">数据来源：{{sourceLabel}}<text wx:if="{{sourceReason}}">（{{sourceReason}}）</text></view>
     </view>
 
     <!-- 今日变化 -->
