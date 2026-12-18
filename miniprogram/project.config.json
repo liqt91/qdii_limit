@@ -1,6 +1,6 @@
 {
   "desc": "关于本文件的更多信息，请参考文档 https://developers.weixin.qq.com/miniprogram/dev/framework/quickstart/project-configuration.html",
-  "appid": "touristappid",
+  "appid": "wxaf6c0c1d8253e6a1",
   "projectname": "ndx-limit",
   "compileType": "miniprogram",
   "libVersion": "3.5.0",
