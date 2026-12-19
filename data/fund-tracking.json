@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "asOf": "2026-12-17",
   "asOfSet": [
     "2026-12-17"
@@ -26,7 +26,7 @@
     "161130": {
       "code": "161130",
       "index": "纳斯达克100指数",
-      "trackingError": 1.56,
+      "trackingError": 1.57,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -44,7 +44,7 @@
     "539001": {
       "code": "539001",
       "index": "纳斯达克100指数",
-      "trackingError": 2.27,
+      "trackingError": 2.29,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -53,7 +53,7 @@
     "019736": {
       "code": "019736",
       "index": "纳斯达克100指数",
-      "trackingError": 1.86,
+      "trackingError": 1.87,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -62,7 +62,7 @@
     "019737": {
       "code": "019737",
       "index": "纳斯达克100指数",
-      "trackingError": 1.86,
+      "trackingError": 1.87,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -89,7 +89,7 @@
     "012752": {
       "code": "012752",
       "index": "纳斯达克100指数",
-      "trackingError": 2.27,
+      "trackingError": 2.29,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -98,7 +98,7 @@
     "023422": {
       "code": "023422",
       "index": "纳斯达克100指数",
-      "trackingError": 2.27,
+      "trackingError": 2.29,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -107,7 +107,7 @@
     "019172": {
       "code": "019172",
       "index": "纳斯达克100指数",
-      "trackingError": 2.1,
+      "trackingError": 2.14,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -116,7 +116,7 @@
     "019173": {
       "code": "019173",
       "index": "纳斯达克100指数",
-      "trackingError": 2.1,
+      "trackingError": 2.14,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -125,7 +125,7 @@
     "016452": {
       "code": "016452",
       "index": "纳斯达克100指数",
-      "trackingError": 1.51,
+      "trackingError": 1.52,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -134,7 +134,7 @@
     "016453": {
       "code": "016453",
       "index": "纳斯达克100指数",
-      "trackingError": 1.51,
+      "trackingError": 1.52,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -143,7 +143,7 @@
     "021000": {
       "code": "021000",
       "index": "纳斯达克100指数",
-      "trackingError": 1.51,
+      "trackingError": 1.52,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -152,7 +152,7 @@
     "019441": {
       "code": "019441",
       "index": "纳斯达克100指数",
-      "trackingError": 2.28,
+      "trackingError": 2.29,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -188,7 +188,7 @@
     "019524": {
       "code": "019524",
       "index": "纳斯达克100指数",
-      "trackingError": 1.69,
+      "trackingError": 1.7,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -197,7 +197,7 @@
     "019525": {
       "code": "019525",
       "index": "纳斯达克100指数",
-      "trackingError": 1.69,
+      "trackingError": 1.7,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -206,7 +206,7 @@
     "022664": {
       "code": "022664",
       "index": "纳斯达克100指数",
-      "trackingError": 1.68,
+      "trackingError": 1.69,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -215,7 +215,7 @@
     "022525": {
       "code": "022525",
       "index": "纳斯达克100指数",
-      "trackingError": 1.6,
+      "trackingError": 1.61,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -224,7 +224,7 @@
     "016055": {
       "code": "016055",
       "index": "纳斯达克100指数",
-      "trackingError": 1.61,
+      "trackingError": 1.62,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -233,7 +233,7 @@
     "016057": {
       "code": "016057",
       "index": "纳斯达克100指数",
-      "trackingError": 1.61,
+      "trackingError": 1.63,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -242,7 +242,7 @@
     "024237": {
       "code": "024237",
       "index": "纳斯达克100指数",
-      "trackingError": 1.61,
+      "trackingError": 1.63,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -314,7 +314,7 @@
     "016532": {
       "code": "016532",
       "index": "纳斯达克100指数",
-      "trackingError": 1.62,
+      "trackingError": 1.63,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -323,7 +323,7 @@
     "016533": {
       "code": "016533",
       "index": "纳斯达克100指数",
-      "trackingError": 1.62,
+      "trackingError": 1.63,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -332,7 +332,7 @@
     "021838": {
       "code": "021838",
       "index": "纳斯达克100指数",
-      "trackingError": 1.62,
+      "trackingError": 1.63,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -341,7 +341,7 @@
     "018043": {
       "code": "018043",
       "index": "纳斯达克100指数",
-      "trackingError": 1.6,
+      "trackingError": 1.61,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -350,7 +350,7 @@
     "018044": {
       "code": "018044",
       "index": "纳斯达克100指数",
-      "trackingError": 1.6,
+      "trackingError": 1.61,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -359,7 +359,7 @@
     "012870": {
       "code": "012870",
       "index": "纳斯达克100指数",
-      "trackingError": 1.56,
+      "trackingError": 1.57,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -386,7 +386,7 @@
     "012751": {
       "code": "012751",
       "index": "纳斯达克100指数",
-      "trackingError": 2.1,
+      "trackingError": 2.13,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -395,7 +395,7 @@
     "012753": {
       "code": "012753",
       "index": "纳斯达克100指数",
-      "trackingError": 2.08,
+      "trackingError": 2.11,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -404,7 +404,7 @@
     "019174": {
       "code": "019174",
       "index": "纳斯达克100指数",
-      "trackingError": 1.84,
+      "trackingError": 1.9,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -413,7 +413,7 @@
     "019175": {
       "code": "019175",
       "index": "纳斯达克100指数",
-      "trackingError": 1.84,
+      "trackingError": 1.9,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -440,7 +440,7 @@
     "016056": {
       "code": "016056",
       "index": "纳斯达克100指数",
-      "trackingError": 1.32,
+      "trackingError": 1.35,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -449,7 +449,7 @@
     "016058": {
       "code": "016058",
       "index": "纳斯达克100指数",
-      "trackingError": 1.32,
+      "trackingError": 1.35,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -494,7 +494,7 @@
     "015518": {
       "code": "015518",
       "index": "纳斯达克100指数",
-      "trackingError": 1.31,
+      "trackingError": 1.34,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -503,7 +503,7 @@
     "018968": {
       "code": "018968",
       "index": "纳斯达克100指数",
-      "trackingError": 1.45,
+      "trackingError": 1.46,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -512,7 +512,7 @@
     "018969": {
       "code": "018969",
       "index": "纳斯达克100指数",
-      "trackingError": 1.53,
+      "trackingError": 1.54,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -521,7 +521,7 @@
     "016534": {
       "code": "016534",
       "index": "纳斯达克100指数",
-      "trackingError": 1.34,
+      "trackingError": 1.37,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -530,7 +530,7 @@
     "016535": {
       "code": "016535",
       "index": "纳斯达克100指数",
-      "trackingError": 1.36,
+      "trackingError": 1.38,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -539,7 +539,7 @@
     "003722": {
       "code": "003722",
       "index": "纳斯达克100指数",
-      "trackingError": 1.26,
+      "trackingError": 1.29,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -548,7 +548,7 @@
     "012871": {
       "code": "012871",
       "index": "纳斯达克100指数",
-      "trackingError": 1.26,
+      "trackingError": 1.29,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -557,7 +557,7 @@
     "012860": {
       "code": "012860",
       "index": "标准普尔500指数",
-      "trackingError": 1.24,
+      "trackingError": 1.25,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -566,7 +566,7 @@
     "050025": {
       "code": "050025",
       "index": "标准普尔500指数",
-      "trackingError": 1.27,
+      "trackingError": 1.28,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -584,7 +584,7 @@
     "018738": {
       "code": "018738",
       "index": "标准普尔500指数",
-      "trackingError": 1.27,
+      "trackingError": 1.28,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -656,7 +656,7 @@
     "017641": {
       "code": "017641",
       "index": "标准普尔500指数",
-      "trackingError": 1.57,
+      "trackingError": 1.6,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -665,7 +665,7 @@
     "019305": {
       "code": "019305",
       "index": "标准普尔500指数",
-      "trackingError": 1.57,
+      "trackingError": 1.6,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -692,7 +692,7 @@
     "003718": {
       "code": "003718",
       "index": "标准普尔500指数",
-      "trackingError": 0.88,
+      "trackingError": 0.89,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -701,7 +701,7 @@
     "012861": {
       "code": "012861",
       "index": "标准普尔500指数",
-      "trackingError": 0.87,
+      "trackingError": 0.89,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -710,7 +710,7 @@
     "013425": {
       "code": "013425",
       "index": "标准普尔500指数",
-      "trackingError": 0.77,
+      "trackingError": 0.79,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -719,7 +719,7 @@
     "013499": {
       "code": "013499",
       "index": "标准普尔500指数",
-      "trackingError": 0.77,
+      "trackingError": 0.79,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -728,7 +728,7 @@
     "013404": {
       "code": "013404",
       "index": "S&P 500 EQUAL WEIGHTED TOTAL RETURN",
-      "trackingError": 1.2,
+      "trackingError": 1.21,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -737,7 +737,7 @@
     "015545": {
       "code": "015545",
       "index": "S&P 500 EQUAL WEIGHTED TOTAL RETURN",
-      "trackingError": 1.21,
+      "trackingError": 1.22,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -746,7 +746,7 @@
     "017642": {
       "code": "017642",
       "index": "标准普尔500指数",
-      "trackingError": 1.25,
+      "trackingError": 1.31,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -755,7 +755,7 @@
     "017643": {
       "code": "017643",
       "index": "标准普尔500指数",
-      "trackingError": 1.25,
+      "trackingError": 1.31,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
@@ -764,7 +764,7 @@
     "018066": {
       "code": "018066",
       "index": "标准普尔500指数",
-      "trackingError": 0.79,
+      "trackingError": 0.8,
       "peerError": 2.38,
       "asOf": "2026-12-17",
       "isIndexFund": true,
