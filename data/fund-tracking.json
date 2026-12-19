@@ -422,7 +422,7 @@
     "019738": {
       "code": "019738",
       "index": "纳斯达克100指数",
-      "trackingError": 1.86,
+      "trackingError": 1.87,
       "peerError": 2.38,
       "asOf": null,
       "isIndexFund": true,
@@ -431,7 +431,7 @@
     "019739": {
       "code": "019739",
       "index": "纳斯达克100指数",
-      "trackingError": 1.86,
+      "trackingError": 1.87,
       "peerError": 2.38,
       "asOf": null,
       "isIndexFund": true,
