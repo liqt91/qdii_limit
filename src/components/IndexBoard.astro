@@ -349,15 +349,23 @@ const ogDescription = noData
         }).format(new Date());
       } catch (e) {}
 
-      // 一天抓两次（早间 + 收盘前）。数据是今天的、但抓取时刻还在上午，而现在已经过了
-      // 收盘前那次该跑的时刻 → 午后那次没跑到。这时「今天能买多少」其实是今晨的值，
-      // 不说明白就是误导：有人会拿着 07:51 的额度去下单。
-      if (today === dataDate && fetchedTime && fetchedTime < '12:00' && nowHM >= '14:50') {
-        var hintEarly = document.getElementById('stale-hint');
-        var textEarly = document.querySelector('[data-stale-text]');
-        if (hintEarly && textEarly) {
-          textEarly.textContent = '今日午后数据尚未更新，当前是今晨 ' + fetchedTime + ' 的结果。';
-          hintEarly.hidden = false;
+      // 一天三抓（08:07 / 12:07 / 16:07）。数据是今天的、但抓取时刻还停在上一个时点，
+      // 而现在已经过了下一跳该跑的时刻 → 那一跳没跑到。这时「今天能买多少」其实是旧值，
+      // 不说明白就是误导：有人会拿着清晨的额度去下单。
+      if (today === dataDate && fetchedTime) {
+        var lagText = '';
+        if (fetchedTime < '12:07' && nowHM >= '12:40') {
+          lagText = '今日午间数据尚未更新，当前是今晨 ' + fetchedTime + ' 的结果。';
+        } else if (fetchedTime < '16:07' && nowHM >= '16:40') {
+          lagText = '今日收盘后数据尚未更新，当前是 ' + fetchedTime + ' 的结果。';
+        }
+        if (lagText) {
+          var hintEarly = document.getElementById('stale-hint');
+          var textEarly = document.querySelector('[data-stale-text]');
+          if (hintEarly && textEarly) {
+            textEarly.textContent = lagText;
+            hintEarly.hidden = false;
+          }
         }
       }
 
@@ -386,8 +394,8 @@ const ogDescription = noData
       var hint = document.getElementById('stale-hint');
       var text = document.querySelector('[data-stale-text]');
       if (hint && text) {
-        text.textContent = nowHM < '08:00'
-          ? '今日数据预计 08:00 更新，当前展示 ' + zh + ' 的数据。'
+        text.textContent = nowHM < '08:07'
+          ? '今日数据预计 08:07 更新，当前展示 ' + zh + ' 的数据。'
           : '今日数据尚未更新，当前展示 ' + zh + ' 的数据。';
         hint.hidden = false;
       }

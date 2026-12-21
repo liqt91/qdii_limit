@@ -4,8 +4,8 @@
   },
   "schedules": [
     {
-      "name": "refresh-0750",
-      "cron": "50 7 * * *",
+      "name": "refresh-0807",
+      "cron": "7 8 * * *",
       "timezone": "Asia/Shanghai",
       "path": "/api/jobs/dispatch",
       "method": "POST",
@@ -16,8 +16,8 @@
       }
     },
     {
-      "name": "refresh-0940",
-      "cron": "40 9 * * *",
+      "name": "refresh-1207",
+      "cron": "7 12 * * *",
       "timezone": "Asia/Shanghai",
       "path": "/api/jobs/dispatch",
       "method": "POST",
@@ -28,8 +28,8 @@
       }
     },
     {
-      "name": "refresh-1430",
-      "cron": "30 14 * * *",
+      "name": "refresh-1607",
+      "cron": "7 16 * * *",
       "timezone": "Asia/Shanghai",
       "path": "/api/jobs/dispatch",
       "method": "POST",

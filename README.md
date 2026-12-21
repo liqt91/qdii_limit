@@ -3,7 +3,7 @@
 一个**纯静态**的「QDII 基金每日申购额度追踪」站，涵盖**纳斯达克100**与**标普500**两个指数分站。
 技术栈 **Astro（SSG）**，全程**不需要服务器、数据库或运行时**。产物是纯 HTML/CSS/JS，托管在
 **EdgeOne Pages**（腾讯云免费的静态网站服务，自带全球 CDN + HTTPS + DDoS 防护）；
-**每日更新**由 **EdgeOne 定时任务**（`edgeone.json` 的 schedules）在北京 07:50 / 09:40 / 14:30 打到
+**每日更新**由 **EdgeOne 定时任务**（`edgeone.json` 的 schedules）在北京 08:07 / 12:07 / 16:07 打到
 本站边缘函数 `/api/jobs/dispatch`，由它触发 **GitHub Actions** 抓取数据、回写仓库并自动触发 EdgeOne 重建
 ——构建在哪天跑，页面数据就体现哪天。
 
@@ -75,13 +75,13 @@ npm run preview    # 预览构建产物
 ### 2. 定时触发与 GitHub Actions（单一 workflow，已内置）
 
 **定时不在 GitHub**——自带 schedule 实测延迟可达 2h44m（2026-10-20），已弃用。现在由
-`edgeone.json` 的 schedules 在北京时间 **07:50 / 09:40 / 14:30** 触发抓取：POST 到本站边缘函数
+`edgeone.json` 的 schedules 在北京时间 **08:07 / 12:07 / 16:07** 触发抓取：POST 到本站边缘函数
 `/api/jobs/dispatch`（payload 带 nonce），由它用 GitHub token 调 `workflow_dispatch` 跑 `refresh.yml`。
 也可以在 Actions 页手动触发。
 
 | workflow | 时间（北京） | 职责 |
 |---|---|---|
-| `refresh.yml` | 07:50 / 09:40 / 14:30 | 日历自检 → `scrape.mjs` 抓今日数据 → 年费/跟踪误差（非阻断）→ 口径隔离门禁 → `mp-sync.mjs` 生成小程序 bundle → 回写 `data/` 并 push |
+| `refresh.yml` | 08:07 / 12:07 / 16:07 | 日历自检 → `scrape.mjs` 抓今日数据 → 年费/跟踪误差（非阻断）→ 口径隔离门禁 → `mp-sync.mjs` 生成小程序 bundle → 回写 `data/` 并 push |
 
 - `scrape.mjs` 只用 Node 内置模块，**不需要 `npm ci`**，抓取那一步从 50 秒降到 15 秒级。
 - **健康门禁联动**：覆盖率 < 90% 时 `scrape.mjs` 以非零码退出，job 中止、不回写、EdgeOne 保留上次好构建。

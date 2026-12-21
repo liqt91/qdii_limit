@@ -38,9 +38,9 @@ const JOBS = {
 const MAX_BODY = 4096;
 
 // 时点（slot）：refresh 用 payload.slot（抓取时刻由 scrape.mjs 自己判定，这里只用于分闸）。
-// 为什么键里必须带 slot：一天三抓（07:50 / 09:40 / 14:30），闸不按时点分键，第二次调用
+// 为什么键里必须带 slot：一天三抓（08:07 / 12:07 / 16:07），闸不按时点分键，第二次调用
 // 会被 409 already_triggered_today 静默挡掉，后面的抓取永远发不出去。
-//   09:40 这一抓（slot=intraday）覆盖早盘公告窗口（07:51 之后才发的当日额度调整）。
+//   12:07 这一抓（slot=intraday）覆盖午间公告窗口；16:07 收盘后定稿当日额度。
 const REFRESH_SLOTS = ['preopen', 'intraday', 'close'];
 
 // 调度表里真实存在的 job×slot 组合（必须与 edgeone.json 的 schedules 一致）：

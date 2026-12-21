@@ -44,7 +44,7 @@
   <view class="about-list">
     <view class="about-row">
       <text class="about-k">来源</text>
-      <text class="about-v">天天基金等公开页面上的申购状态与限额，每天盘前 7:50、早盘 9:40、收盘前 14:30 各抓一次。</text>
+      <text class="about-v">天天基金等公开页面上的申购状态与限额，每天 8:07、12:07、16:07 各抓一次。</text>
     </view>
     <view class="about-row">
       <text class="about-k">日历</text>

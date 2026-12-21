@@ -186,12 +186,12 @@ async function main() {
     check('409 计入今日被拒：n=1、lastError/lastStatus 正确', !!rj && rj.n === 1 && rj.lastError === 'already_triggered_today' && rj.lastStatus === 409, JSON.stringify(rj));
   }
 
-  // ---- 栈 2b：另外两个时点（09:40 早盘 / 14:30 收盘前）各自的闸键独立 ----
-  // 这是「一天三抓」的核心：闸键不带 slot 时，09:40 与 14:30 都会被 409 静默挡掉
+  // ---- 栈 2b：另外两个时点（12:07 午间 / 16:07 收盘后）各自的闸键独立 ----
+  // 这是「一天三抓」的核心：闸键不带 slot 时，12:07 与 16:07 都会被 409 静默挡掉
   {
     const r = await onRequestPost({ request: makeReq({ job: 'refresh', slot: 'intraday', nonce: EO_NONCE }), env: makeEnv() });
     const j = await r.json();
-    check('refresh slot=intraday（09:40）放行：200', r.status === 200 && j.ok === true && j.slot === 'intraday', `status=${r.status}`);
+    check('refresh slot=intraday（12:07）放行：200', r.status === 200 && j.ok === true && j.slot === 'intraday', `status=${r.status}`);
     check('intraday 闸 key 独立已写', globalThis.JOBS_BLOB._m.has(guardKey('refresh', 'intraday')));
     const r2 = await onRequestPost({ request: makeReq({ job: 'refresh', slot: 'close', nonce: EO_NONCE }), env: makeEnv() });
     const j2 = await r2.json();
@@ -394,18 +394,18 @@ async function main() {
     check('edgeone.json 有 3 条 schedule（三抓）', SCHEDULES.length === 3, `实际 ${SCHEDULES.length}`);
     const byName = Object.fromEntries(SCHEDULES.map((s) => [s.name, s]));
     check(
-      'schedule 名：refresh-0750 / refresh-0940 / refresh-1430',
-      !!byName['refresh-0750'] && !!byName['refresh-0940'] && !!byName['refresh-1430']
+      'schedule 名：refresh-0807 / refresh-1207 / refresh-1607',
+      !!byName['refresh-0807'] && !!byName['refresh-1207'] && !!byName['refresh-1607']
     );
     check('broadcast-1445 已移除（邮件链路下线）', !byName['broadcast-1445']);
-    const rf = byName['refresh-0750'] || {};
-    const rf15 = byName['refresh-0940'] || {};
-    const rf2 = byName['refresh-1430'] || {};
+    const rf = byName['refresh-0807'] || {};
+    const rf15 = byName['refresh-1207'] || {};
+    const rf2 = byName['refresh-1607'] || {};
     const all = [rf, rf15, rf2];
     check('三条都指向 /api/jobs/dispatch', all.every((s) => s.path === '/api/jobs/dispatch'));
     check('三条都是 POST', all.every((s) => s.method === 'POST'));
     check('cron 都是 5 段', all.every((s) => /^\S+ \S+ \S+ \S+ \S+$/.test(s.cron || '')));
-    check('cron 时刻 = 07:50 / 09:40 / 14:30', (rf.cron || '').startsWith('50 7 ') && (rf15.cron || '').startsWith('40 9 ') && (rf2.cron || '').startsWith('30 14 '));
+    check('cron 时刻 = 08:07 / 12:07 / 16:07', (rf.cron || '').startsWith('7 8 ') && (rf15.cron || '').startsWith('7 12 ') && (rf2.cron || '').startsWith('7 16 '));
     check('时区显式 Asia/Shanghai', all.every((s) => s.timezone === 'Asia/Shanghai'));
     check('refresh payload.job=refresh 且三个时点各不相同', rf.payload && rf.payload.job === 'refresh' && rf.payload.slot === 'preopen' && rf15.payload && rf15.payload.slot === 'intraday' && rf2.payload && rf2.payload.slot === 'close');
     check('nonce 非空', typeof EO_NONCE === 'string' && EO_NONCE.length >= 32, `len=${EO_NONCE.length}`);

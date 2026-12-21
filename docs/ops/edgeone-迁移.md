@@ -2,7 +2,7 @@
 
 > **2026-12-18 更新**：邮件订阅/群发链路已整体移除（`/subscribe`、`broadcast.yml`、Brevo/SMTP、订阅类边缘函数均已删除）。
 > 本文中涉及订阅、群发、发信门禁、告警邮件、`SUBS_KV`、`14:45` 广播的内容**均已成历史**；
-> 当前只保留 `refresh` 三抓（07:50 / 09:40 / 14:30）；调度闸/事件流水/被拒计数存 Blob 命名空间 `jobs-guard`（2026-12-21 起替代 KV 绑定 `JOBS_KV`，自动创建无需绑定）。
+> 当前只保留 `refresh` 三抓（2026-12-21 起 08:07 / 12:07 / 16:07）；调度闸/事件流水/被拒计数存 Blob 命名空间 `jobs-guard`（2026-12-21 起替代 KV 绑定 `JOBS_KV`，自动创建无需绑定）。
 
 > 2026-10-21 立档。回答两个问题：**Server酱/飞书未开通，观察与通知换什么；L2 把抓取/发信
 > 搬进 Cloud Functions 后免费额度够不够，扩品类（标普500、债基）后还够不够。**
@@ -92,7 +92,7 @@ Sandbox 100K GB-s（跑不可信代码）；Models 500K tokens/月。
 
 ## L1：定时触发器代发（2026-10-21 已落地，未 push）
 
-**架构**：`edgeone.json` schedules（北京时间 **07:50 / 09:40 / 14:30** 三抓 +
+**架构**：`edgeone.json` schedules（北京时间 **08:07 / 12:07 / 16:07** 三抓；2026-12-21 前为 07:50 / 09:40 / 14:30 +
 **14:45** 收盘前报，共四跳，`Asia/Shanghai`）→ POST `/api/jobs/dispatch`（Edge Function）→
 GitHub `workflow_dispatch`。workflow 逻辑近零改动（broadcast.yml 多声明一个 `edition` input），
 整条数据链路不再依赖自有服务器。★ **轻量云 crontab 目前仍在运行**（EdgeOne 未部署、备案未下），
