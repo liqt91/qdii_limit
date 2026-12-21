@@ -1,30 +1,12 @@
 {
-  "date": "2026-12-18",
-  "fetchedAt": "2026-12-18T14:30:18+08:00",
-  "slot": "close",
+  "date": "2026-12-21",
+  "fetchedAt": "2026-12-21T09:40:15+08:00",
+  "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-12-18T09:40:14+08:00",
+      "at": "2026-12-21T09:40:15+08:00",
       "time": "09:40",
-      "opened": 8,
-      "total": 125,
-      "families": 17,
-      "changed": null,
-      "byIndex": {
-        "标普500": {
-          "opened": 1,
-          "total": 100,
-          "families": 7,
-          "degraded": false,
-          "changed": null
-        }
-      }
-    },
-    {
-      "slot": "close",
-      "at": "2026-12-18T14:30:18+08:00",
-      "time": "14:30",
       "opened": 8,
       "total": 125,
       "families": 17,
@@ -42,14 +24,14 @@
   ],
   "shadow": {
     "available": true,
-    "checked": 75,
-    "agree": 75,
+    "checked": 76,
+    "agree": 76,
     "mismatch": [],
     "recovered": [],
     "gaps": {
-      "scoped": 69,
+      "scoped": 73,
       "known": 60,
-      "excludedExchange": 0,
+      "excludedExchange": 3,
       "missing": [
         {
           "code": "030171",
@@ -61,7 +43,7 @@
         {
           "code": "030178",
           "name": "天弘纳斯达克100指数发起(QDII)T",
-          "status": "OPEN",
+          "status": "UNKNOWN",
           "limit": null,
           "type": "指数型-海外股票"
         },
@@ -75,7 +57,7 @@
         {
           "code": "030911",
           "name": "华安纳斯达克100ETF联接(QDII)T",
-          "status": "UNKNOWN",
+          "status": "STOPPED",
           "limit": null,
           "type": "指数型-海外股票"
         },
@@ -126,9 +108,9 @@
     "warnings": [],
     "gapsByIndex": {
       "纳斯达克100": {
-        "scoped": 69,
+        "scoped": 73,
         "known": 60,
-        "excludedExchange": 0,
+        "excludedExchange": 3,
         "missing": [
           {
             "code": "030171",
@@ -140,7 +122,7 @@
           {
             "code": "030178",
             "name": "天弘纳斯达克100指数发起(QDII)T",
-            "status": "OPEN",
+            "status": "UNKNOWN",
             "limit": null,
             "type": "指数型-海外股票"
           },
@@ -154,7 +136,7 @@
           {
             "code": "030911",
             "name": "华安纳斯达克100ETF联接(QDII)T",
-            "status": "UNKNOWN",
+            "status": "STOPPED",
             "limit": null,
             "type": "指数型-海外股票"
           },
@@ -210,7 +192,7 @@
           {
             "code": "031530",
             "name": "天弘标普500发起(QDII-FOF)T",
-            "status": "OPEN",
+            "status": "UNKNOWN",
             "limit": null,
             "type": "QDII-FOF"
           },
