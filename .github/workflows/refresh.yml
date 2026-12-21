@@ -9,8 +9,8 @@ name: Daily Data Refresh
 # GitHub 对公开仓库有「60 天无活动则停用定时任务」的规则，每日 commit 同时也保住了它。
 
 # 定时由轻量云 crontab 触发（lhins-0ky4jsqs 的 crontab → gh-dispatch.sh → GitHub API，
-# 见 docs/ops/定时触发.md）。EdgeOne schedules 尚未生效：部署环境未绑定 JOBS_KV，
-# dispatch 对 nonce-only 调用 fail closed（2026-12-18 实测 /api/jobs/status 返回 kv_not_configured）。
+# 见 docs/ops/定时触发.md）。EdgeOne schedules 尚未验证准点：2026-12-21 已把调度存储
+# 从 KV（JOBS_KV，审核滞留）改为 Blob（jobs-guard，自动创建），待控制台配齐环境变量后实测。
 # 不再依赖 GitHub 自带 schedule——实测延迟可达 2h44m（2026-10-20）。
 
 on:

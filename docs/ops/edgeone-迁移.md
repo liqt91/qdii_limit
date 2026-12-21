@@ -2,7 +2,7 @@
 
 > **2026-12-18 更新**：邮件订阅/群发链路已整体移除（`/subscribe`、`broadcast.yml`、Brevo/SMTP、订阅类边缘函数均已删除）。
 > 本文中涉及订阅、群发、发信门禁、告警邮件、`SUBS_KV`、`14:45` 广播的内容**均已成历史**；
-> 当前只保留 `refresh` 三抓（07:50 / 09:40 / 14:30）与 KV 绑定 `JOBS_KV`。
+> 当前只保留 `refresh` 三抓（07:50 / 09:40 / 14:30）；调度闸/事件流水/被拒计数存 Blob 命名空间 `jobs-guard`（2026-12-21 起替代 KV 绑定 `JOBS_KV`，自动创建无需绑定）。
 
 > 2026-10-21 立档。回答两个问题：**Server酱/飞书未开通，观察与通知换什么；L2 把抓取/发信
 > 搬进 Cloud Functions 后免费额度够不够，扩品类（标普500、债基）后还够不够。**
@@ -114,7 +114,7 @@ GitHub `workflow_dispatch`。workflow 逻辑近零改动（broadcast.yml 多声�
   于是收盘前报的「较今晨」基准从 07:50 变成 09:40 的值（更新，不是错）。
 
 **可观测（2026-10-21 补）**：dispatch 每次终态（204 / GitHub 错 / 网络错 / 401 / 409）都写
-KV 事件流水 `job_events`（≤50 条，最新在前，事件带 `slot`），GET `/api/jobs/status` 只读暴露
+Blob 事件流水 `job_events`（≤50 条，最新在前，事件带 `slot`），GET `/api/jobs/status` 只读暴露
 「今日四跳（job × 晨/午）触发没有 + 事件流 + 告警发没发 + 关键环境变量配没配（布尔）」。
 轻量云运维面板聚合这个端点，crontab 退役后服务器本地无日志可看的缺口由此补上
 （详见《管理面板.md》）。
@@ -182,7 +182,7 @@ KV 事件流水 `job_events`（≤50 条，最新在前，事件带 `slot`），
    `curl -i -X POST https://qdii.liqt91.top/api/jobs/dispatch -d '{}'` → 期望 400（证明路由通、
    函数在；401/404 都说明映射有问题，看日志分析）；
    `curl -s https://qdii.liqt91.top/api/jobs/status` → 期望 200 JSON（含 `cstToday`、`jobs`、
-   `rejected`、`events`；KV 没绑定时是 500 `kv_not_configured`，那也是「函数在」的证据）。
+   `rejected`、`events`；Blob 不可用时是 500 `blob_not_available`，那也是「函数在」的证据）。
 4. 观察首个 07:50 schedule 触发：日志分析里应有 `[dispatch] refresh/preopen → refresh.yml HTTP 204`；
    KV 里出现 `job_sent_refresh_preopen_<日期>`；09:40 / 14:30 两条同理多出 `_intraday` / `_close`
    键，14:45 多出 `job_sent_broadcast_close_<日期>`。**四个键都出现才算调度表整体生效**。

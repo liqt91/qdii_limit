@@ -25,6 +25,7 @@
     "mp:og": "node scripts/mp-og-image.mjs"
   },
   "dependencies": {
+    "@edgeone/pages-blob": "^0.0.21",
     "astro": "^5.0.0"
   }
 }

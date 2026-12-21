@@ -53,12 +53,13 @@ npm run preview    # 预览构建产物
    按控制台提示在 DNS 给 `qdii` 加一条 **CNAME**（指向 EdgeOne 提供的地址，或把 `liqt91.top` 整体 NS 托管给 EdgeOne），
    等证书下发后该子域名即生效。`astro.config.mjs` 的 `site` 已填 `https://qdii.liqt91.top`。
 
-### 1b. EdgeOne 调度所需的变量与 KV（一次性，可选）
+### 1b. EdgeOne 调度所需的变量与 Blob 存储（一次性，可选）
 
 邮件链路移除后，EdgeOne 侧只剩「定时触发 → `/api/jobs/dispatch`」这一跳需要配置：
 
-- **KV 存储**：创建一个命名空间，绑定到本项目，变量名填 **`JOBS_KV`**（只有绑定后调度路径才放行；
-  未绑定时 `/api/jobs/dispatch` 对 schedule 的 nonce 调用直接 500，`/api/jobs/status` 也返回 500）。
+- **Blob 存储**：无需在控制台创建或绑定命名空间——函数内 `getStore('jobs-guard')` 首次调用由平台
+  自动创建（依赖 `package.json` 的 `@edgeone/pages-blob`，部署时随边缘函数打包）。每日闸、事件流水、
+  被拒计数都存在这里，读取全部用 `strong` 一致性。原先的 KV（`JOBS_KV`）已弃用，不需要再等审核。
 - **环境变量**：
 
 | 变量 | 说明 |

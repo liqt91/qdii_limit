@@ -2,9 +2,11 @@
 // scripts/jobs-dispatch-smoke.mjs —— /api/jobs/dispatch 边缘函数冒烟测试（零外网）。
 //
 // 打的是真函数（直接 import edge-functions/api/jobs/dispatch.js），用桩替身顶掉
-// fetch（GitHub API）、KV（Map）、env。覆盖：鉴权两层、每日一次闸、GitHub 各状态码分支、
-// 错误不落闸、edgeone.json 与代码的 nonce 一致性、status 只读端点。
+// fetch（GitHub API）、Blob Store（Map 内存桩）、env。覆盖：鉴权两层、每日一次闸、
+// strong 一致性读取、GitHub 各状态码分支、存储故障 fail closed、错误不落闸、
+// edgeone.json 与代码的 nonce 一致性、status 只读端点。
 // 2026-12-18 邮件链路移除后只剩 refresh 一个 job（三时点），无 broadcast / 告警邮件。
+// 2026-12-21 存储从 KV（JOBS_KV 绑定）改为 Blob（@edgeone/pages-blob，命名空间 jobs-guard）。
 //
 // 跑法：npm run jobs:smoke
 // 判据变更后必须重做负向验证（插破坏 → 确认红在对的位置 → 逐字节还原）。
@@ -48,27 +50,41 @@ globalThis.fetch = async (url, init) => {
   throw new Error('unstubbed fetch: ' + u);
 };
 
-function makeKV() {
+function makeBlob() {
   const m = new Map();
+  const calls = [];
   return {
     _m: m,
-    async get(k) {
+    _calls: calls,
+    _throwOnGet: false,
+    _throwOnSet: false,
+    async get(k, opts) {
+      calls.push({ op: 'get', key: k, opts });
+      if (this._throwOnGet) throw new Error('blob get boom');
       return m.has(k) ? m.get(k) : null;
     },
-    async put(k, v) {
+    async set(k, v, opts) {
+      calls.push({ op: 'set', key: k, opts });
+      if (this._throwOnSet) throw new Error('blob set boom');
       m.set(k, String(v));
     },
     async delete(k) {
+      calls.push({ op: 'delete', key: k });
       m.delete(k);
     },
   };
+}
+
+// 直接往桩里塞值（同步），避免依赖 async set 的微任务时序
+function seed(k, v) {
+  globalThis.JOBS_BLOB._m.set(k, typeof v === 'string' ? v : JSON.stringify(v));
 }
 
 function reset() {
   fetchCalls.length = 0;
   state.githubStatus = 204;
   state.githubBody = '';
-  globalThis.JOBS_KV = makeKV();
+  globalThis.JOBS_BLOB = makeBlob();
 }
 
 function makeReq(body, headers = {}) {
@@ -111,15 +127,15 @@ function guardKey(job, slot = 'preopen') {
   return `job_sent_${job}_${slot}_${CST_TODAY}`;
 }
 function rejected() {
-  const raw = globalThis.JOBS_KV._m.get(`job_rejected_${CST_TODAY}`);
+  const raw = globalThis.JOBS_BLOB._m.get(`job_rejected_${CST_TODAY}`);
   return raw ? JSON.parse(raw) : null;
 }
 function events() {
-  const raw = globalThis.JOBS_KV._m.get('job_events');
+  const raw = globalThis.JOBS_BLOB._m.get('job_events');
   return raw ? JSON.parse(raw) : [];
 }
 function makeStatusEnv(over = {}) {
-  return { JOBS_KV: globalThis.JOBS_KV, GH_DISPATCH_TOKEN: 'ghp_test_token', CRON_SECRET: 'cron-secret-123', ...over };
+  return { GH_DISPATCH_TOKEN: 'ghp_test_token', CRON_SECRET: 'cron-secret-123', ...over };
 }
 
 async function main() {
@@ -138,13 +154,17 @@ async function main() {
     check('dispatch body：ref=main 且不带 inputs（refresh 无输入）', sent.ref === 'main' && !('inputs' in sent));
     check('authorization 头带 PAT', githubCalls()[0].init.headers.authorization === 'Bearer ghp_test_token');
     check('响应带 slot=preopen（默认）', j.slot === 'preopen', JSON.stringify(j));
-    check('每日闸 key 已写（带 slot）', globalThis.JOBS_KV._m.has(guardKey('refresh', 'preopen')));
-    const rawGuard = globalThis.JOBS_KV._m.get(guardKey('refresh', 'preopen'));
+    check('每日闸 key 已写（带 slot）', globalThis.JOBS_BLOB._m.has(guardKey('refresh', 'preopen')));
+    const rawGuard = globalThis.JOBS_BLOB._m.get(guardKey('refresh', 'preopen'));
     const gv = rawGuard ? JSON.parse(rawGuard) : {};
     check('闸 key 记录 via=nonce', gv.via === 'nonce');
     const evs = events();
     check('事件流水写了 1 条', evs.length === 1, JSON.stringify(evs));
     check('事件字段齐全（job/slot/via/status/ok/error）', evs[0] && evs[0].job === 'refresh' && evs[0].slot === 'preopen' && evs[0].via === 'nonce' && evs[0].status === 204 && evs[0].ok === true && evs[0].error === null && typeof evs[0].at === 'string', JSON.stringify(evs[0]));
+    const gets = globalThis.JOBS_BLOB._calls.filter((c) => c.op === 'get');
+    check('Blob 读取全部带 strong 一致性（闸 + 流水）', gets.length > 0 && gets.every((c) => c.opts && c.opts.consistency === 'strong'), JSON.stringify(gets));
+    const sets = globalThis.JOBS_BLOB._calls.filter((c) => c.op === 'set').map((c) => c.key);
+    check('Blob 写入：闸 key + 事件流水', sets.includes(guardKey('refresh', 'preopen')) && sets.includes('job_events'), JSON.stringify(sets));
   }
 
   // ---- 栈 2a：同一 job 同一 slot 当天第二次（nonce）被闸拦下 ----
@@ -166,13 +186,13 @@ async function main() {
     const r = await onRequestPost({ request: makeReq({ job: 'refresh', slot: 'intraday', nonce: EO_NONCE }), env: makeEnv() });
     const j = await r.json();
     check('refresh slot=intraday（09:40）放行：200', r.status === 200 && j.ok === true && j.slot === 'intraday', `status=${r.status}`);
-    check('intraday 闸 key 独立已写', globalThis.JOBS_KV._m.has(guardKey('refresh', 'intraday')));
+    check('intraday 闸 key 独立已写', globalThis.JOBS_BLOB._m.has(guardKey('refresh', 'intraday')));
     const r2 = await onRequestPost({ request: makeReq({ job: 'refresh', slot: 'close', nonce: EO_NONCE }), env: makeEnv() });
     const j2 = await r2.json();
     check('refresh slot=close 放行：200', r2.status === 200 && j2.ok === true && j2.slot === 'close', `status=${r2.status}`);
     check('close 抓取又调了一次 GitHub（累计 3 次）', githubCalls().length === 3);
-    check('close 闸 key 独立已写', globalThis.JOBS_KV._m.has(guardKey('refresh', 'close')));
-    check('preopen 闸 key 未被改写', globalThis.JOBS_KV._m.has(guardKey('refresh', 'preopen')));
+    check('close 闸 key 独立已写', globalThis.JOBS_BLOB._m.has(guardKey('refresh', 'close')));
+    check('preopen 闸 key 未被改写', globalThis.JOBS_BLOB._m.has(guardKey('refresh', 'preopen')));
     check('三次抓取共 3 条流水（每次都是真业务终态）', events().length === 3, `len=${events().length}`);
   }
 
@@ -198,9 +218,9 @@ async function main() {
 
   // ---- 栈 4：CRON_SECRET 鉴权（body）绕过每日闸 ----
   reset();
-  globalThis.JOBS_KV.put(guardKey('refresh', 'preopen'), '{"seeded":true}');
+  seed(guardKey('refresh', 'preopen'), '{"seeded":true}');
   {
-    const before = globalThis.JOBS_KV._m.get(guardKey('refresh', 'preopen'));
+    const before = globalThis.JOBS_BLOB._m.get(guardKey('refresh', 'preopen'));
     const r = await onRequestPost({
       request: makeReq({ job: 'refresh', cron_secret: 'cron-secret-123' }),
       env: makeEnv(),
@@ -208,7 +228,7 @@ async function main() {
     const j = await r.json();
     check('带 cron_secret 绕过闸：200', r.status === 200 && j.ok === true, `status=${r.status}`);
     check('绕过时仍调 GitHub', githubCalls().length === 1);
-    check('绕过不改写已有闸 key', globalThis.JOBS_KV._m.get(guardKey('refresh', 'preopen')) === before);
+    check('绕过不改写已有闸 key', globalThis.JOBS_BLOB._m.get(guardKey('refresh', 'preopen')) === before);
   }
 
   // ---- 栈 5：Bearer 头鉴权 ----
@@ -259,7 +279,7 @@ async function main() {
     const j = await r.json();
     check('GitHub 401 → 502', r.status === 502 && j.error === 'github_error' && j.status === 401);
     check('提示指向 PAT 过期', String(j.hint).includes('PAT'));
-    check('失败不落闸（当天可重试）', !globalThis.JOBS_KV._m.has(guardKey('refresh', 'preopen')));
+    check('失败不落闸（当天可重试）', !globalThis.JOBS_BLOB._m.has(guardKey('refresh', 'preopen')));
     const evs = events();
     check('失败也写事件流水（面板可见）', evs.length === 1 && evs[0].ok === false && evs[0].status === 401 && evs[0].error === 'github_error', JSON.stringify(evs));
   }
@@ -323,19 +343,44 @@ async function main() {
     check('GET：405', r.status === 405);
   }
 
-  // ---- 栈 13：KV 未绑定时未鉴权调用 fail closed，鉴权调用放行 ----
+  // ---- 栈 13：Blob Store 不可用 / 读闸失败时未鉴权调用 fail closed，鉴权调用放行 ----
   reset();
-  delete globalThis.JOBS_KV;
+  globalThis.JOBS_BLOB = null;
   {
     const r = await onRequestPost({ request: makeReq({ job: 'refresh', nonce: EO_NONCE }), env: makeEnv() });
     const j = await r.json();
-    check('无 KV + nonce：500 guard_not_configured', r.status === 500 && j.error === 'guard_not_configured');
+    check('Blob 不可用 + nonce：500 guard_not_configured', r.status === 500 && j.error === 'guard_not_configured', `status=${r.status}`);
     check('fail closed 不外呼', githubCalls().length === 0);
     const r2 = await onRequestPost({
       request: makeReq({ job: 'refresh', cron_secret: 'cron-secret-123' }),
       env: makeEnv(),
     });
-    check('无 KV + CRON_SECRET：照常放行', r2.status === 200);
+    check('Blob 不可用 + CRON_SECRET：照常放行', r2.status === 200);
+  }
+
+  // ---- 栈 13b：读闸抛错 → fail closed（读不到不等于没触发过） ----
+  reset();
+  globalThis.JOBS_BLOB._throwOnGet = true;
+  {
+    const r = await onRequestPost({ request: makeReq({ job: 'refresh', nonce: EO_NONCE }), env: makeEnv() });
+    const j = await r.json();
+    check('读闸抛错 + nonce：500 guard_unavailable', r.status === 500 && j.error === 'guard_unavailable', `status=${r.status}`);
+    check('guard_unavailable 不外呼 GitHub', githubCalls().length === 0);
+    const r2 = await onRequestPost({
+      request: makeReq({ job: 'refresh', cron_secret: 'cron-secret-123' }),
+      env: makeEnv(),
+    });
+    check('读闸抛错 + CRON_SECRET：仍放行（监控降级不挡业务）', r2.status === 200);
+  }
+
+  // ---- 栈 13c：写闸/写流水抛错 → 业务已成功仍返回 200（落闸失败只留日志） ----
+  reset();
+  globalThis.JOBS_BLOB._throwOnSet = true;
+  {
+    const r = await onRequestPost({ request: makeReq({ job: 'refresh', nonce: EO_NONCE }), env: makeEnv() });
+    const j = await r.json();
+    check('写 Blob 抛错仍返回 200（dispatch 已成功不报失败）', r.status === 200 && j.ok === true, `status=${r.status}`);
+    check('写失败时闸 key 确实没落上（日志留痕，最坏当天多重跑一次）', !globalThis.JOBS_BLOB._m.has(guardKey('refresh', 'preopen')));
   }
 
   // ---- 栈 14：edgeone.json 与代码/运行时不变量 ----
@@ -386,7 +431,7 @@ async function main() {
     check('401 计入今日被拒（n=1）', !!rj && rj.n === 1 && rj.lastError === 'unauthorized', JSON.stringify(rj));
 
     // 15b 每日闸拦下（409）同样只计数
-    globalThis.JOBS_KV.put(guardKey('refresh', 'preopen'), '{"seeded":true}');
+    seed(guardKey('refresh', 'preopen'), '{"seeded":true}');
     const r2 = await onRequestPost({ request: makeReq({ job: 'refresh', nonce: EO_NONCE }), env: makeEnv() });
     check('闸拦下：409', r2.status === 409);
     evs = events();
@@ -396,7 +441,7 @@ async function main() {
 
     // 15c 流水上限 50：塞满 50 条旧事件后再成功一次，长度不变、最新在最前
     const seeded = Array.from({ length: 50 }, (_, i) => ({ at: new Date(Date.now() - (i + 1) * 60000).toISOString(), job: 'refresh', via: 'nonce', status: 204, ok: true, error: null }));
-    globalThis.JOBS_KV.put('job_events', JSON.stringify(seeded));
+    seed('job_events', JSON.stringify(seeded));
     const r3 = await onRequestPost({ request: makeReq({ job: 'refresh', cron_secret: 'cron-secret-123' }), env: makeEnv() });
     check('鉴权重跑：200', r3.status === 200);
     evs = events();
@@ -404,13 +449,13 @@ async function main() {
     check('最新事件在最前', evs[0].job === 'refresh' && evs[0].via === 'cron_secret', JSON.stringify(evs[0]));
   }
 
-  // 15d status 端点：KV 有闸 key + 流水时全量返回（jobs 按 job×slot 双层结构）
+  // 15d status 端点：Blob 有闸 key + 流水时全量返回（jobs 按 job×slot 双层结构）
   reset();
-  globalThis.JOBS_KV.put(guardKey('refresh', 'preopen'), JSON.stringify({ at: '2026-10-21T07:50:01Z', via: 'nonce', slot: 'preopen' }));
-  globalThis.JOBS_KV.put(guardKey('refresh', 'intraday'), JSON.stringify({ at: '2026-10-21T09:41:00Z', via: 'nonce', slot: 'intraday' }));
-  globalThis.JOBS_KV.put(guardKey('refresh', 'close'), JSON.stringify({ at: '2026-10-21T14:31:00Z', via: 'nonce', slot: 'close' }));
-  globalThis.JOBS_KV.put('job_rejected_' + CST_TODAY, JSON.stringify({ n: 7, first: '2026-10-21T01:00:00Z', last: '2026-10-21T05:00:00Z', lastError: 'unauthorized', lastStatus: 401, lastJob: 'refresh', lastSlot: 'preopen' }));
-  globalThis.JOBS_KV.put(
+  seed(guardKey('refresh', 'preopen'), JSON.stringify({ at: '2026-10-21T07:50:01Z', via: 'nonce', slot: 'preopen' }));
+  seed(guardKey('refresh', 'intraday'), JSON.stringify({ at: '2026-10-21T09:41:00Z', via: 'nonce', slot: 'intraday' }));
+  seed(guardKey('refresh', 'close'), JSON.stringify({ at: '2026-10-21T14:31:00Z', via: 'nonce', slot: 'close' }));
+  seed('job_rejected_' + CST_TODAY, JSON.stringify({ n: 7, first: '2026-10-21T01:00:00Z', last: '2026-10-21T05:00:00Z', lastError: 'unauthorized', lastStatus: 401, lastJob: 'refresh', lastSlot: 'preopen' }));
+  seed(
     'job_events',
     JSON.stringify([
       { at: new Date().toISOString(), job: 'refresh', slot: 'close', via: 'nonce', status: 204, ok: true, error: null },
@@ -432,24 +477,34 @@ async function main() {
     check('事件流水按原序返回（最新在前）', Array.isArray(j.events) && j.events.length === 2 && j.events[0].job === 'refresh' && j.events[0].slot === 'close' && j.events[0].ok === true, JSON.stringify(j.events));
     check('config 只暴露布尔（ghToken/cronSecret）', j.config && j.config.ghToken === true && j.config.cronSecret === true && Object.keys(j.config).join(',') === 'ghToken,cronSecret' && Object.values(j.config).every((v) => typeof v === 'boolean'), JSON.stringify(j.config));
     check('config 不含任何 secret 值', !JSON.stringify(j).includes('ghp_test_token') && !JSON.stringify(j).includes('cron-secret-123'));
+    const gets = globalThis.JOBS_BLOB._calls.filter((c) => c.op === 'get');
+    check('status 的 Blob 读取全部带 strong 一致性', gets.length >= 5 && gets.every((c) => c.opts && c.opts.consistency === 'strong'), JSON.stringify(gets));
     const rp = await statusPost();
     check('status POST：405', rp.status === 405);
   }
 
-  // 15e KV 未绑定 → 500，不把「看不见」伪装成「没触发」
-  delete globalThis.JOBS_KV;
+  // 15e Blob Store 不可用 → 500，不把「看不见」伪装成「没触发」
+  globalThis.JOBS_BLOB = null;
   {
     const r = await statusGet({ env: {} });
     const j = await r.json();
-    check('无 KV：500 kv_not_configured', r.status === 500 && j.error === 'kv_not_configured', `status=${r.status}`);
+    check('Blob 不可用：500 blob_not_available', r.status === 500 && j.error === 'blob_not_available', `status=${r.status}`);
   }
   // 15f 流水损坏（非 JSON 数组）不崩，按空处理
   reset();
-  globalThis.JOBS_KV.put('job_events', '{"not":"array"}');
+  seed('job_events', '{"not":"array"}');
   {
     const r = await statusGet({ env: makeStatusEnv() });
     const j = await r.json();
     check('流水损坏按空处理', r.status === 200 && j.ok === true && Array.isArray(j.events) && j.events.length === 0, JSON.stringify(j.events));
+  }
+  // 15g 读 Blob 抛错 → 500 blob_read_failed（不伪装成「没触发」）
+  reset();
+  globalThis.JOBS_BLOB._throwOnGet = true;
+  {
+    const r = await statusGet({ env: makeStatusEnv() });
+    const j = await r.json();
+    check('读 Blob 失败：500 blob_read_failed', r.status === 500 && j.error === 'blob_read_failed', `status=${r.status}`);
   }
 
   // ---- 汇总 ----

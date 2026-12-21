@@ -5,14 +5,20 @@
 // 两种触发方式：
 //   1) EdgeOne schedules：POST + payload { job, slot, nonce }。schedule 不能带
 //      Authorization 头，且 edgeone.json 在公开仓库里、放不下真 secret——nonce 只是防扫描
-//      的隐匿层，不是鉴权。对它的实际约束是下面的「每日一次」KV 闸。
+//      的隐匿层，不是鉴权。对它的实际约束是下面的「每日一次」闸。
 //   2) 面板 / curl / 当天重跑：body.cron_secret 或 Authorization: Bearer 带 CRON_SECRET
 //      （只存在于 EdgeOne 控制台环境变量，不进仓库）。鉴权调用不受每日闸限制。
 //
 // 每日闸为什么必须 fail closed：nonce 在公开仓库里，任何人都能照着 POST；没有闸的话
-// 匿名调用就能反复触发 workflow。KV 未绑定时拒绝未鉴权调用（500 guard_not_configured），
-// 而不是悄悄跳过。闸只在 GitHub 真的受理（204）后才落 key——失败重试不被卡。
-// KV 最终一致性最长 60s，60s 内的连发理论上能漏过去一两次，可接受。
+// 匿名调用就能反复触发 workflow。Blob Store 不可用或闸读取失败时拒绝未鉴权调用
+// （500 guard_not_configured / guard_unavailable），而不是悄悄跳过。闸只在 GitHub
+// 真的受理（204）后才落 key——失败重试不被卡。
+//
+// 2026-12-21：存储从 KV（JOBS_KV 绑定）改为 Blob（@edgeone/pages-blob，命名空间
+// jobs-guard）。KV 需控制台提审+绑定，审核滞留；Blob 首次 getStore 自动建命名空间，
+// 无需申请。读全部用 strong 一致性（写后立即读到），旧 KV 的 60s 最终一致窗口消失；
+// 但读-改-写仍非原子（SDK 的 onlyIfNew 已废弃、底层不保证），并发连发理论上仍可能
+// 漏一两次，可接受。
 //
 // 2026-12-18：邮件链路（订阅群发 broadcast / Brevo 告警）已整体移除，本函数只保留
 // refresh 一个 job。部署前提（EdgeOne 控制台，项目 → 环境变量）：
@@ -20,7 +26,10 @@
 //     GH_REPO             默认 liqt91/qdii_limit
 //     DISPATCH_NONCE      随机长字符串，必须与 edgeone.json 里 payload.nonce 一致
 //     CRON_SECRET         建议配置；面板/curl 鉴权用，配了才能当天重跑
-//   KV：JOBS_KV 已绑定到本项目（每日闸 / 事件流水 / 被拒计数，key 前缀 job_）。
+//   存储：Blob 命名空间 jobs-guard（每日闸 / 事件流水 / 被拒计数，key 前缀 job_）。
+//   无需控制台绑定，但依赖 @edgeone/pages-blob 随函数一起部署。
+
+import { getStore } from '@edgeone/pages-blob';
 
 const JOBS = {
   refresh: { workflow: 'refresh.yml' },
@@ -50,9 +59,9 @@ function resolveSlot(data) {
   return { slot: s };
 }
 
-// 调度事件流水：KV 单 key 存数组，最新在前，最多 50 条。给 /api/jobs/status（运维
-// 面板聚合用）当数据源。读-改-写在最终一致性窗口内有丢更新风险，但只有真正走到
-// GitHub 的业务终态才写这里（每天 ≤3 条），可接受；写失败绝不影响 dispatch 本身的结果。
+// 调度事件流水：Blob 单 key 存数组，最新在前，最多 50 条。给 /api/jobs/status（运维
+// 面板聚合用）当数据源。只有真正走到 GitHub 的业务终态才写这里（每天 ≤3 条）；
+// 写失败绝不影响 dispatch 本身的结果。
 const EVENTS_KEY = 'job_events';
 const MAX_EVENTS = 50;
 
@@ -61,12 +70,21 @@ const MAX_EVENTS = 50;
 // 监控被噪声挤掉比被刷本身的危害更大。
 const REJECTED_PREFIX = 'job_rejected_';
 
-async function bumpRejected(kv, info) {
-  if (!kv) return;
+// Blob 命名空间：不需要在控制台申请/绑定，首次 getStore 调用由平台自动创建。
+// 测试注入：smoke 用 globalThis.JOBS_BLOB（内存桩，null 表示模拟不可用）顶掉真实 SDK；
+// 生产环境不设置该全局量，走 @edgeone/pages-blob 的部署凭据自动鉴权。
+const BLOB_STORE = 'jobs-guard';
+function getBlob() {
+  if ('JOBS_BLOB' in globalThis) return globalThis.JOBS_BLOB;
+  return getStore({ name: BLOB_STORE, consistency: 'strong' });
+}
+
+async function bumpRejected(store, info) {
+  if (!store) return;
   const key = `${REJECTED_PREFIX}${cstDate()}`;
   try {
     let cur = null;
-    const raw = await kv.get(key);
+    const raw = await store.get(key, { consistency: 'strong' });
     if (raw) {
       try {
         cur = JSON.parse(raw);
@@ -75,7 +93,7 @@ async function bumpRejected(kv, info) {
       }
     }
     const now = new Date().toISOString();
-    await kv.put(
+    await store.set(
       key,
       JSON.stringify({
         n: (cur && Number.isFinite(cur.n) ? cur.n : 0) + 1,
@@ -115,18 +133,13 @@ function secretEqual(a, b) {
   return d === 0;
 }
 
-// 绑定命名空间后 KV 是全局变量（与其它边缘函数同款两种取法）。
-function getKV(env) {
-  return globalThis.JOBS_KV ?? (env && env.JOBS_KV);
-}
-
 // 事件落流水（best-effort）：面板的「调度」卡片完全靠它，写不进去也只是监控降级，
 // 不能把一次成功的 dispatch 报成失败。
-async function recordEvent(kv, evt) {
-  if (!kv) return;
+async function recordEvent(store, evt) {
+  if (!store) return;
   try {
     let arr = [];
-    const raw = await kv.get(EVENTS_KEY);
+    const raw = await store.get(EVENTS_KEY, { consistency: 'strong' });
     if (raw) {
       try {
         arr = JSON.parse(raw);
@@ -137,7 +150,7 @@ async function recordEvent(kv, evt) {
     }
     arr.unshift(evt);
     if (arr.length > MAX_EVENTS) arr = arr.slice(0, MAX_EVENTS);
-    await kv.put(EVENTS_KEY, JSON.stringify(arr));
+    await store.set(EVENTS_KEY, JSON.stringify(arr));
   } catch (e) {
     console.error('[dispatch] 事件流水写入失败（不影响本次结果）：', e.message || e);
   }
@@ -184,6 +197,15 @@ export async function onRequestPost({ request, env }) {
   }
   if (!data || typeof data !== 'object') return json({ ok: false, error: 'bad_body' }, 400);
 
+  // Blob Store 获取失败（SDK 未打包/凭据缺失）时给 null：未鉴权路径 fail closed，
+  // 鉴权路径仍可正常触发（事件流水只是监控，写不进不影响业务）。
+  let store = null;
+  try {
+    store = getBlob();
+  } catch (e) {
+    console.error('[dispatch] Blob Store 不可用：', e.message || e);
+  }
+
   const job = data.job;
   if (!Object.prototype.hasOwnProperty.call(JOBS, job)) {
     return json({ ok: false, error: 'bad_job', hint: 'job 取值：refresh' }, 400);
@@ -191,7 +213,7 @@ export async function onRequestPost({ request, env }) {
   const rs = resolveSlot(data);
   if (rs.error) {
     // 参数错不写流水（同「被拒」口径：任何人都能构造，写进去就是灌流水）
-    await bumpRejected(getKV(env), { job, slot: rs.slot, error: rs.error, status: 400 });
+    await bumpRejected(store, { job, slot: rs.slot, error: rs.error, status: 400 });
     return json({ ok: false, error: rs.error, job, slot: rs.slot, hint: rs.hint }, 400);
   }
   const slot = rs.slot;
@@ -204,21 +226,23 @@ export async function onRequestPost({ request, env }) {
 
   if (!authed && (!env.DISPATCH_NONCE || !secretEqual(data.nonce, env.DISPATCH_NONCE))) {
     console.error('[dispatch] 鉴权失败：nonce 不匹配且未提供有效 CRON_SECRET', JSON.stringify({ job, slot }));
-    await bumpRejected(getKV(env), { job, slot, error: 'unauthorized', status: 401 });
+    await bumpRejected(store, { job, slot, error: 'unauthorized', status: 401 });
     return json({ ok: false, error: 'unauthorized' }, 401);
   }
 
-  const kv = getKV(env);
   const guardKey = `job_sent_${job}_${slot}_${cstDate()}`;
   if (!authed) {
-    if (!kv) {
+    if (!store) {
       // fail closed：没有闸就不能放未鉴权调用进来，而不是悄悄跳过
-      console.error('[dispatch] JOBS_KV 未绑定，拒绝未鉴权调用（fail closed）');
-      return json({ ok: false, error: 'guard_not_configured', hint: '绑定 JOBS_KV，或改用 CRON_SECRET 鉴权调用' }, 500);
+      console.error('[dispatch] Blob Store 不可用，拒绝未鉴权调用（fail closed）');
+      return json(
+        { ok: false, error: 'guard_not_configured', hint: 'Blob 存储不可用（检查 @edgeone/pages-blob 是否随函数部署），或改用 CRON_SECRET 鉴权调用' },
+        500
+      );
     }
     if (!SCHEDULED[job].includes(slot)) {
       console.error('[dispatch] 越权组合（不在调度表内）：', JSON.stringify({ job, slot }));
-      await bumpRejected(kv, { job, slot, error: 'slot_not_scheduled', status: 403 });
+      await bumpRejected(store, { job, slot, error: 'slot_not_scheduled', status: 403 });
       return json(
         {
           ok: false,
@@ -230,9 +254,19 @@ export async function onRequestPost({ request, env }) {
         403
       );
     }
-    const sent = await kv.get(guardKey);
+    let sent = null;
+    try {
+      sent = await store.get(guardKey, { consistency: 'strong' });
+    } catch (e) {
+      // 读闸失败同样 fail closed：读不到不等于没触发过
+      console.error('[dispatch] 每日闸读取失败，拒绝未鉴权调用（fail closed）：', e.message || e);
+      return json(
+        { ok: false, error: 'guard_unavailable', hint: 'Blob 读取失败，未鉴权调用已拒绝；当天重跑可带 CRON_SECRET' },
+        500
+      );
+    }
     if (sent) {
-      await bumpRejected(kv, { job, slot, error: 'already_triggered_today', status: 409 });
+      await bumpRejected(store, { job, slot, error: 'already_triggered_today', status: 409 });
       return json(
         {
           ok: false,
@@ -254,7 +288,7 @@ export async function onRequestPost({ request, env }) {
     const detail = String((e && e.message) || e).slice(0, 300);
     const hint = 'EdgeOne 出口到 api.github.com 不通？先用探针函数验证（见部署文档冒烟清单）。';
     console.error('[dispatch] GitHub 请求异常：', detail);
-    await recordEvent(getKV(env), {
+    await recordEvent(store, {
       at: new Date().toISOString(),
       job,
       slot,
@@ -269,7 +303,7 @@ export async function onRequestPost({ request, env }) {
   if (out.res.status !== 204) {
     const detail = (await out.res.text().catch(() => '')).slice(0, 300);
     console.error('[dispatch] GitHub 非 204：', out.res.status, detail);
-    await recordEvent(getKV(env), {
+    await recordEvent(store, {
       at: new Date().toISOString(),
       job,
       slot,
@@ -284,14 +318,14 @@ export async function onRequestPost({ request, env }) {
   if (!authed) {
     try {
       // 只在 GitHub 真的受理后落闸；失败重试不被卡
-      await kv.put(guardKey, JSON.stringify({ at: new Date().toISOString(), via: 'nonce', slot }));
+      await store.set(guardKey, JSON.stringify({ at: new Date().toISOString(), via: 'nonce', slot }));
     } catch (e) {
       // dispatch 已成功，落闸失败不能把成功报成失败；日志留痕，最坏是当天可多重跑一次
       console.error('[dispatch] 每日闸落 key 失败（dispatch 已成功）：', e.message || e);
     }
   }
   console.log(`[dispatch] ${job}/${slot} → ${JOBS[job].workflow} HTTP 204（${authed ? 'CRON_SECRET 鉴权' : 'nonce，已记每日闸'}）`);
-  await recordEvent(getKV(env), {
+  await recordEvent(store, {
     at: new Date().toISOString(),
     job,
     slot,

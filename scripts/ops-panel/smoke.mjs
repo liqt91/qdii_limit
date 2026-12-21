@@ -115,7 +115,7 @@ async function startStack(opts = {}) {
   const site = await startStub((req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/api/jobs/status') {
-      if (opts.eoDown) return j(res, { ok: false, error: 'kv_not_configured' }, 500);
+      if (opts.eoDown) return j(res, { ok: false, error: 'blob_not_available' }, 500);
       return j(res, eoPayload(opts.eoStatus || {}));
     }
     if (u.pathname === '/api/jobs/dispatch' && req.method === 'POST') {
