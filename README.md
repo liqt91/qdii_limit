@@ -67,7 +67,7 @@ npm run preview    # 预览构建产物
 | `GH_DISPATCH_TOKEN` | 细粒度 PAT（Actions: write），用于调 GitHub `workflow_dispatch` |
 | `GH_REPO` | 默认 `liqt91/qdii_limit`，可不填 |
 | `DISPATCH_NONCE` | 随机长串，必须与 `edgeone.json` 里 `payload.nonce` 一致 |
-| `CRON_SECRET` | 建议配置；运维面板/curl 鉴权调用用，配了才能当天重跑 |
+| `CRON_SECRET` | 建议配置；`curl` 鉴权调用 `dispatch` 用（当天已触发后重跑 / 手动兜底），不配则只能走 schedule 的 nonce 路径 |
 
 > 2026-12-18：`broadcast.yml`、`/api/subscribe`、`/api/confirm`、`/api/unsubscribe`、`/api/subscribers`
 > 与 Brevo/SMTP 相关环境变量均已删除，不再需要配置。
@@ -85,7 +85,12 @@ npm run preview    # 预览构建产物
 
 - `scrape.mjs` 只用 Node 内置模块，**不需要 `npm ci`**，抓取那一步从 50 秒降到 15 秒级。
 - **健康门禁联动**：覆盖率 < 90% 时 `scrape.mjs` 以非零码退出，job 中止、不回写、EdgeOne 保留上次好构建。
-- **手动触发**：`refresh.yml` 是 `workflow_dispatch`。
+- **手动触发**：`refresh.yml` 是 `workflow_dispatch`，三条路任选：
+  - GitHub 仓库 Actions 页点 `Run workflow`（最简单）；
+  - 调 EdgeOne 边缘函数（带 `CRON_SECRET`，绕过每日闸）：`curl -X POST https://qdii.liqt91.top/api/jobs/dispatch -H 'content-type: application/json' -d '{"job":"refresh","cron_secret":"<CRON_SECRET>"}'`；
+  - EO 端点整体不可达时，在服务器上跑兜底脚本（直连 GitHub API，用 `/root/.gh_dispatch_token`）：`/usr/local/bin/gh-dispatch.sh refresh`。
+- 调度状态随时可查：`curl -s https://qdii.liqt91.top/api/jobs/status`（今日三槽触发没触发、事件流水、被拒计数、关键变量配没配）。
+- 2026-12-21：运维面板（轻量云上的 `ops-panel` 服务）已下线，服务器不再承担任何生产职责；详情与历史见 `docs/ops/管理面板.md`。
 - 2026-12-18 邮件链路（`broadcast.yml`、`scripts/send.mjs`、`scripts/notify.mjs` 等）已整体移除。
 
 > 历史部署用的 `scripts/deploy-cos.sh`（coscli + COS）已弃用；如需改回 COS 见 git 历史。
@@ -264,7 +269,7 @@ public/        logo / favicon / og.png / sw.js（Service Worker）/ webmanifest
 scripts/       scrape.mjs 抓取、fetch-fees / fetch-tracking（年费/跟踪误差）、
                build-us-calendar（美股日历生成与自检）、import-history / import-limits（历史回填）、
                digest（数据口径共享模块）、check-index-isolation（门禁）、
-               ops-panel（运维面板）、mp-sync / mp-upload 等（小程序发布链）
+               gh-dispatch.sh（GitHub dispatch 兜底脚本）、mp-sync / mp-upload 等（小程序发布链）
 edge-functions/api/jobs/  dispatch（定时 → GitHub 触发）、status（调度只读状态）
 miniprogram/   微信小程序端（纳指 / 标普双指数 + 微信订阅消息）
 data/          funds.json 目录、history.json / fund-meta.json / fund-fees.json / fund-tracking.json、

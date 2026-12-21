@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # gh-dispatch.sh —— 用 GitHub dispatch API 触发本仓库的 workflow。
 #
-# 单一来源在本仓库 scripts/ops-panel/gh-dispatch.sh；服务器 /usr/local/bin/gh-dispatch.sh
-# 是它的部署副本（crontab 与运维面板都调用服务器上那一份）。改逻辑必须两边同步，
-# 并按 docs/ops/管理面板.md 的步骤重新部署。
+# 单一来源在本仓库 scripts/gh-dispatch.sh；服务器 /usr/local/bin/gh-dispatch.sh
+# 是它的部署副本（仅作 EO 端点不可达时的最后兜底，见 docs/ops/定时触发.md）。
+# 2026-12-21 运维面板已下线，crontab 已清空，生产调度只剩 EdgeOne schedules。
 #
 # 用法：
 #   gh-dispatch.sh refresh   # 触发 Daily Data Refresh（唯一 workflow）

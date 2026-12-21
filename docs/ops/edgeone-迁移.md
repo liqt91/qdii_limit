@@ -117,7 +117,7 @@ GitHub `workflow_dispatch`。workflow 逻辑近零改动（broadcast.yml 多声�
 Blob 事件流水 `job_events`（≤50 条，最新在前，事件带 `slot`），GET `/api/jobs/status` 只读暴露
 「今日四跳（job × 晨/午）触发没有 + 事件流 + 告警发没发 + 关键环境变量配没配（布尔）」。
 轻量云运维面板聚合这个端点，crontab 退役后服务器本地无日志可看的缺口由此补上
-（详见《管理面板.md》）。
+（详见《管理面板.md》）。**2026-12-21：运维面板已下线，直接 `curl` 该端点或看 EdgeOne 控制台日志分析。**
 
 文件：
 
@@ -186,8 +186,8 @@ Blob 事件流水 `job_events`（≤50 条，最新在前，事件带 `slot`）�
 4. 观察首个 07:50 schedule 触发：日志分析里应有 `[dispatch] refresh/preopen → refresh.yml HTTP 204`；
    KV 里出现 `job_sent_refresh_preopen_<日期>`；09:40 / 14:30 两条同理多出 `_intraday` / `_close`
    键，14:45 多出 `job_sent_broadcast_close_<日期>`。**四个键都出现才算调度表整体生效**。
-5. **删除服务器 crontab 两行**（保留 `gh-dispatch.sh`：运维面板与手动兜底还在用）。
-   注意必须删——crontab 与 schedule 双跑会让 broadcast 给订阅者发两遍。
+5. ~~**删除服务器 crontab 两行**~~（2026-12-21 已清空 4 行，只剩 `stargate` + `CRON_TZ`；服务器 `gh-dispatch.sh` 保留作 EO 不可达时的兜底）。
+   注意必须删——crontab 与 schedule 双跑会造成并发组里一条被 cancel。
 6. PAT 续期时**同步两处**：服务器文件 + EdgeOne 控制台环境变量。
 
 **回滚**（一分钟）：把 crontab 两行加回去即可，workflow 侧无需任何改动； EdgeOne 侧的
@@ -222,8 +222,9 @@ schedule 从 `edgeone.json` 删掉再 push 一次。
 主体：定时器 → Cloud Function 跑 scrape（零依赖 + `digest.mjs`）→ 覆盖率门禁不过不提交 →
 GitHub Contents API 提交回仓库 → push 照常触发 Pages 构建；broadcast 同理（raw 读数据 +
 check-freshness 门禁 + HTTP 调 `/api/subscribers` 拿名单 + Brevo HTTP API 发信）。
-之后 GitHub Actions 退化为 PR 专用 CI，轻量云只剩运维面板——续费前（2027-10-15）再评估
-面板去留（改 token 保护的云函数，或砍掉用日志分析 + 告警邮件代替）。
+之后 GitHub Actions 退化为 PR 专用 CI，轻量云只剩运维面板——**2026-12-21 运维面板也已下线**，
+服务器已无任何生产职责（仅余 `/usr/local/bin/gh-dispatch.sh` 兜底副本与凭据文件），
+续费前（2027-10-15）再评估是否退订。
 
 搬前冒烟 4 项：① schedule 能否直达 cloud-functions 路径（不能就 edge 中转）；② ap-guangzhou
 出口到 GitHub / 天天基金 / Brevo；③ cloud fn 相对导入 `../scripts` 的打包；④ edge/cloud

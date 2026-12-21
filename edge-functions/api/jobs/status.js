@@ -1,4 +1,4 @@
-// GET /api/jobs/status —— 只读：把 EdgeOne 调度层（dispatch 这一跳）的状态暴露给运维面板。
+// GET /api/jobs/status —— 只读：暴露 EdgeOne 调度层（dispatch 这一跳）的状态，供运维/调试查看。
 //
 // 无鉴权：只暴露「今天各时点触没触发、今天被拒几次、最近 20 条事件、关键环境变量配没配」，
 // 不含任何 secret 值。要触发动作得去 POST /api/jobs/dispatch（那边有 nonce / CRON_SECRET /
