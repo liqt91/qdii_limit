@@ -174,6 +174,9 @@ async function callGitHub(env, job) {
       authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`,
       accept: 'application/vnd.github+json',
       'content-type': 'application/json',
+      // GitHub API 强制要求 User-Agent；EdgeOne 边缘运行时 fetch 默认不带，
+      // 缺了会被拒 403 "Request forbidden by administrative rules"（2026-12-21 线上实测）。
+      'user-agent': 'qdii-limit-jobs-dispatch',
     },
     body: JSON.stringify(body),
   });

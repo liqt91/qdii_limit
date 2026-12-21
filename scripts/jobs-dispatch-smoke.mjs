@@ -153,6 +153,12 @@ async function main() {
     const sent = lastGhBody();
     check('dispatch body：ref=main 且不带 inputs（refresh 无输入）', sent.ref === 'main' && !('inputs' in sent));
     check('authorization 头带 PAT', githubCalls()[0].init.headers.authorization === 'Bearer ghp_test_token');
+    check(
+      '带 User-Agent 头（GitHub API 强制要求，EdgeOne fetch 默认不带）',
+      typeof githubCalls()[0].init.headers['user-agent'] === 'string' &&
+        githubCalls()[0].init.headers['user-agent'].length > 0,
+      JSON.stringify(githubCalls()[0].init.headers)
+    );
     check('响应带 slot=preopen（默认）', j.slot === 'preopen', JSON.stringify(j));
     check('每日闸 key 已写（带 slot）', globalThis.JOBS_BLOB._m.has(guardKey('refresh', 'preopen')));
     const rawGuard = globalThis.JOBS_BLOB._m.get(guardKey('refresh', 'preopen'));
