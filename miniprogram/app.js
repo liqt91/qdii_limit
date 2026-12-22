@@ -7,11 +7,10 @@
  * 数据流：
  *   抓取脚本 → data/*.json → scripts/mp-sync.mjs → public/ndx-bundle.json
  *     → 静态站 https://qdii.liqt91.top/ndx-bundle.json
- *     → 云函数 notify(action=bundle) 代取 → 小程序 wx.cloud.callFunction 拉回
- *   ★ 2026-12-18 真机实测：静态站域名不在 request 合法域名里（第三方平台代管、
- *     后台改不了），wx.request 直连被拦。云函数走微信私有协议，不占白名单，
- *     所以配了 config.CLOUD_ENV 后一律走云函数（store.fetchLatest）。
- *   包内 data/bundle.js 是兜底：未配云环境/断网/云函数失败时也能看到最近一次的数据
+ *     → 小程序 wx.request 直连静态站（store.fetchLatest）
+ *   ★ 2026-12-22 去云化：不再走 wx.cloud / 云函数 notify(action=bundle)；
+ *     需在 mp 后台把 https://qdii.liqt91.top 配进 request 合法域名。
+ *   包内 data/bundle.js 是兜底：断网/线上失败时也能看到最近一次的数据
  *   （微信 require 不认 .json，兜底必须是 module.exports 的 JS 模块）。
  */
 const store = require('./utils/store.js');

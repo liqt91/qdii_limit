@@ -1,7 +1,9 @@
 # 小程序去云函数：方案 B（EdgeOne Functions + Blob + schedules）
 
 > 2026-12-21 定案：微信推送保留、数据每日自动更新，**不再使用云开发（云函数 / 云数据库）与轻量云服务器**。
-> 状态：待实施。手动步骤见「六、你需要手动操作的步骤」。
+> 状态：**2026-12-22 代码已实施**（EdgeOne 5 个接口、小程序去云化、门禁与冒烟同步，全部本地提交）；
+> 待 mp 后台配 request 合法域名、订阅消息模板、AppSecret 与 EdgeOne 环境变量后真机验证。
+> 手动步骤见「六、你需要手动操作的步骤」。
 
 ## 一、目标与边界
 
@@ -101,6 +103,12 @@ EdgeOne schedules 08:20（第 4 条）
 
 - `miniprogram/cloudfunctions/notify/`（整目录，含 package.json）。
 - 小程序里全部 `wx.cloud.*` 引用。
+
+**实施结果（2026-12-22）**：上述新增/修改/删除均已完成。五个 EdgeOne 函数保持自包含
+（不跨入口相对导入，沿袭 `jobs/status.js` 的约定）；`utils/wxapi.js` 封装登录与 token 缓存，
+会话失效自动重登一次。验证：`mp:check` 451/451、`jobs:smoke` 106/106、`wx:smoke` 48/48、
+`check:index --no-dist` 107/107，5 项负向验证（注入云端来源态、回挂 `wx.cloud`、改错推送 cron、
+去掉时间窗、去掉成功码判断）均按预期变红并逐字节还原。
 
 ## 五、环境变量（EdgeOne 控制台 → 项目 → 环境变量）
 

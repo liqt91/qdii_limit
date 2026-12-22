@@ -67,8 +67,19 @@ npm run preview    # 预览构建产物
 | `GH_DISPATCH_TOKEN` | 细粒度 PAT（Actions: write），用于调 GitHub `workflow_dispatch` |
 | `GH_REPO` | 默认 `liqt91/qdii_limit`，可不填 |
 | `DISPATCH_NONCE` | 随机长串，必须与 `edgeone.json` 里 `payload.nonce` 一致 |
-| `CRON_SECRET` | 建议配置；`curl` 鉴权调用 `dispatch` 用（当天已触发后重跑 / 手动兜底），不配则只能走 schedule 的 nonce 路径 |
+| `CRON_SECRET` | 建议配置；`curl` 鉴权调用 `dispatch` / `wx/push` / `wx/ping` 用（当天已触发后重跑 / 手动兜底），不配则只能走 schedule 的 nonce 路径 |
 
+**小程序订阅消息（2026-12-22 去云函数，全部跑在 EdgeOne）**：
+
+| 变量 | 说明 |
+|---|---|
+| `WX_APPID` | 小程序 AppID（不机密，也可留默认） |
+| `WX_APPSECRET` | 小程序后台开发者 ID 页生成，**不要写入仓库或聊天** |
+| `WX_TPL_ID` | 订阅消息模板 ID（后台 → 订阅消息 → 公共模板库） |
+| `WX_TPL_FIELDS` | JSON，模板字段 → 内容类型，例 `{"thing1":"headline","thing2":"summary","date3":"date"}` |
+| `WX_TPL_STATE` | `trial`（体验版）/ `formal`（正式版） |
+
+> 改环境变量后必须点一次「重新部署」才注入函数。Blob 命名空间 `wx-subs` 同样自动创建、无需绑定。
 > 2026-12-18：`broadcast.yml`、`/api/subscribe`、`/api/confirm`、`/api/unsubscribe`、`/api/subscribers`
 > 与 Brevo/SMTP 相关环境变量均已删除，不再需要配置。
 
@@ -77,11 +88,12 @@ npm run preview    # 预览构建产物
 **定时不在 GitHub**——自带 schedule 实测延迟可达 2h44m（2026-10-20），已弃用。现在由
 `edgeone.json` 的 schedules 在北京时间 **08:07 / 12:07 / 16:07** 触发抓取：POST 到本站边缘函数
 `/api/jobs/dispatch`（payload 带 nonce），由它用 GitHub token 调 `workflow_dispatch` 跑 `refresh.yml`。
-也可以在 Actions 页手动触发。
+08:20 再加一条 schedule 触发 `/api/wx/push` 发微信订阅消息。也可以在 Actions 页手动触发。
 
-| workflow | 时间（北京） | 职责 |
+| 任务 | 时间（北京） | 职责 |
 |---|---|---|
 | `refresh.yml` | 08:07 / 12:07 / 16:07 | 日历自检 → `scrape.mjs` 抓今日数据 → 年费/跟踪误差（非阻断）→ 口径隔离门禁 → `mp-sync.mjs` 生成小程序 bundle → 回写 `data/` 并 push |
+| `/api/wx/push` | 08:20 | 读 Blob `wx-subs` 的订阅者，调 `stable_token` + `subscribeMessage.send`，发成功才扣 1 次；nonce 路径限 08:00–09:00 且每天一次 |
 
 - `scrape.mjs` 只用 Node 内置模块，**不需要 `npm ci`**，抓取那一步从 50 秒降到 15 秒级。
 - **健康门禁联动**：覆盖率 < 90% 时 `scrape.mjs` 以非零码退出，job 中止、不回写、EdgeOne 保留上次好构建。
@@ -250,8 +262,12 @@ Map 对未收录的 code 返回 `undefined`，于是 `fund-meta` 里任何别的
 2026-12-18 起本站**已移除邮件订阅链路**（`/subscribe` 页面、`/api/subscribe` / `confirm` / `unsubscribe` /
 `subscribers` 四个边缘函数、`broadcast.yml` 每日群发、Brevo/SMTP 配置全部删除）。
 
-每日提醒只保留**微信小程序订阅消息**（`miniprogram/` 的「订阅」页 + 云函数 `notify`），
-数据由小程序自己从静态站 bundle / 云函数拉取，不依赖本站邮箱名单。
+每日提醒只保留**微信小程序订阅消息**，数据与推送均不依赖云开发或轻量云服务器：
+
+- **数据**：小程序 `wx.request` 直连静态站 `https://qdii.liqt91.top/ndx-bundle.json`（需在 mp 后台配进 request 合法域名），失败回落本地缓存 / 包内兜底。
+- **订阅**：`wx.login` → `/api/wx/session` 换自建 token（存 Blob `wx-subs`）；`/api/wx/quota` 查次数；用户授权后 `/api/wx/add` 攒 1 次（封顶 60）。
+- **推送**：08:20 schedule → `/api/wx/push` 读订阅者 → 微信 `subscribeMessage.send`，发成功才扣 1 次；`/api/wx/ping` 探活边缘函数到微信 API 的出网。
+- 详细环境变量、手动步骤与接口契约见 `docs/ops/小程序无云函数-方案B.md` 与 `miniprogram/README.md`。
 
 （历史方案存档见 git 历史与 `docs/worklog/`。）
 
@@ -261,16 +277,16 @@ Map 对未收录的 code 返回 `undefined`，于是 `fund-meta` 里任何别的
 src/
   data/        数据层：types（schema）、loader（数据装配抽象）、trading-days / calendar-facts（交易日历）、mock（兜底）
   layouts/     BaseLayout
-  components/  FamilyCard（家族额度表）、LimitHeat（21 天额度热力）、WeekCal（周历）、
-               JumpPage（跳转垫片）、IndexSwitch、SiteHeader 等
-  pages/       ndx100/、sp500/（各一页看板 + 一页历史跳转壳）、f/[code]（详情）、
-               my（我的基金）
-public/        logo / favicon / og.png / sw.js（Service Worker）/ webmanifest
+  components/  LimitHeat（21 天额度热力）、WeekCal（周历）、JumpPage（跳转垫片）、SiteHeader 等
+  pages/       ndx100/、sp500/（各一页看板 + 一页历史跳转壳）、f/[code]（详情）
+public/        logo / favicon / og.png / sw.js（Service Worker）/ webmanifest / ndx-bundle.json
 scripts/       scrape.mjs 抓取、fetch-fees / fetch-tracking（年费/跟踪误差）、
                build-us-calendar（美股日历生成与自检）、import-history / import-limits（历史回填）、
                digest（数据口径共享模块）、check-index-isolation（门禁）、
-               gh-dispatch.sh（GitHub dispatch 兜底脚本）、mp-sync / mp-upload 等（小程序发布链）
+               jobs-dispatch-smoke / wx-api-smoke / mp-check（冒烟与门禁）、
+               gh-dispatch.sh（GitHub dispatch 兜底脚本）、mp-sync / mp-og-image 等
 edge-functions/api/jobs/  dispatch（定时 → GitHub 触发）、status（调度只读状态）
+edge-functions/api/wx/    session / quota / add / push / ping（小程序订阅消息，Blob wx-subs）
 miniprogram/   微信小程序端（纳指 / 标普双指数 + 微信订阅消息）
 data/          funds.json 目录、history.json / fund-meta.json / fund-fees.json / fund-tracking.json、
                calendars/（美股/A 股日历产物，refresh.yml 逐日自检）

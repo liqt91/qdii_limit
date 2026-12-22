@@ -2,9 +2,12 @@
  * 数据加载与装配。
  *
  * 三层来源，优先级从高到低：
- *   1. 静态站 ndx-bundle.json（最新，refresh.yml 每天重新生成并随 push 上线）
+ *   1. 静态站 ndx-bundle.json（wx.request 直连，refresh.yml 每天 08:07/12:07/16:07 更新）
  *   2. 本地缓存（storage，上次成功拿到的，12 小时内直接用）
  *   3. 包内 data/bundle.js（构建期打包的兜底，断网/线上失败时也能看）
+ *
+ * 2026-12-22 去云化：不再使用 wx.cloud / 云函数 notify(action=bundle)，
+ * 数据主路径改为直连静态站（需在 mp 后台把 https://qdii.liqt91.top 配进 request 合法域名）。
  *
  * 装配（assemble）把原始 bundle 变成页面直接能渲染的结构，口径与网页版一致：
  *   - 分组：company + baseName + currency
@@ -16,20 +19,15 @@
 const config = require('../config.js');
 const fmt = require('./format.js');
 
-/* ── 数据来源标记（真机验证用） ────────────────────────────────
-   页面首屏会显示「数据来源：云端 / 本地缓存 / 包内兜底」。
-   这不是装饰：第三方平台代管了服务器域名，wx.request 在真机上是否放行
-   无法从代码里推断。2026-12-18 真机实测显示「包内兜底（域名未放行）」，
-   静态站直连已被白名单拦死，所以线上数据改走云函数（见 fetchFromCloud）：
-     · 云端      → 云函数 notify(action=bundle) 拉到线上 bundle（当前主路径）
-     · 线上      → 未配 CLOUD_ENV 时直连静态站成功（仅本地/开发者工具）
+/* ── 数据来源标记 ────────────────────────────────────────────
+   页面首屏显示「数据来源：线上 / 本地缓存 / 包内兜底」。
+     · 线上      → wx.request 直连静态站成功
      · 本地缓存  → 拉取失败，用设备上上次成功的缓存（带失败短因）
      · 包内兜底  → 拉取失败且无缓存，用随包发布的数据（带失败短因）
    reason 只对失败态赋值，成功时清空；读源统一走 getSource()，别在页面里
    另存一份状态——两个页面共享同一份加载链，重复记账必然对不上。
    ------------------------------------------------------------ */
 var SOURCE_LABEL = {
-  cloud: '云端',
   online: '线上',
   cache: '本地缓存',
   bundled: '包内兜底',
@@ -49,8 +47,6 @@ function getSource() {
 function shortReason(errMsg) {
   var s = String(errMsg || '');
   if (/not in domain list|url not in domain/i.test(s)) return '域名未放行';
-  if (/FunctionName|FUNCTION_NOT_FOUND|function not found/i.test(s)) return '云函数未部署';
-  if (/cloud\.callFunction|cloud init|env/i.test(s)) return '云函数不可用';
   if (/timeout|timed out/i.test(s)) return '超时';
   if (/ssl|certificate/i.test(s)) return '证书错误';
   return '网络失败';
@@ -143,57 +139,8 @@ function fetchRemote() {
   });
 }
 
-/* ── 云函数拉取（真机唯一可行路径） ───────────────────────── */
-/**
- * 调云函数 notify(action=bundle) 拿线上 bundle。
- * 为什么走云函数：wx.cloud.callFunction 走微信私有协议，不占 request 合法域名；
- * 云函数出网也不受白名单限制，所以由它 https.get 静态站 bundle 再回传。
- * 不用云存储：那要 CI 上传密钥；这里数据仍由 refresh.yml 每天推到静态站，
- * 云函数只是代取——不新增任何需要每天维护的产物。
- */
-function fetchFromCloud() {
-  return new Promise(function (resolve) {
-    if (!config.CLOUD_ENV || !wx.cloud) {
-      setSource(sourceState.source || 'bundled', '未配置云开发环境');
-      resolve(null);
-      return;
-    }
-    try {
-      wx.cloud.init({ env: config.CLOUD_ENV, traceUser: false });
-    } catch (e) {
-      /* 已初始化时忽略 */
-    }
-    wx.cloud.callFunction({
-      name: 'notify',
-      data: { action: 'bundle' },
-      success: function (res) {
-        var r = res && res.result ? res.result : null;
-        if (!r || !r.ok) {
-          setSource(sourceState.source || 'bundled', '云函数返回异常');
-          resolve(null);
-          return;
-        }
-        var bundle = parseBundle(r.bundle);
-        if (!bundle) {
-          setSource(sourceState.source || 'bundled', '数据无效');
-          resolve(null);
-          return;
-        }
-        setSource('cloud', '');
-        writeCache(bundle);
-        resolve(bundle);
-      },
-      fail: function (err) {
-        setSource(sourceState.source || 'bundled', shortReason(err && err.errMsg));
-        resolve(null);
-      },
-    });
-  });
-}
-
-/** 拉最新：配了云开发环境走云函数，否则直连静态站（仅本地/开发者工具会通） */
+/** 拉最新：直连静态站（失败由调用方回落到缓存与包内数据） */
 function fetchLatest() {
-  if (config.CLOUD_ENV) return fetchFromCloud();
   return fetchRemote();
 }
 

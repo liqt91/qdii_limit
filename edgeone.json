@@ -38,6 +38,16 @@
         "slot": "close",
         "nonce": "1440685b9dca09d0c26840248fdfac205ed0b4f1ddbe1ac4"
       }
+    },
+    {
+      "name": "wx-push-0820",
+      "cron": "20 8 * * *",
+      "timezone": "Asia/Shanghai",
+      "path": "/api/wx/push",
+      "method": "POST",
+      "payload": {
+        "nonce": "1440685b9dca09d0c26840248fdfac205ed0b4f1ddbe1ac4"
+      }
     }
   ]
 }

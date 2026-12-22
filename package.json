@@ -18,9 +18,9 @@
     "ci:build": "node scripts/scrape.mjs && astro build",
     "preview": "astro preview",
     "jobs:smoke": "node scripts/jobs-dispatch-smoke.mjs",
+    "wx:smoke": "node scripts/wx-api-smoke.mjs",
     "mp:sync": "node scripts/mp-sync.mjs",
     "mp:check": "node scripts/mp-check.mjs",
-    "mp:upload": "node scripts/mp-upload.mjs",
     "mp:og": "node scripts/mp-og-image.mjs"
   },
   "dependencies": {

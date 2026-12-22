@@ -1,24 +1,24 @@
 /**
  * 运行时配置。改这里，不要改业务代码。
  *
- * 数据：API_BUNDLE 是静态站托管的每日 bundle（refresh.yml 生成）。
- * 真机实测（2026-12-18）wx.request 直连被第三方平台的合法域名白名单拦住，
- * 所以配了 CLOUD_ENV 后改由云函数 notify(action=bundle) 代取（不走白名单）；
- * 没配 CLOUD_ENV 才退回 wx.request，再失败回落缓存/包内数据。
+ * 数据：API_BUNDLE 是静态站托管的每日 bundle（refresh.yml 生成），
+ *   小程序用 wx.request 直连（需在 mp 后台把 https://qdii.liqt91.top
+ *   配进 request 合法域名），失败回落本地缓存 / 包内 data/bundle.js。
  *
- * 微信推送（订阅消息）同样依赖云开发环境，需要三个值：
- *   1. CLOUD_ENV             云开发环境 ID（小程序 → 云开发 → 设置）
- *   2. SUBSCRIBE_TEMPLATE_ID 订阅消息模板 ID（后台 → 订阅消息 → 公共模板）
- *   3. 云函数 notify 的环境变量 TPL_ID / TPL_FIELDS（见该函数头部与 README）
+ * 微信推送（订阅消息）走 EdgeOne Functions + Blob，不依赖云开发环境：
+ *   API_BASE              EdgeOne 接口根地址（与 API_BUNDLE 同域名）
+ *   SUBSCRIBE_TEMPLATE_ID 订阅消息模板 ID（后台 → 订阅消息 → 公共模板）
+ *   服务端另需 EdgeOne 环境变量 WX_APPID / WX_APPSECRET / WX_TPL_ID /
+ *   WX_TPL_FIELDS / WX_TPL_STATE（见 docs/ops/小程序无云函数-方案B.md）
  * 留空时订阅页会明确提示「未配置」，不会假装成功。
  * ★ 小程序没有邮箱订阅——q 明确要求只做微信通知。
  */
 module.exports = {
-  /** 每日刷新的 bundle（静态 JSON，与域名同站），云函数代取的数据源 */
-  API_BUNDLE: 'https://qdii.liqt91.top/ndx-bundle.json',
+  /** EdgeOne 接口根地址（/api/wx/* 与静态站同域名） */
+  API_BASE: 'https://qdii.liqt91.top',
 
-  /** 云开发环境 ID；填上后数据走云函数、推送可用；留空=回落包内数据/提示未配置 */
-  CLOUD_ENV: '',
+  /** 每日刷新的 bundle（静态 JSON，与域名同站） */
+  API_BUNDLE: 'https://qdii.liqt91.top/ndx-bundle.json',
 
   /** 订阅消息模板 ID；留空=订阅页提示未配置 */
   SUBSCRIBE_TEMPLATE_ID: '',

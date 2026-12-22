@@ -391,17 +391,23 @@ async function main() {
 
   // ---- 栈 14：edgeone.json 与代码/运行时不变量 ----
   {
-    check('edgeone.json 有 3 条 schedule（三抓）', SCHEDULES.length === 3, `实际 ${SCHEDULES.length}`);
+    check('edgeone.json 有 4 条 schedule（三抓 + 微信推送）', SCHEDULES.length === 4, `实际 ${SCHEDULES.length}`);
     const byName = Object.fromEntries(SCHEDULES.map((s) => [s.name, s]));
     check(
-      'schedule 名：refresh-0807 / refresh-1207 / refresh-1607',
-      !!byName['refresh-0807'] && !!byName['refresh-1207'] && !!byName['refresh-1607']
+      'schedule 名：refresh-0807 / refresh-1207 / refresh-1607 / wx-push-0820',
+      !!byName['refresh-0807'] && !!byName['refresh-1207'] && !!byName['refresh-1607'] && !!byName['wx-push-0820']
     );
     check('broadcast-1445 已移除（邮件链路下线）', !byName['broadcast-1445']);
     const rf = byName['refresh-0807'] || {};
     const rf15 = byName['refresh-1207'] || {};
     const rf2 = byName['refresh-1607'] || {};
+    const wxPush = byName['wx-push-0820'] || {};
     const all = [rf, rf15, rf2];
+    check(
+      'wx-push-0820 指向 /api/wx/push，cron=20 8，时区 Asia/Shanghai',
+      wxPush.path === '/api/wx/push' && wxPush.method === 'POST' &&
+      (wxPush.cron || '').startsWith('20 8 ') && wxPush.timezone === 'Asia/Shanghai'
+    );
     check('三条都指向 /api/jobs/dispatch', all.every((s) => s.path === '/api/jobs/dispatch'));
     check('三条都是 POST', all.every((s) => s.method === 'POST'));
     check('cron 都是 5 段', all.every((s) => /^\S+ \S+ \S+ \S+ \S+$/.test(s.cron || '')));
@@ -409,7 +415,7 @@ async function main() {
     check('时区显式 Asia/Shanghai', all.every((s) => s.timezone === 'Asia/Shanghai'));
     check('refresh payload.job=refresh 且三个时点各不相同', rf.payload && rf.payload.job === 'refresh' && rf.payload.slot === 'preopen' && rf15.payload && rf15.payload.slot === 'intraday' && rf2.payload && rf2.payload.slot === 'close');
     check('nonce 非空', typeof EO_NONCE === 'string' && EO_NONCE.length >= 32, `len=${EO_NONCE.length}`);
-    check('三条 schedule nonce 一致', all.every((s) => s.payload && s.payload.nonce === EO_NONCE));
+    check('四条 schedule nonce 一致', [...all, wxPush].every((s) => s.payload && s.payload.nonce === EO_NONCE));
     check('cloudFunctions region 含 ap-guangzhou', Array.isArray(EO.cloudFunctions && EO.cloudFunctions.mainlandRegions) && EO.cloudFunctions.mainlandRegions.includes('ap-guangzhou'));
     const raw = readFileSync(new URL('../edgeone.json', import.meta.url), 'utf8');
     check('edgeone.json 不含非空 cron_secret（公开仓库禁带真 secret）', !/"cron_secret"\s*:\s*"[^"]+"/.test(raw));
