@@ -10,9 +10,6 @@ Page({
     code: '',
     name: '',
     detailMeta: '',
-    homePath: '/pages/index/index',
-    homeLabel: '← 返回纳斯达克100',
-    dataDate: '',
     status: '',
     heroLabel: '',
     heroClass: '',
@@ -47,14 +44,6 @@ Page({
     });
   },
 
-  goHome() {
-    if (getCurrentPages().length > 1) {
-      wx.navigateBack();
-      return;
-    }
-    wx.reLaunch({ url: this.data.homePath });
-  },
-
   apply(raw) {
     const share = raw && raw.shares ? raw.shares.find((s) => s.code === this.code) : null;
     if (!share) {
@@ -63,7 +52,6 @@ Page({
     }
 
     const allHistory = share.history || [];
-    const newest = allHistory[allHistory.length - 1];
     const history = allHistory.slice(-30).reverse().map(function (d) {
       return {
         date: d.d,
@@ -80,7 +68,6 @@ Page({
     }));
     const hasLimit = share.limit !== null && share.limit !== undefined;
     const currencyLabel = share.currency === 'USD' ? '美元' : '人民币';
-    const isSp = share.indexKey === '标普500';
     const heroClass = hasLimit ? 'is-open' : share.status === 'STOPPED' ? 'is-stop' : share.status === 'CLOSED' ? 'is-closed' : '';
 
     this.setData({
@@ -89,9 +76,6 @@ Page({
       code: share.code,
       name: share.name,
       detailMeta: `${share.code} · ${share.company} · ${share.indexKey} · ${share.cls} 类 · ${currencyLabel}`,
-      homePath: isSp ? '/pages/sp500/sp500' : '/pages/index/index',
-      homeLabel: `← 返回${share.indexKey}`,
-      dataDate: newest ? newest.d : raw.snapDate || '',
       status: share.status,
       heroLabel: hasLimit ? '单日最多可投（代销）' : '当前申购状态',
       heroClass,

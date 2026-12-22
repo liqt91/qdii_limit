@@ -231,7 +231,6 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   color: var(--ink);
 }
 .sh + .sh { border-top: 1px solid var(--rule); }
-.sh:active { opacity: 0.55; }
 .sh-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .sh-cls {
   flex: none;
@@ -260,6 +259,7 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   color: var(--ink-2);
   font-family: var(--sans);
   font-size: 10.5px;
+  font-weight: 600;
   line-height: 1;
   text-align: center;
 }
