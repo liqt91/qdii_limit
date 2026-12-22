@@ -380,16 +380,21 @@ function assemble(raw, indexKey) {
     var tracked = g.shares.find(function (s) { return typeof s.trackingError === 'number'; });
     var specialParts = [];
     var seenSpecialPools = {};
+    var familyPoolNotes = [];
+    for (var ai = 0; ai < allView.length; ai++) {
+      var av = allView[ai];
+      if (!av.shared || !av.limitPool || seenSpecialPools[av.limitPool]) continue;
+      seenSpecialPools[av.limitPool] = true;
+      var members = allView.filter(function (x) { return x.limitPool === av.limitPool; }).map(function (x) { return x.cls; }).join('');
+      familyPoolNotes.push(members + ' 共用' + (av.limit !== null && av.limit !== undefined ? ' ' + av.limit + ' 元' : ''));
+    }
     for (var si = 0; si < specialShares.length; si++) {
       var sp = specialShares[si];
-      if (sp.shared && sp.limitPool && !seenSpecialPools[sp.limitPool]) {
-        seenSpecialPools[sp.limitPool] = true;
-        specialParts.push((sp.limitPoolLabel || '合并限额') + (sp.limit !== null && sp.limit !== undefined ? ' ' + sp.limit + ' 元' : ''));
-      } else if (!sp.shared && isBuyable(sp.status) && sp.limit !== null && sp.limit !== undefined) {
+      if (!sp.shared && isBuyable(sp.status) && sp.limit !== null && sp.limit !== undefined) {
         specialParts.push(sp.channelLabel + ' ' + sp.limit + ' 元');
       }
     }
-    if (!specialParts.length && specialShares.length) specialParts.push(specialShares.length + ' 个渠道份额');
+    // 没有独立额度可摘要时留空：标题已经写「特殊份额 N」，不再重复「N 个渠道份额」。
     return {
       no: ('0' + no).slice(-2),
       key: g.key,
@@ -409,6 +414,7 @@ function assemble(raw, indexKey) {
       specialShares: specialShares,
       specialCount: specialShares.length,
       specialSummary: specialParts.join(' · '),
+      familyLimitNote: familyPoolNotes.join('；'),
       specialExpanded: false,
       heat: hist.map(function (d) {
         return { kind: fmt.heatKind(d.s, d.l), tip: fmt.prettyDate(d.d) + ' ' + heatTip(d) };

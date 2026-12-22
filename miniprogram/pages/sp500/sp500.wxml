@@ -47,6 +47,7 @@
         <view class="fam-no">{{item.no}}</view>
         <view class="fam-name">{{item.displayName}}</view>
         <view class="fam-shares">
+          <view wx:if="{{item.familyLimitNote}}" class="fam-pool-note">{{item.familyLimitNote}}</view>
           <view
             class="sh"
             wx:for="{{item.shares}}"
@@ -63,7 +64,7 @@
           <view wx:if="{{item.specialCount}}" class="special-box">
             <view class="special-toggle" data-key="{{item.key}}" catchtap="toggleSpecial">
               <text>特殊份额 {{item.specialCount}}</text>
-              <text class="special-summary">{{item.specialSummary}} · {{item.specialExpanded ? '收起' : '展开'}}</text>
+              <text class="special-summary">{{item.specialSummary}}{{item.specialSummary ? ' · ' : ''}}{{item.specialExpanded ? '收起' : '展开'}}</text>
             </view>
             <view wx:if="{{item.specialExpanded}}" class="special-list">
               <view class="special-sh" wx:for="{{item.specialShares}}" wx:for-item="sp" wx:key="code" data-code="{{sp.code}}" bindtap="goDetail">
@@ -93,6 +94,7 @@
         <view class="fam-no">{{item.no}}</view>
         <view class="fam-name">{{item.displayName}}</view>
         <view class="fam-shares">
+          <view wx:if="{{item.familyLimitNote}}" class="fam-pool-note">{{item.familyLimitNote}}</view>
           <view
             class="sh"
             wx:for="{{item.shares}}"
@@ -109,7 +111,7 @@
           <view wx:if="{{item.specialCount}}" class="special-box">
             <view class="special-toggle" data-key="{{item.key}}" catchtap="toggleSpecial">
               <text>特殊份额 {{item.specialCount}}</text>
-              <text class="special-summary">{{item.specialSummary}} · {{item.specialExpanded ? '收起' : '展开'}}</text>
+              <text class="special-summary">{{item.specialSummary}}{{item.specialSummary ? ' · ' : ''}}{{item.specialExpanded ? '收起' : '展开'}}</text>
             </view>
             <view wx:if="{{item.specialExpanded}}" class="special-list">
               <view class="special-sh" wx:for="{{item.specialShares}}" wx:for-item="sp" wx:key="code" data-code="{{sp.code}}" bindtap="goDetail">
