@@ -81,7 +81,13 @@ Page({
   copyCode(e) {
     const code = e.currentTarget.dataset.code;
     if (!code) return;
-    wx.setClipboardData({ data: code });
+    wx.setClipboardData({
+      data: code,
+      success: () => {
+        // 覆盖系统默认「内容已复制」，icon:none 可显示两行完整代码提示。
+        setTimeout(() => wx.showToast({ title: `基金代码${code}已复制`, icon: 'none', duration: 1500 }), 60);
+      },
+    });
   },
 
   goDetail(e) {

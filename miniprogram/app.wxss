@@ -369,3 +369,39 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 .foot-line { margin: 0 0 8px; }
 .home .foot { margin-top: 24px; padding-top: 12px; }
 .home .foot-line { margin-bottom: 5px; }
+
+/* 全局可读性：正文 +1px，辅助文字 +0.5～1px；表格行高仍由固定值控制。 */
+page { font-size: 16px; }
+.home.wrap { padding: 0 8px 36px; }
+.mast-summary { font-size: 14.5px; }
+.src-note { font-size: 12px; }
+.home .src-note { font-size: 11.5px; }
+.sec-t { font-size: 16px; }
+.sec-a { font-size: 12.5px; }
+.sec-home .sec-t { font-size: 15px; }
+.sec-home .sec-a { font-size: 12px; }
+.ft-head { font-size: 11.5px; }
+.fam-no { font-size: 11.5px; }
+.fam-name { font-size: 14px; }
+.fam-te { font-size: 12px; }
+.fam-shares { font-size: 12.5px; }
+.sh-cls { font-size: 11.5px; }
+.copy-btn { font-size: 11.5px; }
+.sh-amt { font-size: 19px; }
+.sh-amt.is-off { font-size: 15px; }
+.sh-amt.is-warn { font-size: 12.5px; }
+.sh-fee { font-size: 12px; }
+.note, .msg { font-size: 13.5px; }
+.btn { font-size: 13.5px; }
+.quota-u { font-size: 14px; }
+.foot { font-size: 12.5px; }
+.hero-label { font-size: 13px; }
+.hero-note { font-size: 13.5px; }
+.detail-page .detail-meta { font-size: 12.5px; }
+.detail-page .hist-row { font-size: 13.5px; }
+.detail-page .hist-head { font-size: 11.5px; }
+.detail-page .hist-status { font-size: 13px; }
+.detail-page .ann-action { font-size: 13.5px; }
+.detail-page .ann-t { font-size: 13px; }
+.detail-page .ann-note { font-size: 12.5px; }
+.about-v { font-size: 14px; }
