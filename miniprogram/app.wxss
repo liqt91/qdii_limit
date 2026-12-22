@@ -55,6 +55,7 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 
 /* 页面容器：两侧虚线竖栏在小程序里太窄，改为上下留白 + 细线分节 */
 .wrap { padding: 0 22px 48px; }
+.home.wrap { padding: 0 18px 36px; }
 
 /* ── 首屏两行制：结论句 + 一行小注 ───────────────────────────── */
 .masthead { padding: 26px 0 22px; border-bottom: 1px solid var(--rule); }
@@ -91,6 +92,12 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   color: var(--ink-3);
 }
 
+/* 首页紧凑版：来源与更新合并一行，结论仍是唯一视觉重心。 */
+.home .masthead { padding: 20px 0 16px; }
+.home .mast-lead { font-size: 25px; }
+.home .mast-summary { margin-top: 4px; line-height: 1.6; }
+.home .src-note { margin-top: 5px; font-size: 11px; }
+
 .stale-hint {
   margin-top: 14px;
   padding: 8px 10px;
@@ -126,33 +133,41 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   color: var(--ink-3);
   white-space: nowrap;
 }
+.sec-home { margin: 22px 0 10px; gap: 10px; }
+.sec-home .sec-t { font-size: 14px; }
+.sec-home .sec-a { font-size: 11.5px; }
+.sec-toggle:active { opacity: 0.55; }
 
 /* ── 家族卡：细线网格，单列 ── */
 .grid { border-top: 1px solid var(--rule); }
 .fam {
   border-bottom: 1px solid var(--rule);
-  padding: 16px 0 14px;
+  padding: 10px 0 9px;
 }
-.fam-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.fam-head { display: flex; align-items: baseline; gap: 8px; }
 .fam-name {
   flex: 1 1 0%;
   min-width: 0;
-  font-size: 15px;
-  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14.5px;
+  font-weight: 600;
   line-height: 1.4;
 }
-.fam-right { flex: none; display: flex; align-items: baseline; gap: 10px; }
+.fam-right { flex: none; display: flex; align-items: baseline; gap: 8px; }
+.fam-status { font-size: 11.5px; line-height: 1.4; white-space: nowrap; }
 .fam-big {
   font-family: var(--mono);
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
-.fam-big.is-stop { color: var(--ink-3); font-size: 16px; font-weight: 400; }
-.fam-big.is-unknown { color: var(--warn); font-size: 16px; font-weight: 600; }
-.fam-big .u { font-family: var(--sans); font-size: 12px; font-weight: 400; color: var(--ink-3); margin-left: 3px; }
+.fam-big.is-stop { color: var(--ink-3); font-size: 14px; font-weight: 400; }
+.fam-big.is-unknown { color: var(--warn); font-size: 14px; font-weight: 600; }
+.fam-big .u { font-family: var(--sans); font-size: 11px; font-weight: 400; color: var(--ink-3); margin-left: 2px; }
 
 /* 状态标签：方点 + 字色，不用彩色药丸 */
 .tag {
@@ -180,7 +195,7 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 .tag-closed { color: var(--stop); }
 .tag-unknown { color: var(--ink-3); }
 .tag-partial { color: var(--warn); }
-/* 限额申购＝橄榄（与网页 .tag-limit 同口径、与热力条同族）。详见 global.css 那条注释。 */
+/* 限额状态沿用网页 .tag-limit 的橄榄；历史柱只用印色，不再与状态色混用。 */
 .tag-limit { color: var(--warn); }
 
 .st-ok { color: var(--ok); }
@@ -194,14 +209,15 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.7;
-  column-gap: 14px;
-  row-gap: 2px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  column-gap: 12px;
+  row-gap: 1px;
 }
 .sh { color: var(--ink); }
+.sh:active { opacity: 0.55; }
 .sh.is-off { color: var(--ink-3); }
 .sh.is-miss { color: var(--warn); }
 
@@ -294,3 +310,5 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   line-height: 1.85;
 }
 .foot-line { margin: 0 0 8px; }
+.home .foot { margin-top: 24px; padding-top: 12px; }
+.home .foot-line { margin-bottom: 5px; }

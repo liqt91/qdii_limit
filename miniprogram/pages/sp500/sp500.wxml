@@ -1,7 +1,5 @@
-<!-- 标普500 页：与纳指页同构，只把数据按 indexKey=标普500 过滤。
-     首屏两行制（结论句 + 一行小注），下面是家族额度列表。
-     数字用等宽字体，状态用「方点 + 字色」，不用色块。 -->
-<view class="wrap board-sp500">
+<!-- 标普500：与纳指首页同构，按 indexKey=标普500 过滤；美元默认折叠。 -->
+<view class="wrap board-sp500 home">
   <view wx:if="{{!ready}}" class="empty">正在载入…</view>
 
   <view wx:elif="{{empty}}" class="empty">
@@ -14,19 +12,15 @@
       <view class="mast-lead">
         <text wx:for="{{headlineParts}}" wx:key="index" class="{{item.num ? 'num' : ''}}">{{item.t}}</text>
       </view>
-      <view class="mast-summary">
-        <text wx:if="{{summaryDelta}}">{{summaryDelta}}</text>
-        <text>数据更新于{{updatedLabel}}<text wx:if="{{updatedTime}}">{{updatedTime}}</text></text>
-      </view>
+      <view wx:if="{{summaryDelta}}" class="mast-summary">{{summaryDelta}}</view>
       <view wx:if="{{isStale}}" class="stale-hint">
         今日数据尚未更新，当前展示 {{snapDateMd}} 的数据。
       </view>
-      <view class="src-note">数据来源：{{sourceLabel}}<text wx:if="{{sourceReason}}">（{{sourceReason}}）</text></view>
+      <view class="src-note">{{updatedLabel}}<text wx:if="{{updatedTime}}">{{updatedTime}}</text> 更新 · 数据来源：{{sourceLabel}}<text wx:if="{{sourceReason}}">（{{sourceReason}}）</text></view>
     </view>
 
     <!-- 今日变化 -->
-    <view wx:if="{{hasChanges}}" class="sec">
-      <text class="sec-i">01</text>
+    <view wx:if="{{hasChanges}}" class="sec sec-home">
       <text class="sec-t">今日变化</text>
       <view class="sec-line"></view>
       <text class="sec-a">共 {{changes.length}} 处</text>
@@ -47,8 +41,7 @@
     </view>
 
     <!-- 今天能买多少 -->
-    <view class="sec">
-      <text class="sec-i">{{hasChanges ? '02' : '01'}}</text>
+    <view class="sec sec-home">
       <text class="sec-t">今天能买多少</text>
       <view class="sec-line"></view>
       <text class="sec-a">{{families.length}} 家</text>
@@ -59,7 +52,7 @@
         <view class="fam-head">
           <view class="fam-name">{{item.name}}</view>
           <view class="fam-right">
-            <view class="tag {{item.statusClass}}">{{item.statusLabel}}</view>
+            <view class="fam-status {{item.statusClass}}">{{item.statusLabel}}</view>
             <view wx:if="{{item.totalText}}" class="fam-big">{{item.totalText}}<text class="u">{{item.totalUnit}}</text></view>
           </view>
         </view>
@@ -71,31 +64,23 @@
             wx:key="code"
             data-code="{{s.code}}"
             bindtap="goDetail"
-          >{{s.cls}}类 {{s.code}} {{s.limitText}}</view>
-        </view>
-        <view class="heat">
-          <view class="hc {{h.kind}}" wx:for="{{item.heat}}" wx:for-item="h" wx:key="index"></view>
-        </view>
-        <view class="heat-axis">
-          <text>{{item.heatFrom}}</text>
-          <text>{{item.heatTo}}</text>
+          >{{s.cls}} {{s.code}}<text wx:if="{{s.limitText}}"> · {{s.limitText}}</text></view>
         </view>
       </view>
     </view>
 
     <!-- 美元份额：与人民币额度口径相互独立，不合并 -->
-    <view wx:if="{{usdFamilies.length}}" class="sec">
-      <text class="sec-i">{{hasChanges ? '03' : '02'}}</text>
+    <view wx:if="{{usdFamilies.length}}" class="sec sec-home sec-toggle" bindtap="toggleUsd">
       <text class="sec-t">美元份额</text>
       <view class="sec-line"></view>
-      <text class="sec-a">{{usdFamilies.length}} 家</text>
+      <text class="sec-a">{{usdFamilies.length}} 家 · {{usdExpanded ? '收起' : '展开'}}</text>
     </view>
-    <view wx:if="{{usdFamilies.length}}" class="grid">
+    <view wx:if="{{usdFamilies.length && usdExpanded}}" class="grid">
       <view class="fam" wx:for="{{usdFamilies}}" wx:key="key">
         <view class="fam-head">
           <view class="fam-name">{{item.name}}</view>
           <view class="fam-right">
-            <view class="tag {{item.statusClass}}">{{item.statusLabel}}</view>
+            <view class="fam-status {{item.statusClass}}">{{item.statusLabel}}</view>
             <view wx:if="{{item.totalText}}" class="fam-big">{{item.totalText}}<text class="u">{{item.totalUnit}}</text></view>
           </view>
         </view>
@@ -107,10 +92,7 @@
             wx:key="code"
             data-code="{{s.code}}"
             bindtap="goDetail"
-          >{{s.cls}}类 {{s.code}} {{s.limitText}}</view>
-        </view>
-        <view class="heat">
-          <view class="hc {{h.kind}}" wx:for="{{item.heat}}" wx:for-item="h" wx:key="index"></view>
+          >{{s.cls}} {{s.code}}<text wx:if="{{s.limitText}}"> · {{s.limitText}}</text></view>
         </view>
       </view>
     </view>

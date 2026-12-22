@@ -15,6 +15,7 @@ Page({
     isTrading: true,
     families: [],
     usdFamilies: [],
+    usdExpanded: false,
     changes: [],
     hasChanges: false,
     sourceLabel: '',
@@ -71,6 +72,10 @@ Page({
       sourceLabel: src.label,
       sourceReason: src.reason,
     });
+  },
+
+  toggleUsd() {
+    this.setData({ usdExpanded: !this.data.usdExpanded });
   },
 
   goDetail(e) {
