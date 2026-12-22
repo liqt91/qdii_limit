@@ -18,7 +18,7 @@
   "tabBar": {
     "color": "#6b6859",
     "selectedColor": "#14130f",
-    "backgroundColor": "#fcfbf6",
+    "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [
       { "pagePath": "pages/index/index", "text": "纳指" },

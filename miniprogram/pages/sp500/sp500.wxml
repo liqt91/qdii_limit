@@ -1,4 +1,4 @@
-<!-- 标普500：与纳指首页同构，按 indexKey=标普500 过滤；美元默认折叠。 -->
+<!-- 标普500：与纳指首页同构，家族分组、一份额一行；美元默认折叠。 -->
 <view class="wrap board-sp500 home">
   <view wx:if="{{!ready}}" class="empty">正在载入…</view>
 
@@ -43,12 +43,7 @@
     <view class="grid">
       <view class="fam" wx:for="{{families}}" wx:key="key">
         <view class="fam-head">
-          <view class="fam-name">{{item.name}}</view>
-          <view class="fam-right">
-            <view wx:if="{{item.status === 'STOPPED' || item.status === 'UNKNOWN'}}" class="fam-dash">—</view>
-            <view wx:else class="fam-status {{item.statusClass}}">{{item.statusLabel}}</view>
-            <view wx:if="{{item.totalText && item.status !== 'STOPPED' && item.status !== 'UNKNOWN'}}" class="fam-big">{{item.totalText}}<text class="u">{{item.totalUnit}}</text></view>
-          </view>
+          <view class="fam-name">{{item.displayName}}</view>
         </view>
         <view class="fam-shares">
           <view
@@ -57,8 +52,13 @@
             wx:for-item="s"
             wx:key="code"
             data-code="{{s.code}}"
+            aria-label="{{item.name}} {{s.cls}}类 {{s.code}}"
             bindtap="goDetail"
-          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText && s.status !== 'STOPPED' && s.status !== 'UNKNOWN'}}"> · {{s.limitText}}</text></view>
+          >
+            <view class="sh-left"><text class="sh-cls">[{{s.cls}}]</text><text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text></view>
+            <text wx:if="{{s.status === 'OPEN' || s.status === 'LIMITED'}}" class="sh-amt {{s.missing ? 'is-warn' : ''}}">{{s.missing ? '待核验' : s.limitText}}</text>
+            <text wx:else class="sh-amt is-off">—</text>
+          </view>
         </view>
       </view>
     </view>
@@ -72,12 +72,7 @@
     <view wx:if="{{usdFamilies.length && usdExpanded}}" class="grid">
       <view class="fam" wx:for="{{usdFamilies}}" wx:key="key">
         <view class="fam-head">
-          <view class="fam-name">{{item.name}}</view>
-          <view class="fam-right">
-            <view wx:if="{{item.status === 'STOPPED' || item.status === 'UNKNOWN'}}" class="fam-dash">—</view>
-            <view wx:else class="fam-status {{item.statusClass}}">{{item.statusLabel}}</view>
-            <view wx:if="{{item.totalText && item.status !== 'STOPPED' && item.status !== 'UNKNOWN'}}" class="fam-big">{{item.totalText}}<text class="u">{{item.totalUnit}}</text></view>
-          </view>
+          <view class="fam-name">{{item.displayName}}</view>
         </view>
         <view class="fam-shares">
           <view
@@ -86,8 +81,13 @@
             wx:for-item="s"
             wx:key="code"
             data-code="{{s.code}}"
+            aria-label="{{item.name}} {{s.cls}}类 {{s.code}}"
             bindtap="goDetail"
-          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText && s.status !== 'STOPPED' && s.status !== 'UNKNOWN'}}"> · {{s.limitText}}</text></view>
+          >
+            <view class="sh-left"><text class="sh-cls">[{{s.cls}}]</text><text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text></view>
+            <text wx:if="{{s.status === 'OPEN' || s.status === 'LIMITED'}}" class="sh-amt {{s.missing ? 'is-warn' : ''}}">{{s.missing ? '待核验' : s.limitText}}</text>
+            <text wx:else class="sh-amt is-off">—</text>
+          </view>
         </view>
       </view>
     </view>

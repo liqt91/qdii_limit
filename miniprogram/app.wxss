@@ -142,39 +142,20 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 /* ── 家族卡：细线网格，单列 ── */
 .grid { border-top: 1px solid var(--rule); }
 .fam {
-  border-bottom: 1px solid var(--rule);
-  padding: 8px 0 7px;
+  border-bottom: 1px solid var(--rule-2);
+  padding: 8px 0 6px;
 }
-.fam-head { display: flex; align-items: baseline; gap: 8px; }
+.fam-head { display: flex; align-items: baseline; gap: 8px; padding-bottom: 2px; }
 .fam-name {
   flex: 1 1 0%;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.35;
 }
-.fam-right { flex: none; display: flex; align-items: baseline; gap: 8px; }
-.fam-status { font-size: 11.5px; line-height: 1.4; white-space: nowrap; }
-.fam-dash {
-  font-family: var(--mono);
-  font-size: 18px;
-  line-height: 1.05;
-  color: var(--ink-3);
-}
-.fam-big {
-  font-family: var(--mono);
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.fam-big.is-stop { color: var(--ink-3); font-size: 14px; font-weight: 400; }
-.fam-big.is-unknown { color: var(--warn); font-size: 14px; font-weight: 600; }
-.fam-big .u { font-family: var(--sans); font-size: 11px; font-weight: 400; color: var(--ink-3); margin-left: 2px; }
 
 /* 状态标签：方点 + 字色，不用彩色药丸 */
 .tag {
@@ -211,28 +192,43 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 .st-closed { color: var(--stop); }
 .st-unknown { color: var(--ink-3); }
 
-/* 份额流水行：类别 → 额度，一段一段 */
+/* 与网页 FundTable 同构：家族名只出现一次，A/C/D 每类独立一行，额度右对齐。 */
 .fam-shares {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  margin: 2px 0 0;
+  display: block;
+  margin: 0;
   font-family: var(--mono);
-  font-size: 11.5px;
-  line-height: 1.45;
-  column-gap: 12px;
-  row-gap: 1px;
+  font-size: 12px;
+  line-height: 1.4;
 }
-.sh { color: var(--ink); }
+.sh {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 25px;
+  padding: 3px 0;
+  color: var(--ink);
+}
+.sh + .sh { border-top: 1px solid var(--rule); }
 .sh:active { opacity: 0.55; }
+.sh-left { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.sh-cls { flex: none; width: 30px; color: var(--ink-2); font-weight: 500; }
 .sh-code {
+  flex: none;
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--rule-2);
   text-underline-offset: 2px;
 }
-.sh.is-off { color: var(--ink-3); }
-.sh.is-miss { color: var(--warn); }
+.sh-amt {
+  flex: none;
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sh-amt.is-off { color: var(--stop); font-size: 14px; font-weight: 400; }
+.sh-amt.is-warn { color: var(--warn); font-size: 12px; font-weight: 400; }
 
 /* ── 21 天额度柱：柱高编码额度，颜色取印色（与网页 .heat.bars 一致）──
    2026-12-22：橄榄四档色阶移除。深＝额度大改成「高＝额度大」，

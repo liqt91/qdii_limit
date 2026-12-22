@@ -341,6 +341,8 @@ function assemble(raw, indexKey) {
     return {
       key: g.key,
       name: g.company + g.baseName + (g.currency === 'USD' ? '美元' : ''),
+      // 与网页 FundTable 一致：列表只显示公司名，指数名已由整页上下文交代。
+      displayName: g.company + (g.currency === 'USD' ? '美元' : ''),
       currency: g.currency,
       status: st,
       statusLabel: famLabel(st),
