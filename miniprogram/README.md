@@ -79,8 +79,8 @@ public/ndx-bundle.json 随 refresh.yml 每日 push → EdgeOne Pages 重建
 |---|---|---|
 | `WX_APPID` | `wxaf6c0c1d8253e6a1` | 小程序 AppID |
 | `WX_APPSECRET` | 后台「开发设置 → 开发者 ID」生成 | **不要写入仓库或聊天** |
-| `WX_TPL_ID` | 订阅消息模板 ID | push 读取 |
-| `WX_TPL_FIELDS` | `{"thing1":"headline","thing2":"summary","date3":"date"}` | 按真实模板字段改 |
+| `WX_TPL_ID` | `YbUSmQuEjYWyf63bOOui5X_aKz546NuHC_jxk_eZpc4` | 额度重置公告提醒（编号 78498） |
+| `WX_TPL_FIELDS` | `{"time4":"time","thing5":"quota"}` | 发布时间 + 两指数额度摘要（≤20 字） |
 | `WX_TPL_STATE` | `trial` / `formal` | 体验版 `trial`，正式版发布后改 `formal` |
 
 原有的 `GH_DISPATCH_TOKEN`、`DISPATCH_NONCE`、`CRON_SECRET` 不变；Blob 命名空间 `wx-subs`

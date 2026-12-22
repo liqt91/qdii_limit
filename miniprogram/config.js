@@ -20,8 +20,8 @@ module.exports = {
   /** 每日刷新的 bundle（静态 JSON，与域名同站） */
   API_BUNDLE: 'https://qdii.liqt91.top/ndx-bundle.json',
 
-  /** 订阅消息模板 ID；留空=订阅页提示未配置 */
-  SUBSCRIBE_TEMPLATE_ID: '',
+  /** 订阅消息模板 ID：额度重置公告提醒（模板编号 78498） */
+  SUBSCRIBE_TEMPLATE_ID: 'YbUSmQuEjYWyf63bOOui5X_aKz546NuHC_jxk_eZpc4',
 
   /** 网页版地址：只在「关于」页作为纯文本给出，不做成可点跳转 */
   SITE_URL: 'https://qdii.liqt91.top',

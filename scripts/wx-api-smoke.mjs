@@ -26,7 +26,7 @@ const ENV = {
   WX_APPID: 'wxaf6c0c1d8253e6a1',
   WX_APPSECRET: 'fake-secret',
   WX_TPL_ID: 'tpl-fake-001',
-  WX_TPL_FIELDS: JSON.stringify({ thing1: 'headline', thing2: 'summary', date3: 'date' }),
+  WX_TPL_FIELDS: JSON.stringify({ time4: 'time', thing5: 'quota' }),
   WX_TPL_STATE: 'trial',
   DISPATCH_NONCE: EO_NONCE,
   CRON_SECRET: 'cron-secret-123',
@@ -101,8 +101,8 @@ const ping = loadFn('ping');
 const BUNDLE = {
   shares: {},
   summaries: {
-    ndx: { headline: '今天 8 家开门，1084 元可投', summaryDelta: '较上个交易日 +200', updatedLabel: '12-22 08:07' },
-    sp500: { headline: '标普 3 家开门，300 元可投', summaryDelta: '较上个交易日 -50', updatedLabel: '12-22 08:07' },
+    ndx: { headline: '今天 8 家开门，1084 元可投', summaryDelta: '较上个交易日 +200', updatedLabel: '12-22 08:07', opened: 8, total: 1084 },
+    sp500: { headline: '标普 3 家开门，300 元可投', summaryDelta: '较上个交易日 -50', updatedLabel: '12-22 08:07', opened: 3, total: 300 },
   },
 };
 
@@ -283,7 +283,7 @@ seedSubs();
     const sends = fetchCalls.filter((c) => String(c[0]).includes('message/subscribe/send'));
     check('发送 2 条，且带 user-agent', sends.length === 2 && sends.every((c) => c[1].headers['user-agent'] === 'qdii-limit-wx-api'));
     const body = JSON.parse(sends[0][1].body);
-    check('模板字段映射 thing1/thing2/date3 且 thing ≤20 字', body.template_id === 'tpl-fake-001' && body.miniprogram_state === 'trial' && !!body.data.thing1 && body.data.thing1.value.length <= 20 && body.data.date3.value === '12-22 08:07');
+    check('78498 模板映射 time4/thing5，时间合法且额度 ≤20 字', body.template_id === 'tpl-fake-001' && body.miniprogram_state === 'trial' && body.data.time4.value === '2026-12-22 08:20' && body.data.thing5.value === '纳指8家1084元；标普3家300元' && body.data.thing5.value.length <= 20, JSON.stringify(body.data));
     check('不回传 access_token 明文', !JSON.stringify(j).includes('ACCESS_TOKEN_SECRET'));
   } finally {
     restore();

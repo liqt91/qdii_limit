@@ -77,7 +77,8 @@ EdgeOne schedules 08:20（第 4 条）
   - `errcode === 0` → 扣 1 次（quota-1，最低 0）。
   - `errcode === 43101`（用户未授权/拒收）→ 不扣，将该用户 quota 置 0（清掉无效授权）。
   - 其他错误（如 47003 模板字段不对）→ 不扣，记入 failed；改配置后重试即可。
-  - 正文映射沿用云函数那套：`TPL_FIELDS` 里 `headline`→20 字、`summary`→20 字、`date`→`updatedLabel`；`thing` 类字段超 20 字报 47003，统一截断加「…」。
+  - 正文映射：`headline` / `summary` / `quota` 均截到 20 字，`time` 填北京时间 `YYYY-MM-DD HH:mm`，`date` 填 `YYYY-MM-DD`；`thing` 类字段超 20 字会报 47003。
+  - 当前模板 78498：`time4=time`（公告发布时间），`thing5=quota`（如「纳指8家125元；标普1家100元」）。
 
 ## 四、代码改动清单
 
@@ -116,8 +117,8 @@ EdgeOne schedules 08:20（第 4 条）
 |---|---|---|
 | `WX_APPID` | `wxaf6c0c1d8253e6a1` | 不机密，也可留默认 |
 | `WX_APPSECRET` | 后台获取，**不要发到聊天/仓库** | 服务端调 `jscode2session` / `stable_token` |
-| `WX_TPL_ID` | 订阅消息模板 ID | `edge-functions/api/wx/push.js` 读取 |
-| `WX_TPL_FIELDS` | 例如 `{"thing1":"headline","thing2":"summary","date3":"date"}` | 按实际模板字段名填 |
+| `WX_TPL_ID` | `YbUSmQuEjYWyf63bOOui5X_aKz546NuHC_jxk_eZpc4` | 额度重置公告提醒（编号 78498） |
+| `WX_TPL_FIELDS` | `{"time4":"time","thing5":"quota"}` | 公告发布时间 + 两指数额度摘要 |
 | `WX_TPL_STATE` | `trial` 或 `formal` | 体验版测 `trial`；正式发布后改 `formal` |
 
 原有的 `GH_DISPATCH_TOKEN`、`DISPATCH_NONCE`、`CRON_SECRET` 保持不动。**改完环境变量必须点一次「重新部署」才注入函数。**
@@ -182,8 +183,8 @@ EdgeOne schedules 08:20（第 4 条）
 ```
 WX_APPID      = wxaf6c0c1d8253e6a1
 WX_APPSECRET  = <第 3 步拿到的 AppSecret>
-WX_TPL_ID     = <第 2 步的模板 ID>
-WX_TPL_FIELDS = <按字段映射写，如 {"thing1":"headline","thing2":"summary","date3":"date"}>
+WX_TPL_ID     = YbUSmQuEjYWyf63bOOui5X_aKz546NuHC_jxk_eZpc4
+WX_TPL_FIELDS = {"time4":"time","thing5":"quota"}
 WX_TPL_STATE  = trial
 ```
 

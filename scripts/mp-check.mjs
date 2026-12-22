@@ -318,6 +318,7 @@ assert(/store\.fetchLatest\(\)/.test(appJsSrc), 'app 启动用 fetchLatest');
 assert(!/store\.fetchRemote\(\)/.test(appJsSrc), 'app 不直接调 fetchRemote');
 const cfgSrc = fs.readFileSync(path.join(MP, 'config.js'), 'utf8');
 assert(/API_BASE:\s*'https:\/\/qdii\.liqt91\.top'/.test(cfgSrc), 'config 配了 EdgeOne 接口根地址');
+assert(/SUBSCRIBE_TEMPLATE_ID:\s*'YbUSmQuEjYWyf63bOOui5X_aKz546NuHC_jxk_eZpc4'/.test(cfgSrc), 'config 配了 78498 额度重置公告提醒模板');
 assert(!/CLOUD_ENV/.test(cfgSrc), 'config 不再有 CLOUD_ENV');
 assert(!fs.existsSync(path.join(MP, 'cloudfunctions')), 'miniprogram/cloudfunctions 已删除');
 const projCfg = fs.readFileSync(path.join(MP, 'project.config.json'), 'utf8');

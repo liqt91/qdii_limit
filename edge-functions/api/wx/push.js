@@ -52,6 +52,9 @@ function cstDate(now = Date.now()) {
 function cstHM(now = Date.now()) {
   return cstNow(now).slice(11, 16);
 }
+function cstTimestamp(now = Date.now()) {
+  return cstNow(now).slice(0, 16).replace('T', ' ');
+}
 
 function parseFields(raw) {
   if (!raw) return {};
@@ -83,13 +86,17 @@ async function readSummary() {
   const summaries = bundle && bundle.summaries || {};
   const keys = Object.keys(summaries);
   if (!keys.length && bundle && bundle.summary) {
-    return { headline: bundle.summary.headline, text: pushText(bundle.summary) };
+    return { headline: bundle.summary.headline, text: pushText(bundle.summary), quotaText: bundle.summary.headline };
   }
   if (!keys.length) return null;
   const parts = keys.map((k) => summaries[k]);
+  const quotaText = parts.every((s) => Number.isFinite(s.opened) && Number.isFinite(s.total))
+    ? parts.map((s, i) => `${String(keys[i]).includes('标普') || String(keys[i]).toLowerCase().includes('sp') ? '标普' : '纳指'}${s.opened}家${s.total}元`).join('；')
+    : parts.map((s) => s.headline).join('；');
   return {
     headline: parts[0].headline,
     text: parts.map(pushText).join('；'),
+    quotaText,
     updatedLabel: parts[0].updatedLabel,
   };
 }
@@ -101,7 +108,9 @@ function buildData(summary, fields) {
     const kind = fields[key];
     if (kind === 'headline') data[key] = { value: cut(summary.headline, 20) };
     else if (kind === 'summary') data[key] = { value: cut(text, 20) };
-    else if (kind === 'date') data[key] = { value: summary.updatedLabel || '今日' };
+    else if (kind === 'quota') data[key] = { value: cut(summary.quotaText || text, 20) };
+    else if (kind === 'time') data[key] = { value: cstTimestamp() };
+    else if (kind === 'date') data[key] = { value: cstDate() };
     else data[key] = { value: cut(text, 20) };
   }
   if (!Object.keys(data).length) data.thing1 = { value: cut(text, 20) };
