@@ -17,3 +17,18 @@
   font-variant-numeric: tabular-nums;
 }
 .quota-u { font-size: 13px; color: var(--ink-3); }
+
+.coverage { margin: 0 0 18px; }
+.coverage-title { margin-bottom: 7px; color: var(--ink-3); font-size: 12px; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.day {
+  padding: 6px 0 5px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 2px solid transparent;
+  text-align: center;
+}
+.day.is-covered { border-top-color: var(--ink); border-bottom-color: var(--ink); }
+.day-date { font-family: var(--mono); font-size: 11.5px; line-height: 1.4; }
+.day-week { margin-top: 2px; color: var(--ink-3); font-size: 10.5px; line-height: 1.4; }
+.day.is-covered .day-week { color: var(--ink-2); }
+.coverage-text { margin-top: 8px; color: var(--ink-2); font-size: 12.5px; line-height: 1.6; }

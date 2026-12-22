@@ -10,6 +10,7 @@
  */
 const config = require('../../config.js');
 const wxapi = require('../../utils/wxapi.js');
+const fmt = require('../../utils/format.js');
 
 Page({
   data: {
@@ -19,6 +20,8 @@ Page({
     msgClass: '',
     busy: false,
     busyText: '',
+    days: [],
+    coverageText: '',
   },
 
   onLoad() {
@@ -31,10 +34,39 @@ Page({
     this._addQueue = Promise.resolve();
     this._pendingAdd = 0;
     this._syncVersion = 0;
+    this.renderDays();
     // 查询只放 onShow：onLoad + onShow 各查一次会在首开时重复登录、重复请求。
   },
 
+  /** 按每天 08:20 推送估算：今天已过点就从明天开始，剩余次数能覆盖到哪天。 */
+  renderDays() {
+    const quota = typeof this.data.quota === 'number' ? Math.max(0, this.data.quota) : 0;
+    const today = fmt.todayCST();
+    const first = fmt.shiftDate(today, fmt.nowHM() >= '08:20' ? 1 : 0);
+    const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const date = fmt.shiftDate(first, i);
+      days.push({
+        date,
+        label: date.slice(5).replace('-', '/'),
+        week: week[fmt.dowOf(date)],
+        covered: i < quota,
+      });
+    }
+    let coverageText = quota === 0 ? '点 +1 后，这里会显示可覆盖到哪一天。' : '';
+    if (quota > 0) {
+      const last = fmt.shiftDate(first, quota - 1);
+      coverageText = `${quota} 次可用到 ${last.slice(5)}（${week[fmt.dowOf(last)]}）`;
+    }
+    if (this.data.quota === null) coverageText = '正在读取…';
+    this.setData({ days, coverageText });
+  },
+
   onShow() {
+    const tabbar = this.getTabBar && this.getTabBar();
+    if (tabbar) tabbar.setData({ selected: 2 });
+    this.renderDays();
     this.queryQuota();
   },
 
@@ -48,6 +80,7 @@ Page({
           quotaMsg: '',
           msgClass: '',
         });
+        this.renderDays();
       })
       .catch((e) => {
         if (this._pendingAdd || version !== (this._syncVersion || 0)) return;
@@ -92,6 +125,7 @@ Page({
           quotaMsg: '已授权，后台同步…',
           msgClass: '',
         });
+        this.renderDays();
         this._addQueue = this._addQueue
           .then(() => wxapi.addQuota())
           .then((r) => {
@@ -103,6 +137,7 @@ Page({
               quotaMsg: pending > 0 ? '后台同步…' : r.capped ? '已到上限，本次没有增加。' : '已保存，次数已更新。',
               msgClass: pending > 0 ? '' : r.capped ? 'is-err' : 'is-ok',
             });
+            this.renderDays();
           })
           .catch((e) => {
             this._pendingAdd = Math.max(0, (this._pendingAdd || 1) - 1);
@@ -112,6 +147,7 @@ Page({
               quotaMsg: '有一次同步失败，已撤回：' + (e && e.message ? e.message : e),
               msgClass: 'is-err',
             });
+            this.renderDays();
           });
       },
       fail: (e) => {

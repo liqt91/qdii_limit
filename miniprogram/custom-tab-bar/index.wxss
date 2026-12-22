@@ -1,0 +1,21 @@
+.tabbar {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  border-top: 1px solid #e6e4dc;
+  background: #ffffff;
+  color: #6b6859;
+}
+.tab-item {
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: center;
+  border-top: 2px solid transparent;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.tab-item.is-active { border-top-color: #14130f; color: #14130f; font-weight: 600; }
+.tab-item:active { background: #e6e4dc; }
+/* Windows/macOS 客户端的原生 tab 字号偏小，自定义栏单独放大，手机不变。 */
+.tabbar.is-desktop .tab-item { font-size: 18px; }

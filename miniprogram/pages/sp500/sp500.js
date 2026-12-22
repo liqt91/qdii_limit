@@ -27,6 +27,8 @@ Page({
   },
 
   onShow() {
+    const tabbar = this.getTabBar && this.getTabBar();
+    if (tabbar) tabbar.setData({ selected: 1 });
     this.load();
   },
 
