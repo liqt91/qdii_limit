@@ -226,7 +226,8 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 }
 .sh {
   align-items: center;
-  min-height: 31px;
+  height: 32px;
+  min-height: 32px;
   padding: 4px 0;
   color: var(--ink);
 }
@@ -265,15 +266,17 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 }
 .copy-btn:active { background: var(--rule); color: var(--ink); }
 .sh-amt {
+  height: 22px;
   font-size: 18px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  line-height: 22px;
   text-align: right;
   white-space: nowrap;
 }
 .sh-amt.is-off { color: var(--stop); font-size: 14px; font-weight: 400; }
 .sh-amt.is-warn { color: var(--warn); font-size: 11.5px; font-weight: 400; }
-.sh-fee { color: var(--ink-2); font-size: 11.5px; text-align: right; white-space: nowrap; }
+.sh-fee { color: var(--ink-2); font-size: 11.5px; line-height: 22px; text-align: right; white-space: nowrap; }
 
 /* ── 21 天额度柱：柱高编码额度，颜色取印色（与网页 .heat.bars 一致）──
    2026-12-22：橄榄四档色阶移除。深＝额度大改成「高＝额度大」，
