@@ -236,7 +236,7 @@ function assemble(today: string, indexKey: string = NDX): DailySnapshot {
         directAnnUrl: ov.directAnnUrl ?? null,
         channelHighlight: hasDirect ? (ov.channelHighlight ?? 'direct') : 'agency',
         channel,
-        channelLabel: ov.channelLabel ?? (channel === 'agency' ? '普通代销' : channel),
+        channelLabel: ov.channelLabel ?? (channel === 'agency' ? '代销' : channel),
         channelStatus,
         channelLimit,
         channelLimitMissing: channelStatus === 'LIMITED' && channelLimit == null,

@@ -78,7 +78,6 @@ for (const s of snap.shares) {
   if (s.limitPool) agencyPools.add(s.limitPool);
   totalAgency += s.channelLimit;
 }
-const hasSpecialChannels = snap.shares.some((s) => s.channel !== 'agency');
 
 // 今日判定：有变化就把变化写进首屏，没变化也要在首屏说清楚「没变化」
 const changeParts = [
@@ -150,7 +149,7 @@ const noData = cny.length === 0;
 const ogDescription = noData
   ? `${meta.label}场外 QDII 申购额度看板：数据待更新。`
   : ctx.isTrading
-    ? `今天 ${openedCny} 家开门，${totalAgency.toLocaleString('zh-CN')} 元可投。${verdictText}。数据更新于${ctx.updatedTime ? `今日 ${ctx.updatedTime}` : '今日'}。`
+    ? `今天 ${openedCny} 家开门，${totalAgency.toLocaleString('zh-CN')} 元可投（代销）。${verdictText}。数据更新于${ctx.updatedTime ? `今日 ${ctx.updatedTime}` : '今日'}。`
     : `今日休市。最近交易日 ${ctx.lastTrading?.opened ?? 0} 家开门、可投 ${ctx.lastTrading?.total ?? 0} 元。`;
 ---
 
@@ -168,9 +167,9 @@ const ogDescription = noData
           stoppedCny === cny.length ? (
             <>今天 <span class="num">{cny.length}</span> 家全部暂停</>
           ) : stoppedCny === 0 ? (
-            <>今天 <span class="num">{openedCny}</span> 家全部开门，<span class="num">{totalAgency.toLocaleString('zh-CN')}</span>元可投</>
+            <>今天 <span class="num">{openedCny}</span> 家全部开门，<span class="num">{totalAgency.toLocaleString('zh-CN')}</span>元可投（代销）</>
           ) : (
-            <>今天 <span class="num">{openedCny}</span> 家开门，<span class="num">{totalAgency.toLocaleString('zh-CN')}</span>元可投</>
+            <>今天 <span class="num">{openedCny}</span> 家开门，<span class="num">{totalAgency.toLocaleString('zh-CN')}</span>元可投（代销）</>
           )
         ) : (
           <>今日休市（非交易日）</>
@@ -190,7 +189,7 @@ const ogDescription = noData
         ) : !ctx.isTrading ? (
           ctx.lastTrading?.date && (
             <span class="mast-sum-item">
-              最近交易日（{ctx.lastTrading.date}）{ctx.lastTrading.opened} 家开门 · 可投 <span class="tnum">{ctx.lastTrading.total}</span> 元。
+              最近交易日（{ctx.lastTrading.date}）{ctx.lastTrading.opened} 家开门 · 可投 <span class="tnum">{ctx.lastTrading.total}</span> 元（代销）。
             </span>
           )
         ) : null
@@ -202,9 +201,6 @@ const ogDescription = noData
           但也不能让首屏只剩半行——明确说一句「暂无历史对比」，比留白更像人写的。 */}
       {ctx.isTrading && !noData && !changes.prevDate && (
         <span class="mast-sum-item">{meta.label}首次收录，暂无历史对比。</span>
-      )}
-      {hasSpecialChannels && (
-        <span class="mast-sum-item">仅计普通代销；直销 / 投顾额度单列，共用限额不重复累计。</span>
       )}
       <span class="mast-sum-item">
         数据更新于<span data-updated-label>{updatedLabel}</span>{ctx.updatedTime && <span class="mast-updated-t">{ctx.updatedTime}</span>}
@@ -294,7 +290,7 @@ const ogDescription = noData
         <div class="subhead">
           <span class="sub-t">人民币</span>
           <span class="sub-line"></span>
-          <span class="sub-a">{openedCny} 家普通代销可买</span>
+          <span class="sub-a">{openedCny} 家代销可买</span>
         </div>
         <FundTable groups={cny} />
       </>

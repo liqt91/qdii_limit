@@ -221,6 +221,7 @@ if (bundle) {
       assembled.headline === s.headline,
       `首屏结论句一致：「${assembled.headline}」/「${s.headline}」`
     );
+    assert(!assembled.headline.includes('可投') || assembled.headline.includes('（代销）'), '小程序大字可投额明确标注代销');
 
     // 第三方：抓取脚本当时记下的值
     const fetchMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'fetch-meta.json'), 'utf8'));
@@ -270,7 +271,7 @@ if (bundle) {
       assert(xml.includes('item.specialShares') && xml.includes('item.specialSummary'), `${name} 首页渲染特殊份额与折叠摘要`);
       assert(xml.includes('item.familyLimitNote'), `${name} 家族内渲染简短共用限额说明`);
       assert(xml.includes('catchtap="toggleSpecial"') && /toggleSpecial\(e\)/.test(js), `${name} 特殊份额可展开/收起`);
-      assert(xml.includes('hasSpecialChannels') && xml.includes('共用限额不重复累计'), `${name} 首页交代特殊渠道合计口径`);
+      assert(!xml.includes('channel-total-note'), `${name} 首页不另加渠道合计解释句`);
     }
     const mpAppCss = fs.readFileSync(path.join(MP, 'app.wxss'), 'utf8');
     assert(/\.special-toggle\s*\{[^}]*display:\s*flex/.test(mpAppCss) && /\.special-summary\s*\{[^}]*white-space:\s*nowrap/.test(mpAppCss), '特殊份额标题、摘要与展开状态同一行');
@@ -312,6 +313,43 @@ assert(!/email/i.test(subJs) && !/邮箱/.test(subWxml), '订阅页没有邮箱�
 assert(/wx\.requestSubscribeMessage\s*\(/.test(subJs), '订阅页接了 wx.requestSubscribeMessage');
 assert(/wxapi\.addQuota\(\)/.test(subJs), '订阅页授权成功后走 wxapi.addQuota 记账');
 assert(/wxapi\.queryQuota\(\)/.test(subJs), '订阅页查额度走 wxapi.queryQuota');
+assert(!subWxml.includes('按天覆盖') && !subWxml.includes('quota-box'), '订阅页删除按天覆盖标题与大数字重复区');
+assert((subWxml.match(/class="coverage-text"/g) || []).length === 1, '覆盖摘要只出现一次');
+assert(subWxml.indexOf('coverage-text') < subWxml.indexOf('quota-add'), '+1 次通知按钮放在覆盖摘要后面');
+assert((subWxml.match(/bindtap="addQuota"/g) || []).length === 2, '主按钮与日期设置通知复用同一个 addQuota 授权入口');
+assert(subWxml.includes('day-date') && subWxml.includes('day-week') && subWxml.includes('day-time') && subWxml.includes('设置通知'), '日期卡包含几月几日/周几/通知时间/设置通知');
+assert(/const NOTIFY_TIME = '08:20'/.test(subJs), '订阅页写实际推送时间 08:20');
+const edgeSchedules = JSON.parse(fs.readFileSync(path.join(ROOT, 'edgeone.json'), 'utf8')).schedules || [];
+assert(edgeSchedules.find((s) => s.name === 'wx-push-0820')?.cron === '20 8 * * *', '实际推送计划仍是每天 08:20');
+
+function renderSubscribeForCheck(quota) {
+  const file = path.join(MP, 'pages', 'subscribe', 'subscribe.js');
+  const src = fs.readFileSync(file, 'utf8');
+  const module = { exports: {} };
+  let definition = null;
+  const baseRequire = makeRequire(file);
+  const req = (r) => {
+    if (r.includes('config.js')) return { SUBSCRIBE_TEMPLATE_ID: 'test-template' };
+    if (r.includes('wxapi.js')) return {};
+    return baseRequire(r);
+  };
+  new Function('require', 'module', 'exports', 'Page', 'wx', src)(req, module, module.exports, (def) => { definition = def; }, {});
+  const ctx = Object.assign({}, definition);
+  ctx.data = JSON.parse(JSON.stringify(definition.data));
+  ctx.data.quota = quota;
+  ctx.setData = function (patch) { Object.assign(this.data, patch); };
+  ctx.renderDays();
+  return ctx.data;
+}
+const subTwo = renderSubscribeForCheck(2);
+assert(subTwo.days.length === 7 && subTwo.days.filter((d) => d.covered).length === 2, '2 次额度恰好覆盖两个日期');
+assert(subTwo.days.every((d) => /^\d{1,2}月\d{1,2}日$/.test(d.label)), '七格日期都按几月几日显示');
+assert(subTwo.days.every((d) => d.covered ? d.notify === '08:20 通知' : d.notify === ''), '覆盖日期写 08:20 通知，未覆盖日期不写通知时间');
+assert(subTwo.coverageText.startsWith('2 次可推送') && subTwo.coverageText.includes('可用到'), '次数与可用到日期合并在同一摘要');
+const subZero = renderSubscribeForCheck(0);
+assert(subZero.days.every((d) => !d.covered) && subZero.coverageText === '0 次可推送', '0 次时七格都可设置通知且摘要为 0 次可推送');
+const subThirty = renderSubscribeForCheck(30);
+assert(subThirty.days.every((d) => d.covered) && subThirty.coverageText.startsWith('30 次可推送 · 可用到'), '30 次时七格均覆盖并直接显示可用到日期');
 
 const wxapiSrc = fs.readFileSync(path.join(MP, 'utils', 'wxapi.js'), 'utf8');
 assert(/wx\.login\(/.test(wxapiSrc), 'wxapi 用 wx.login 换 code');

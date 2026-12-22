@@ -11,6 +11,7 @@
 const config = require('../../config.js');
 const wxapi = require('../../utils/wxapi.js');
 const fmt = require('../../utils/format.js');
+const NOTIFY_TIME = '08:20'; // 与 edgeone.json 的 wx-push-0820（cron 20 8 * * *）一致
 
 Page({
   data: {
@@ -42,22 +43,23 @@ Page({
   renderDays() {
     const quota = typeof this.data.quota === 'number' ? Math.max(0, this.data.quota) : 0;
     const today = fmt.todayCST();
-    const first = fmt.shiftDate(today, fmt.nowHM() >= '08:20' ? 1 : 0);
+    const first = fmt.shiftDate(today, fmt.nowHM() >= NOTIFY_TIME ? 1 : 0);
     const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
     const days = [];
     for (let i = 0; i < 7; i++) {
       const date = fmt.shiftDate(first, i);
       days.push({
         date,
-        label: date.slice(5).replace('-', '/'),
+        label: `${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日`,
         week: week[fmt.dowOf(date)],
         covered: i < quota,
+        notify: i < quota ? `${NOTIFY_TIME} 通知` : '',
       });
     }
-    let coverageText = quota === 0 ? '点 +1 后，这里会显示可覆盖到哪一天。' : '';
+    let coverageText = '0 次可推送';
     if (quota > 0) {
       const last = fmt.shiftDate(first, quota - 1);
-      coverageText = `${quota} 次可用到 ${last.slice(5)}（${week[fmt.dowOf(last)]}）`;
+      coverageText = `${quota} 次可推送 · 可用到 ${last.slice(5)}（${week[fmt.dowOf(last)]}）`;
     }
     if (this.data.quota === null) coverageText = '正在读取…';
     this.setData({ days, coverageText });

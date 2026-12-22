@@ -864,7 +864,7 @@ a { color: inherit; text-decoration: none; }
      基金列要容得下「华泰柏瑞美元」五个字（15px × 5 + 内边距 ≈ 91），84px 会折成两行。 */
 .c-no-w { width: 36px; }
 .c-fund-w { width: 96px; }
-.c-code-w { width: 118px; }
+.c-code-w { width: 136px; }
 .c-amt-w { width: 100px; }
 .c-fee-w { width: 80px; }
 .c-te-w { width: 84px; }

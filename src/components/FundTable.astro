@@ -80,11 +80,9 @@ const rows = groups.flatMap((g, gi) => {
     const shared = !!s.limitPool && (poolCounts.get(s.limitPool) ?? 0) > 1;
     if (shared && s.limitPool && !seenPools.has(s.limitPool)) {
       seenPools.add(s.limitPool);
-      const members = g.shares.filter((x) => x.limitPool === s.limitPool).map((x) => x.shareClass).join('/');
+      const members = g.shares.filter((x) => x.limitPool === s.limitPool).map((x) => x.shareClass).join('');
       const limit = g.shares.find((x) => x.limitPool === s.limitPool && x.channelLimit != null)?.channelLimit;
       notes.push(`${members} 共用${limit != null ? ` ${limit} 元` : ''}`);
-    } else if (s.channel !== 'agency' && !shared) {
-      notes.push(`${s.shareClass} ${s.channelLabel}${s.channelLimit != null ? ` ${s.channelLimit} 元` : ''}单列`);
     }
   }
   const familyNote = notes.join('；');
@@ -165,7 +163,7 @@ const rows = groups.flatMap((g, gi) => {
                 <b class="cls">{r.share.shareClass}</b>
                 {r.share.code}
               </a>
-              {r.share.channel !== 'agency' && <span class={`channel-tag channel-${r.share.channel}`}>{r.share.channelLabel}</span>}
+              <span class={`channel-tag channel-${r.share.channel}`}>{r.share.channel === 'agency' ? '代销' : r.share.channelLabel}</span>
             </td>
             <td class={`c-amt ${r.amt.cls}`}>
               {r.amt.text}

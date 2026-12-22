@@ -63,7 +63,7 @@ export function buildSnapshot(today: string): DailySnapshot {
         directAnnUrl: null,
         channelHighlight: 'agency',
         channel: 'agency',
-        channelLabel: '普通代销',
+        channelLabel: '代销',
         channelStatus: last.status,
         channelLimit: last.limit,
         channelLimitMissing: false,

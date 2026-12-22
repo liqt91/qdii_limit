@@ -228,7 +228,7 @@ function build() {
         minPurchase: limit != null ? (ov.minPurchase ?? 1) : null,
         directLimitText: ov.directLimitText ?? null,
         channel,
-        channelLabel: ov.channelLabel ?? (channel === 'agency' ? '普通代销' : channel),
+        channelLabel: ov.channelLabel ?? (channel === 'agency' ? '代销' : channel),
         channelStatus,
         channelLimit,
         channelLimitMissing: channelStatus === 'LIMITED' && channelLimit == null,
@@ -377,9 +377,9 @@ function buildSummary({ shares, prevDate, snapDate, fetchMeta, time }) {
   } else if (opened === 0) {
     headline = `今天 ${cny.length} 家全部暂停`;
   } else if (opened === cny.length) {
-    headline = `今天 ${opened} 家全部开门，${total.toLocaleString('zh-CN')}元可投`;
+    headline = `今天 ${opened} 家全部开门，${total.toLocaleString('zh-CN')}元可投（代销）`;
   } else {
-    headline = `今天 ${opened} 家开门，${total.toLocaleString('zh-CN')}元可投`;
+    headline = `今天 ${opened} 家开门，${total.toLocaleString('zh-CN')}元可投（代销）`;
   }
 
   const summaryDelta = trading && prevDate ? `较上个交易日（${prevDate}）${verdict}。` : '';

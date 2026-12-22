@@ -213,8 +213,9 @@ if (CHECK_DIST) {
       eq(`${p.file} 未串入对方指数的家族`, leaked.length, 0);
 
       if (p.key === NDX) {
-        ok('首页交代普通代销/特殊渠道/共用限额口径', html.includes('仅计普通代销') && html.includes('共用限额不重复累计'));
-        ok('南方 I 直销 200 元独立展示', /data-code="021000"[^>]*data-limit="200"[^>]*data-channel="direct"[^>]*data-limit-pool="021000-I"/.test(html) && html.includes('I 直销 200 元单列'));
+        const mastLead = html.match(/<h1 class="mast-lead">([\s\S]*?)<\/h1>/)?.[1] || '';
+        ok('首页大字明确代销合计且不另加冗长解释', mastLead.includes('元可投（代销）') && !mastLead.includes('仅计普通代销'));
+        ok('南方 I 直销 200 元独立展示', /data-code="021000"[^>]*data-limit="200"[^>]*data-channel="direct"[^>]*data-limit-pool="021000-I"/.test(html) && !html.includes('I 直销 200 元单列'));
         ok('华泰 T 投顾 5 元共用池展示', /data-code="032048"[^>]*data-channel="advisory"[^>]*data-limit-pool="019524-ACIT"/.test(html));
         ok('南方直销详情含公告来源', (fs.existsSync(path.join(dist, 'f', '021000', 'index.html')) ? fs.readFileSync(path.join(dist, 'f', '021000', 'index.html'), 'utf8') : '').includes('2026-07-21 生效'));
         ok('华泰投顾详情含共用规则', (fs.existsSync(path.join(dist, 'f', '032048', 'index.html')) ? fs.readFileSync(path.join(dist, 'f', '032048', 'index.html'), 'utf8') : '').includes('A/C/I/T 合并计算'));
@@ -229,6 +230,7 @@ if (CHECK_DIST) {
         .filter((f) => f.indexKey === p.key)
         .flatMap((f) => f.codes.map((c) => c.code));
       eq(`${p.file} 份额行数 == ${p.key} 份额数`, trs.length, expectShares.length);
+      eq(`${p.file} 每份额都有简短渠道标签`, (html.match(/class="channel-tag /g) || []).length, expectShares.length);
 
       // 每行的单元格数：序号 / 基金 / 份额 / 额度 / 年费 / 跟踪误差 / 热力 = 7 格。
       // ★ 2026-10-27 二轮：跟踪误差改成 rowspan 跨满整个家族 → 续行 6 格。

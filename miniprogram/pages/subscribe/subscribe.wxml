@@ -1,36 +1,30 @@
-<!-- 订阅页：只有微信通知一条通道。攒次数那条要说清规则（一次授权 = 一条消息），
-     否则用户点一下发现只多一条，会觉得被骗。 -->
+<!-- 订阅页：覆盖摘要 + 七天预览；未覆盖日期与主按钮共用同一个 addQuota 授权入口。 -->
 <view class="wrap">
   <view class="sec">
     <text class="sec-i">01</text>
     <text class="sec-t">微信通知</text>
     <view class="sec-line"></view>
-    <text class="sec-a" wx:if="{{quota !== null}}">剩 {{quota}} 次</text>
   </view>
 
-  <view class="note">
-    平台规则是「一次授权 = 一条消息」，所以这里用攒的办法：每点一次按钮多攒一条发送额度，
-    攒够多少次就能推多少天。额度用完了再点几下就行。
-  </view>
+  <view class="note">平台规则：一次授权 = 一条消息，每 +1 次可多接收一天。</view>
 
-  <view class="quota-box" wx:if="{{quota !== null}}">
-    <view class="quota-n">{{quota}}</view>
-    <view class="quota-u">次可推送</view>
+  <view class="coverage-line" wx:if="{{quota !== null}}">
+    <text class="coverage-text">{{coverageText}}</text>
+    <view class="btn quota-add {{busy ? 'is-disabled' : ''}}" bindtap="addQuota">
+      {{busy ? busyText : '+1 次通知'}}
+    </view>
   </view>
 
   <view class="coverage">
-    <view class="coverage-title">按天覆盖</view>
     <view class="days">
       <view class="day {{item.covered ? 'is-covered' : ''}}" wx:for="{{days}}" wx:key="date">
         <view class="day-date">{{item.label}}</view>
         <view class="day-week">{{item.week}}</view>
+        <view wx:if="{{item.covered}}" class="day-time">{{item.notify}}</view>
+        <view wx:else class="day-action {{busy ? 'is-disabled' : ''}}" role="button" bindtap="addQuota">设置通知</view>
       </view>
     </view>
-    <view class="coverage-text">{{coverageText}}</view>
   </view>
 
-  <view class="btn {{busy ? 'is-disabled' : ''}}" bindtap="addQuota">
-    {{busy ? busyText : '+1 次通知'}}
-  </view>
   <view class="msg {{msgClass}}">{{quotaMsg}}</view>
 </view>

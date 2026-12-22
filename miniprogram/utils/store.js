@@ -364,7 +364,7 @@ function assemble(raw, indexKey) {
         amountText: buy ? (limit === null || limit === undefined ? '待核验' : String(limit)) : '—',
         amountClass: buy ? (limit === null || limit === undefined ? 'is-warn' : '') : 'is-off',
         channel: s.channel || 'agency',
-        channelLabel: s.channelLabel || '普通代销',
+        channelLabel: s.channelLabel || '代销',
         limitPool: s.limitPool || null,
         limitPoolLabel: s.limitPoolLabel || null,
         shared: !!(s.limitPool && poolCounts[s.limitPool] > 1),
@@ -541,9 +541,9 @@ function assemble(raw, indexKey) {
   } else if (opened === 0) {
     headline = '今天 ' + cnyFamilies.length + ' 家全部暂停';
   } else if (opened === cnyFamilies.length) {
-    headline = '今天 ' + opened + ' 家全部开门，' + fmt.money(total) + '元可投';
+    headline = '今天 ' + opened + ' 家全部开门，' + fmt.money(total) + '元可投（代销）';
   } else {
-    headline = '今天 ' + opened + ' 家开门，' + fmt.money(total) + '元可投';
+    headline = '今天 ' + opened + ' 家开门，' + fmt.money(total) + '元可投（代销）';
   }
 
   var updatedLabel = snapDate === today ? '今日' : fmt.mdLabel(snapDate);
@@ -551,7 +551,7 @@ function assemble(raw, indexKey) {
   if (trading && prevDate) {
     summaryDelta = '较上个交易日（' + prevDate + '）' + verdict + '。';
   } else if (!trading && snapDate) {
-    summaryDelta = '最近交易日（' + snapDate + '）' + opened + ' 家开门 · 可投 ' + fmt.money(total) + ' 元。';
+    summaryDelta = '最近交易日（' + snapDate + '）' + opened + ' 家开门 · 可投 ' + fmt.money(total) + ' 元（代销）。';
   }
 
   return {
@@ -568,7 +568,6 @@ function assemble(raw, indexKey) {
     slot: raw.fetch ? raw.fetch.slot : null,
     families: cnyFamilies,
     usdFamilies: usdFamilies,
-    hasSpecialChannels: cnyFamilies.some(function (f) { return f.specialCount > 0; }),
     changes: changes,
     opened: opened,
     total: total,

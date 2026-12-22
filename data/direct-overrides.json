@@ -15,7 +15,7 @@
   },
   "022664": {
     "channel": "selected-agency",
-    "channelLabel": "指定渠道",
+    "channelLabel": "指定代销",
     "limitPool": "019524-ACIT",
     "limitPoolLabel": "A/C/I/T 合并计算",
     "note": "直销及部分指定代销；与 A/C/I/T 合并计算，不额外增加额度。",
@@ -26,7 +26,7 @@
   },
   "024237": {
     "channel": "selected-agency",
-    "channelLabel": "指定渠道",
+    "channelLabel": "指定代销",
     "note": "特定直销与代销渠道；当前展示状态沿用天天基金抓取。"
   },
   "021838": {

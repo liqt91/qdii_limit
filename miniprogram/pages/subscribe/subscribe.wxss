@@ -1,34 +1,39 @@
-/* 订阅页 */
-
-.quota-box {
+/* 订阅页：摘要与主按钮一行，七天卡片为日期 / 周几 / 通知时间或设置入口。 */
+.coverage-line {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 18px 0 14px;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 16px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--rule);
-  margin-bottom: 16px;
 }
-.quota-n {
-  font-family: var(--mono);
-  font-size: 40px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.quota-u { font-size: 13px; color: var(--ink-3); }
+.coverage-text { flex: 1; min-width: 0; color: var(--ink-2); font-size: 12.5px; line-height: 1.6; }
+.quota-add { flex: none; margin: 0; padding: 6px 10px; font-size: 11.5px; line-height: 1.4; white-space: nowrap; }
 
-.coverage { margin: 0 0 18px; }
-.coverage-title { margin-bottom: 7px; color: var(--ink-3); font-size: 12px; }
-.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.coverage { margin: 0 0 12px; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .day {
+  min-width: 0;
+  min-height: 78px;
   padding: 6px 0 5px;
   border-top: 1px solid var(--rule);
   border-bottom: 2px solid transparent;
   text-align: center;
 }
 .day.is-covered { border-top-color: var(--ink); border-bottom-color: var(--ink); }
-.day-date { font-family: var(--mono); font-size: 11.5px; line-height: 1.4; }
-.day-week { margin-top: 2px; color: var(--ink-3); font-size: 10.5px; line-height: 1.4; }
+.day-date { font-family: var(--mono); font-size: 10.5px; line-height: 1.4; white-space: nowrap; }
+.day-week { margin-top: 3px; color: var(--ink-3); font-size: 11px; line-height: 1.4; }
 .day.is-covered .day-week { color: var(--ink-2); }
-.coverage-text { margin-top: 8px; color: var(--ink-2); font-size: 12.5px; line-height: 1.6; }
+.day-time { margin-top: 5px; color: var(--ink-2); font-family: var(--mono); font-size: 10px; line-height: 1.4; white-space: nowrap; }
+.day-action {
+  width: 44px;
+  height: 20px;
+  margin: 4px auto 0;
+  border: 1px solid var(--rule-2);
+  color: var(--ink-2);
+  font-size: 10px;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+}
+.day-action.is-disabled { opacity: 0.38; }
