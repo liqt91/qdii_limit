@@ -41,10 +41,10 @@
     </view>
 
     <view class="grid">
+      <view class="ft-head"><text></text><text>基金</text><view class="ft-head-shares"><text>份额</text><text class="num">额度元</text><text class="num">年费</text></view><text class="num">跟踪误差</text></view>
       <view class="fam" wx:for="{{families}}" wx:key="key">
-        <view class="fam-head">
-          <view class="fam-name">{{item.displayName}}</view>
-        </view>
+        <view class="fam-no">{{item.no}}</view>
+        <view class="fam-name">{{item.displayName}}</view>
         <view class="fam-shares">
           <view
             class="sh"
@@ -55,11 +55,12 @@
             aria-label="{{item.name}} {{s.cls}}类 {{s.code}}"
             bindtap="goDetail"
           >
-            <view class="sh-left"><text class="sh-cls">[{{s.cls}}]</text><text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text></view>
-            <text wx:if="{{s.status === 'OPEN' || s.status === 'LIMITED'}}" class="sh-amt {{s.missing ? 'is-warn' : ''}}">{{s.missing ? '待核验' : s.limitText}}</text>
-            <text wx:else class="sh-amt is-off">—</text>
+            <view class="sh-left"><text class="sh-cls">{{s.cls}}</text><text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text></view>
+            <text class="sh-amt {{s.amountClass}}">{{s.amountText}}</text>
+            <text class="sh-fee">{{s.feeText}}</text>
           </view>
         </view>
+        <view class="fam-te">{{item.trackingText}}</view>
       </view>
     </view>
 
@@ -70,10 +71,10 @@
       <text class="sec-a">{{usdFamilies.length}} 家 · {{usdExpanded ? '收起' : '展开'}}</text>
     </view>
     <view wx:if="{{usdFamilies.length && usdExpanded}}" class="grid">
+      <view class="ft-head"><text></text><text>基金</text><view class="ft-head-shares"><text>份额</text><text class="num">额度元</text><text class="num">年费</text></view><text class="num">跟踪误差</text></view>
       <view class="fam" wx:for="{{usdFamilies}}" wx:key="key">
-        <view class="fam-head">
-          <view class="fam-name">{{item.displayName}}</view>
-        </view>
+        <view class="fam-no">{{item.no}}</view>
+        <view class="fam-name">{{item.displayName}}</view>
         <view class="fam-shares">
           <view
             class="sh"
@@ -84,11 +85,12 @@
             aria-label="{{item.name}} {{s.cls}}类 {{s.code}}"
             bindtap="goDetail"
           >
-            <view class="sh-left"><text class="sh-cls">[{{s.cls}}]</text><text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text></view>
-            <text wx:if="{{s.status === 'OPEN' || s.status === 'LIMITED'}}" class="sh-amt {{s.missing ? 'is-warn' : ''}}">{{s.missing ? '待核验' : s.limitText}}</text>
-            <text wx:else class="sh-amt is-off">—</text>
+            <view class="sh-left"><text class="sh-cls">{{s.cls}}</text><text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text></view>
+            <text class="sh-amt {{s.amountClass}}">{{s.amountText}}</text>
+            <text class="sh-fee">{{s.feeText}}</text>
           </view>
         </view>
+        <view class="fam-te">{{item.trackingText}}</view>
       </view>
     </view>
 

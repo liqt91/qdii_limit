@@ -168,6 +168,8 @@ function build() {
   const annRaw = readJson('announcements.json', { codes: {} });
   const fetchMeta = readJson('fetch-meta.json', null);
   const overrides = readJson('direct-overrides.json', {});
+  const feeCodes = readJson('fund-fees.json', { codes: {} }).codes || {};
+  const trackingCodes = readJson('fund-tracking.json', { codes: {} }).codes || {};
 
   // 只保留交易日（与 loader.filterTradingDays 同规则）
   const tradingHistory = {};
@@ -221,6 +223,9 @@ function build() {
         limitMissing: status === 'LIMITED' && limit == null,
         minPurchase: limit != null ? (ov.minPurchase ?? 1) : null,
         directLimitText: ov.directLimitText ?? null,
+        // 当前附加信息：年费按份额，跟踪误差由客户端按家族取第一个有值份额。
+        annualFee: feeCodes[code] && feeCodes[code].ok !== false && Number.isFinite(feeCodes[code].annualTotal) ? feeCodes[code].annualTotal : null,
+        trackingError: trackingCodes[code] && trackingCodes[code].ok !== false && Number.isFinite(trackingCodes[code].trackingError) ? trackingCodes[code].trackingError : null,
         history: hist.map((d) => ({ d: d.date, s: d.status, l: d.limit })),
       });
     }

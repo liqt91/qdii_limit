@@ -334,11 +334,13 @@ function assemble(raw, indexKey) {
   }
 
   // 家族卡
-  function buildFamily(g) {
+  function buildFamily(g, no) {
     var st = familyStatus(g.shares);
     var tt = familyTotal(g.shares);
     var hist = familyHistory(g.shares, 21);
+    var tracked = g.shares.find(function (s) { return typeof s.trackingError === 'number'; });
     return {
+      no: ('0' + no).slice(-2),
       key: g.key,
       name: g.company + g.baseName + (g.currency === 'USD' ? '美元' : ''),
       // 与网页 FundTable 一致：列表只显示公司名，指数名已由整页上下文交代。
@@ -351,6 +353,7 @@ function assemble(raw, indexKey) {
       totalText: tt.total > 0 ? (tt.missing ? '≈' : '') + fmt.money(tt.total) : tt.missing ? '待核验' : '',
       totalUnit: tt.total > 0 ? '元' : '',
       hasMissing: tt.missing,
+      trackingText: tracked ? tracked.trackingError.toFixed(2) + '%' : '—',
       shares: g.shares.map(function (s) {
         return {
           code: s.code,
@@ -362,6 +365,9 @@ function assemble(raw, indexKey) {
           missing: s.limitMissing === true,
           statusLabel: fmt.STATUS_LABEL[s.status] || '',
           statusShort: fmt.STATUS_SHORT[s.status] || '',
+          feeText: typeof s.annualFee === 'number' ? s.annualFee.toFixed(2) + '%' : '—',
+          amountText: isBuyable(s.status) ? (s.limit === null || s.limit === undefined ? '待核验' : String(s.limit)) : '—',
+          amountClass: isBuyable(s.status) ? (s.limit === null || s.limit === undefined ? 'is-warn' : '') : 'is-off',
         };
       }),
       heat: hist.map(function (d) {
@@ -384,8 +390,8 @@ function assemble(raw, indexKey) {
   var cnyFamilies = [];
   var usdFamilies = [];
   for (var g2 = 0; g2 < groups.length; g2++) {
-    if (groups[g2].currency === 'USD') usdFamilies.push(buildFamily(groups[g2]));
-    else cnyFamilies.push(buildFamily(groups[g2]));
+    if (groups[g2].currency === 'USD') usdFamilies.push(buildFamily(groups[g2], usdFamilies.length + 1));
+    else cnyFamilies.push(buildFamily(groups[g2], cnyFamilies.length + 1));
   }
 
   // 首屏：开门家数 = 组内任一份额可买；总额 = 可买份额上限之和

@@ -55,7 +55,7 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 
 /* 页面容器：两侧虚线竖栏在小程序里太窄，改为上下留白 + 细线分节 */
 .wrap { padding: 0 22px 48px; }
-.home.wrap { padding: 0 18px 36px; }
+.home.wrap { padding: 0 10px 36px; }
 
 /* ── 首屏两行制：结论句 + 一行小注 ───────────────────────────── */
 .masthead { padding: 26px 0 22px; border-bottom: 1px solid var(--rule); }
@@ -139,22 +139,44 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 .sec-toggle:active { opacity: 0.55; }
 .home .changelog { margin-bottom: 16px; }
 
-/* ── 家族卡：细线网格，单列 ── */
-.grid { border-top: 1px solid var(--rule); }
-.fam {
-  border-bottom: 1px solid var(--rule-2);
-  padding: 8px 0 6px;
+/* ── 网页 FundTable 的窄屏复刻：六列、家族级单元格纵向居中 ── */
+.grid { border-top: 1px solid var(--rule-2); }
+.ft-head, .fam {
+  display: grid;
+  grid-template-columns: 22px 56px minmax(0, 1fr) 50px;
+  column-gap: 6px;
 }
-.fam-head { display: flex; align-items: baseline; gap: 8px; padding-bottom: 2px; }
+.ft-head {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+.ft-head-shares, .sh {
+  display: grid;
+  grid-template-columns: minmax(76px, 1fr) 44px 46px;
+  column-gap: 4px;
+}
+.ft-head .num { text-align: right; }
+.fam { border-bottom: 1px solid var(--rule-2); padding: 3px 0; }
+.fam-no, .fam-name, .fam-te { grid-row: 1; align-self: center; }
+.fam-no { grid-column: 1; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
 .fam-name {
-  flex: 1 1 0%;
+  grid-column: 2;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.35;
+}
+.fam-te {
+  grid-column: 4;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  text-align: right;
+  white-space: nowrap;
 }
 
 /* 状态标签：方点 + 字色，不用彩色药丸 */
@@ -192,8 +214,10 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 .st-closed { color: var(--stop); }
 .st-unknown { color: var(--ink-3); }
 
-/* 与网页 FundTable 同构：家族名只出现一次，A/C/D 每类独立一行，额度右对齐。 */
+/* 份额级三列：类别+代码 / 额度 / 年费。 */
 .fam-shares {
+  grid-column: 3;
+  grid-row: 1;
   display: block;
   margin: 0;
   font-family: var(--mono);
@@ -201,18 +225,24 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   line-height: 1.4;
 }
 .sh {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 25px;
-  padding: 3px 0;
+  align-items: center;
+  min-height: 31px;
+  padding: 4px 0;
   color: var(--ink);
 }
 .sh + .sh { border-top: 1px solid var(--rule); }
 .sh:active { opacity: 0.55; }
-.sh-left { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.sh-cls { flex: none; width: 30px; color: var(--ink-2); font-weight: 500; }
+.sh-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.sh-cls {
+  flex: none;
+  width: 20px;
+  padding: 0 2px;
+  border: 1px solid var(--rule-2);
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+}
 .sh-code {
   flex: none;
   color: var(--ink);
@@ -221,14 +251,15 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   text-underline-offset: 2px;
 }
 .sh-amt {
-  flex: none;
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  text-align: right;
   white-space: nowrap;
 }
 .sh-amt.is-off { color: var(--stop); font-size: 14px; font-weight: 400; }
-.sh-amt.is-warn { color: var(--warn); font-size: 12px; font-weight: 400; }
+.sh-amt.is-warn { color: var(--warn); font-size: 11.5px; font-weight: 400; }
+.sh-fee { color: var(--ink-2); font-size: 11.5px; text-align: right; white-space: nowrap; }
 
 /* ── 21 天额度柱：柱高编码额度，颜色取印色（与网页 .heat.bars 一致）──
    2026-12-22：橄榄四档色阶移除。深＝额度大改成「高＝额度大」，
