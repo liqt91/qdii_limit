@@ -250,6 +250,14 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   text-decoration-color: var(--rule-2);
   text-underline-offset: 2px;
 }
+.copy-mark {
+  flex: none;
+  margin-left: -3px;
+  color: var(--ink-3);
+  font-size: 10px;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-2);
+}
 .sh-amt {
   font-size: 18px;
   font-weight: 600;

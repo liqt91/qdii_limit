@@ -1,59 +1,56 @@
-<!-- 份额详情：谁、什么状态、能买多少、这 21 天怎么走的。 -->
-<view class="wrap">
+<!-- 与网页基金详情同构：上下文、状态、外部平台、近30天记录、申购公告。 -->
+<view class="wrap detail-page">
   <view wx:if="{{!ready}}" class="empty">正在载入…</view>
-
-  <view wx:elif="{{notFound}}" class="empty">
-    没找到这个份额（代码 {{code}}）。可能它不在监控名单里，或者名单刚调整过。
-  </view>
+  <view wx:elif="{{notFound}}" class="empty">没找到这个份额（代码 {{code}}）。可能它不在监控名单里，或者名单刚调整过。</view>
 
   <block wx:else>
+    <view class="ctx">
+      <text class="ctx-back" bindtap="goHome">{{homeLabel}}</text>
+      <text>数据日期 {{dataDate}}</text>
+    </view>
+
+    <view class="detail-title">{{name}}</view>
+    <view class="detail-meta" selectable="{{true}}">{{detailMeta}}</view>
+
     <view class="hero">
-      <view class="hero-label">{{cls}}类 · {{code}}</view>
-      <view class="hero-name">{{name}}</view>
-      <view class="hero-row">
-        <view class="tag {{statusClass}}">{{statusLabel}}</view>
-        <view class="hero-value {{status === 'STOPPED' ? 'is-stop' : ''}}">
-          {{limitText}}<text wx:if="{{limitValue}}" class="hv-u">单日上限</text>
-        </view>
-      </view>
-      <view wx:if="{{hasMissing}}" class="hero-note">
-        这只份额当前可买，但单日上限没有公布（额度待核验）。「待核验」的份额不计入额度合计，
-        所以上面的总数可能偏低。
+      <view class="hero-label">{{heroLabel}}</view>
+      <view class="hero-value {{heroClass}}">{{limitText}}<text wx:if="{{limitUnit}}" class="hv-u">{{limitUnit}}</text></view>
+      <view wx:if="{{hasMissing}}" class="hero-note">单日额度待核验：页面显示「限大额」但未公布具体上限，请以下单页面为准。</view>
+    </view>
+
+    <view class="ext-links" aria-label="复制其它平台的基金页面地址">
+      <view class="ext-link" wx:for="{{extLinks}}" wx:key="name" data-url="{{item.url}}" bindtap="copyExtLink">
+        <text>{{item.name}}</text><text class="ext-copy">复制地址</text>
       </view>
     </view>
 
     <view class="sec">
       <text class="sec-i">01</text>
-      <text class="sec-t">最近 21 天</text>
+      <text class="sec-t">历史记录 · 近 30 天</text>
       <view class="sec-line"></view>
-      <text class="sec-a">高＝额度大</text>
     </view>
-    <view class="heat">
-      <view class="hc {{h.kind}}" wx:for="{{heat}}" wx:for-item="h" wx:key="index"></view>
-    </view>
-    <view class="heat-axis">
-      <text>{{heatFrom}}</text>
-      <text>{{heatTo}}</text>
-    </view>
-    <view class="note">
-      柱高只表示当天单日能买多少；空心短槽是暂停，斜纹是额度未公布，虚线是状态未公布。
+    <view class="hist-table">
+      <view class="hist-row hist-head"><text>日期</text><text>状态</text><text class="num">单日额度</text></view>
+      <view class="hist-row" wx:for="{{history}}" wx:key="date">
+        <text class="hist-date">{{item.date}}</text>
+        <text class="hist-status {{item.statusClass}}">{{item.statusLabel}}</text>
+        <text class="hist-amt {{item.amountText === '待核验' ? 'is-warn' : ''}}">{{item.amountText}}</text>
+      </view>
     </view>
 
     <view wx:if="{{anns.length}}" class="sec">
       <text class="sec-i">02</text>
-      <text class="sec-t">相关公告</text>
+      <text class="sec-t">申购相关公告</text>
       <view class="sec-line"></view>
-      <text class="sec-a">{{anns.length}} 条</text>
     </view>
     <view wx:if="{{anns.length}}" class="ann-list">
       <view class="ann-row" wx:for="{{anns}}" wx:key="date">
-        <text class="ann-date">{{item.date}}</text>
+        <text class="ann-date">{{item.dateShort}}</text>
         <text class="ann-action">{{item.action}}</text>
+        <text class="ann-t" selectable="{{true}}">{{item.title}}</text>
       </view>
     </view>
-    <view wx:if="{{anns.length}}" class="note">
-      公告标题在网页版的份额页里，原始链接在天天基金。
-    </view>
+    <view wx:if="{{anns.length}}" class="ann-note">公告来自天天基金，只保留与申购额度相关的类别；公告只标注日期，不标时点。</view>
 
     <view class="foot">
       <view class="foot-line">只统计场外申购份额。实际可买额度请以下单页面为准，盘中可能调整。</view>

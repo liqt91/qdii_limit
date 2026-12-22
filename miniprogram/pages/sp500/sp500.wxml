@@ -55,7 +55,7 @@
             aria-label="{{item.name}} {{s.cls}}类 {{s.code}}"
             bindtap="goDetail"
           >
-            <view class="sh-left"><text class="sh-cls">{{s.cls}}</text><text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text></view>
+            <view class="sh-left"><text class="sh-cls">{{s.cls}}</text><text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" aria-label="复制基金代码 {{s.code}}" catchtap="copyCode">{{s.code}}</text><text class="copy-mark" data-code="{{s.code}}" catchtap="copyCode">复制</text></view>
             <text class="sh-amt {{s.amountClass}}">{{s.amountText}}</text>
             <text class="sh-fee">{{s.feeText}}</text>
           </view>
@@ -85,7 +85,7 @@
             aria-label="{{item.name}} {{s.cls}}类 {{s.code}}"
             bindtap="goDetail"
           >
-            <view class="sh-left"><text class="sh-cls">{{s.cls}}</text><text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text></view>
+            <view class="sh-left"><text class="sh-cls">{{s.cls}}</text><text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" aria-label="复制基金代码 {{s.code}}" catchtap="copyCode">{{s.code}}</text><text class="copy-mark" data-code="{{s.code}}" catchtap="copyCode">复制</text></view>
             <text class="sh-amt {{s.amountClass}}">{{s.amountText}}</text>
             <text class="sh-fee">{{s.feeText}}</text>
           </view>

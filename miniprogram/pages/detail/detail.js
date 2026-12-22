@@ -2,29 +2,25 @@ const app = getApp();
 const store = require('../../utils/store.js');
 const fmt = require('../../utils/format.js');
 
-/**
- * 份额详情：某一只份额的当前状态、额度、21 天走势与相关公告。
- * 口径与网页版 /f/<code> 一致。
- */
+/** 份额详情：结构与网页 /f/<code> 一致；外链在小程序内改为复制地址。 */
 Page({
   data: {
     ready: false,
     notFound: false,
     code: '',
     name: '',
-    company: '',
-    cls: '',
-    currency: '',
+    detailMeta: '',
+    homePath: '/pages/index/index',
+    homeLabel: '← 返回纳斯达克100',
+    dataDate: '',
     status: '',
-    statusLabel: '',
-    statusClass: '',
-    statusShort: '',
+    heroLabel: '',
+    heroClass: '',
     limitText: '',
-    limitValue: '',
+    limitUnit: '',
     hasMissing: false,
-    heat: [],
-    heatFrom: '',
-    heatTo: '',
+    extLinks: [],
+    history: [],
     anns: [],
   },
 
@@ -52,60 +48,69 @@ Page({
     });
   },
 
-  apply(raw) {
-    if (!this.code) {
-      this.setData({ ready: true, notFound: true });
+  goHome() {
+    if (getCurrentPages().length > 1) {
+      wx.navigateBack();
       return;
     }
-    let share = null;
-    for (var i = 0; i < raw.shares.length; i++) {
-      if (raw.shares[i].code === this.code) {
-        share = raw.shares[i];
-        break;
-      }
-    }
+    wx.reLaunch({ url: this.data.homePath });
+  },
+
+  copyExtLink(e) {
+    const url = e.currentTarget.dataset.url;
+    if (url) wx.setClipboardData({ data: url });
+  },
+
+  apply(raw) {
+    const share = raw && raw.shares ? raw.shares.find((s) => s.code === this.code) : null;
     if (!share) {
       this.setData({ ready: true, notFound: true });
       return;
     }
 
-    var hist = (share.history || []).slice(-21);
-    var heat = hist.map(function (d) {
-      var kind = fmt.heatKind(d.s, d.l);
-      var tip;
-      if (d.s === 'OPEN' || d.s === 'LIMITED') tip = d.l === null ? '可申购，额度未公布' : d.l + '元';
-      else if (d.s === 'CLOSED') tip = '封闭期';
-      else if (d.s === 'UNKNOWN') tip = '状态未公布';
-      else tip = '暂停申购';
-      return { kind: kind, tip: fmt.prettyDate(d.d) + ' ' + tip };
+    const allHistory = share.history || [];
+    const newest = allHistory[allHistory.length - 1];
+    const history = allHistory.slice(-30).reverse().map(function (d) {
+      return {
+        date: d.d,
+        statusLabel: fmt.STATUS_LABEL[d.s] || '',
+        statusClass: fmt.statusClass(d.s),
+        amountText: d.l !== null && d.l !== undefined ? d.l + ' 元' : d.s === 'LIMITED' ? '待核验' : '—',
+      };
     });
-
-    var anns = (raw.announcements && raw.announcements[this.code]) || [];
+    const anns = ((raw.announcements && raw.announcements[this.code]) || []).map((a) => ({
+      date: a.date,
+      dateShort: a.date.slice(5),
+      action: a.action,
+      title: a.title,
+    }));
+    const hasLimit = share.limit !== null && share.limit !== undefined;
+    const currencyLabel = share.currency === 'USD' ? '美元' : '人民币';
+    const isSp = share.indexKey === '标普500';
+    const heroClass = hasLimit ? 'is-open' : share.status === 'STOPPED' ? 'is-stop' : share.status === 'CLOSED' ? 'is-closed' : '';
 
     this.setData({
       ready: true,
       notFound: false,
       code: share.code,
       name: share.name,
-      company: share.company,
-      cls: share.cls,
-      currency: share.currency,
+      detailMeta: `${share.code} · ${share.company} · ${share.indexKey} · ${share.cls} 类 · ${currencyLabel}`,
+      homePath: isSp ? '/pages/sp500/sp500' : '/pages/index/index',
+      homeLabel: `← 返回${share.indexKey}`,
+      dataDate: newest ? newest.d : raw.snapDate || '',
       status: share.status,
-      statusLabel: fmt.STATUS_LABEL[share.status] || '',
-      statusShort: fmt.STATUS_SHORT[share.status] || '',
-      statusClass: fmt.statusClass(share.status),
-      limitValue: share.limit === null || share.limit === undefined ? '' : String(share.limit),
-      limitText:
-        share.limit === null || share.limit === undefined
-          ? share.status === 'LIMITED'
-            ? '额度未公布'
-            : '—'
-          : share.limit + ' 元',
+      heroLabel: hasLimit ? '单日最多可投（代销）' : '当前申购状态',
+      heroClass,
+      limitText: hasLimit ? String(share.limit) : fmt.STATUS_LABEL[share.status] || '',
+      limitUnit: hasLimit ? '元' : '',
       hasMissing: share.limitMissing === true,
-      heat: heat,
-      heatFrom: hist.length ? hist[0].d : '',
-      heatTo: hist.length ? hist[hist.length - 1].d : '',
-      anns: anns,
+      extLinks: [
+        { name: '天天基金', url: `https://fund.eastmoney.com/${share.code}.html` },
+        { name: '新浪财经', url: `https://finance.sina.com.cn/fund/quotes/${share.code}/bc.shtml` },
+        { name: '晨星网', url: `https://www.morningstar.cn/fund/${share.code}.html` },
+      ],
+      history,
+      anns,
     });
   },
 });
