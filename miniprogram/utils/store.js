@@ -541,9 +541,9 @@ function assemble(raw, indexKey) {
   } else if (opened === 0) {
     headline = '今天 ' + cnyFamilies.length + ' 家全部暂停';
   } else if (opened === cnyFamilies.length) {
-    headline = '今天 ' + opened + ' 家全部开门，' + fmt.money(total) + '元可投（代销）';
+    headline = '今天 ' + opened + ' 家全部开门，代销平台 ' + fmt.money(total) + '元可投';
   } else {
-    headline = '今天 ' + opened + ' 家开门，' + fmt.money(total) + '元可投（代销）';
+    headline = '今天 ' + opened + ' 家开门，代销平台 ' + fmt.money(total) + '元可投';
   }
 
   var updatedLabel = snapDate === today ? '今日' : fmt.mdLabel(snapDate);
@@ -551,7 +551,7 @@ function assemble(raw, indexKey) {
   if (trading && prevDate) {
     summaryDelta = '较上个交易日（' + prevDate + '）' + verdict + '。';
   } else if (!trading && snapDate) {
-    summaryDelta = '最近交易日（' + snapDate + '）' + opened + ' 家开门 · 可投 ' + fmt.money(total) + ' 元（代销）。';
+    summaryDelta = '最近交易日（' + snapDate + '）' + opened + ' 家开门 · 代销平台 ' + fmt.money(total) + ' 元可投。';
   }
 
   return {

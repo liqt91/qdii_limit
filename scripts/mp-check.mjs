@@ -221,7 +221,7 @@ if (bundle) {
       assembled.headline === s.headline,
       `首屏结论句一致：「${assembled.headline}」/「${s.headline}」`
     );
-    assert(!assembled.headline.includes('可投') || assembled.headline.includes('（代销）'), '小程序大字可投额明确标注代销');
+    assert(!assembled.headline.includes('可投') || assembled.headline.includes('代销平台'), '小程序大字可投额使用代销平台前缀');
 
     // 第三方：抓取脚本当时记下的值
     const fetchMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'fetch-meta.json'), 'utf8'));

@@ -73,7 +73,7 @@ Page({
     const hasLimit = share.channelLimit !== null && share.channelLimit !== undefined;
     const displayStatus = share.channelStatus || share.status;
     const channel = share.channel || 'agency';
-    const channelTitle = { agency: '普通代销', direct: '基金公司直销', 'selected-agency': '指定销售渠道', advisory: '基金投顾' }[channel] || '普通代销';
+    const channelTitle = { agency: '代销平台', direct: '基金公司直销', 'selected-agency': '限定销售渠道', advisory: '基金投顾' }[channel] || '普通代销';
     const limitKind = share.limitPool ? '共用限额' : channel !== 'agency' && hasLimit ? '独立限额' : '';
     const currencyLabel = share.currency === 'USD' ? '美元' : '人民币';
     const heroClass = hasLimit ? 'is-open' : displayStatus === 'STOPPED' ? 'is-stop' : displayStatus === 'CLOSED' ? 'is-closed' : '';

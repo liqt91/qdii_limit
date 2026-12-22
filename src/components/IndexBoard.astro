@@ -149,8 +149,8 @@ const noData = cny.length === 0;
 const ogDescription = noData
   ? `${meta.label}场外 QDII 申购额度看板：数据待更新。`
   : ctx.isTrading
-    ? `今天 ${openedCny} 家开门，${totalAgency.toLocaleString('zh-CN')} 元可投（代销）。${verdictText}。数据更新于${ctx.updatedTime ? `今日 ${ctx.updatedTime}` : '今日'}。`
-    : `今日休市。最近交易日 ${ctx.lastTrading?.opened ?? 0} 家开门、可投 ${ctx.lastTrading?.total ?? 0} 元。`;
+    ? `今天 ${openedCny} 家开门，代销平台 ${totalAgency.toLocaleString('zh-CN')} 元可投。${verdictText}。数据更新于${ctx.updatedTime ? `今日 ${ctx.updatedTime}` : '今日'}。`
+    : `今日休市。最近交易日 ${ctx.lastTrading?.opened ?? 0} 家开门、代销平台 ${ctx.lastTrading?.total ?? 0} 元可投。`;
 ---
 
 <BaseLayout title={meta.brand} description={ogDescription} siteName={meta.brand} shortName={`${meta.short}日报`} navKey={indexKey} indexKey={indexKey}>
@@ -167,9 +167,9 @@ const ogDescription = noData
           stoppedCny === cny.length ? (
             <>今天 <span class="num">{cny.length}</span> 家全部暂停</>
           ) : stoppedCny === 0 ? (
-            <>今天 <span class="num">{openedCny}</span> 家全部开门，<span class="num">{totalAgency.toLocaleString('zh-CN')}</span>元可投（代销）</>
+            <>今天 <span class="num">{openedCny}</span> 家全部开门，代销平台<span class="num">{totalAgency.toLocaleString('zh-CN')}</span>元可投</>
           ) : (
-            <>今天 <span class="num">{openedCny}</span> 家开门，<span class="num">{totalAgency.toLocaleString('zh-CN')}</span>元可投（代销）</>
+            <>今天 <span class="num">{openedCny}</span> 家开门，代销平台<span class="num">{totalAgency.toLocaleString('zh-CN')}</span>元可投</>
           )
         ) : (
           <>今日休市（非交易日）</>
@@ -189,7 +189,7 @@ const ogDescription = noData
         ) : !ctx.isTrading ? (
           ctx.lastTrading?.date && (
             <span class="mast-sum-item">
-              最近交易日（{ctx.lastTrading.date}）{ctx.lastTrading.opened} 家开门 · 可投 <span class="tnum">{ctx.lastTrading.total}</span> 元（代销）。
+              最近交易日（{ctx.lastTrading.date}）{ctx.lastTrading.opened} 家开门 · 代销平台<span class="tnum">{ctx.lastTrading.total}</span>元可投。
             </span>
           )
         ) : null

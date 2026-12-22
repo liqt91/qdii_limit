@@ -1,5 +1,5 @@
 {
-  "_说明": "特殊销售渠道与共用限额元数据。channel: agency(普通代销)/direct(基金公司直销)/selected-agency(指定代销)/advisory(基金投顾)。status+limit 仅在有基金公司公告依据时填写，作为该渠道的当前展示值；不填则沿用天天基金抓取点。limitPool 相同表示公告明确合并计算，普通代销合计只算一次。特殊渠道不进入普通代销合计。history.json 始终保留天天基金原始抓取，不被这里覆盖。",
+  "_说明": "特殊销售渠道与共用限额元数据。channel: agency(普通代销)/direct(基金公司直销)/selected-agency(限定渠道)/advisory(基金投顾)。status+limit 仅在有基金公司公告依据时填写，作为该渠道的当前展示值；不填则沿用天天基金抓取点。limitPool 相同表示公告明确合并计算，普通代销合计只算一次。特殊渠道不进入普通代销合计。history.json 始终保留天天基金原始抓取，不被这里覆盖。",
   "021000": {
     "channel": "direct",
     "channelLabel": "直销",
@@ -15,7 +15,7 @@
   },
   "022664": {
     "channel": "selected-agency",
-    "channelLabel": "指定代销",
+    "channelLabel": "限定渠道",
     "limitPool": "019524-ACIT",
     "limitPoolLabel": "A/C/I/T 合并计算",
     "note": "直销及部分指定代销；与 A/C/I/T 合并计算，不额外增加额度。",
@@ -26,7 +26,7 @@
   },
   "024237": {
     "channel": "selected-agency",
-    "channelLabel": "指定代销",
+    "channelLabel": "限定渠道",
     "note": "特定直销与代销渠道；当前展示状态沿用天天基金抓取。"
   },
   "021838": {

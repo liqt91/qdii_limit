@@ -32,9 +32,9 @@ const currencyLabel = share.currency === 'USD' ? '美元' : '人民币';
 const anns = loadAnnouncementsFor(share.code);
 const hasChannelLimit = share.channelLimit != null;
 const channelTitle = {
-  agency: '普通代销',
+  agency: '代销平台',
   direct: '基金公司直销',
-  'selected-agency': '指定销售渠道',
+  'selected-agency': '限定销售渠道',
   advisory: '基金投顾',
 }[share.channel];
 const limitKind = share.limitPool ? '共用限额' : share.channel !== 'agency' && hasChannelLimit ? '独立限额' : '';
