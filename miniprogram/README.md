@@ -134,6 +134,19 @@ node scripts/wx-api-smoke.mjs  # EdgeOne 微信订阅接口冒烟（mock fetch /
 AppID 已填 `wxaf6c0c1d8253e6a1`）。开发者工具勾「不校验合法域名」可本地调试；
 真机体验版必须完成上面的「request 合法域名」配置，否则首屏显示「数据来源：包内兜底（域名未放行）」。
 
+### 不装开发者工具：miniprogram-ci 上传
+
+1. 在 mp 后台「开发管理 → 开发设置 → 小程序代码上传密钥」生成并下载密钥，同时配置上传 IP 白名单。
+2. 把密钥放到仓库根目录 `private.wxaf6c0c1d8253e6a1.key`（已被 `.gitignore` 排除），或用 `MP_PRIVATE_KEY_PATH` 指定本机其他路径。不要把密钥发到聊天或提交到 Git。
+3. 在仓库根目录执行：
+
+```bash
+npm run mp:upload -- --version 0.1.0
+```
+
+脚本会先跑 `mp-check`，通过后才调用官方 `miniprogram-ci` 上传。成功后到 mp 后台
+「管理 → 版本管理 → 开发版本」把它设为体验版；上传不会自动提审或发布。
+
 ## 六、已知的坑
 
 - **别把额度数据塞进包内 JSON 就完事**：那样每次数据更新都要重新提审，走不通。

@@ -21,7 +21,8 @@
     "wx:smoke": "node scripts/wx-api-smoke.mjs",
     "mp:sync": "node scripts/mp-sync.mjs",
     "mp:check": "node scripts/mp-check.mjs",
-    "mp:og": "node scripts/mp-og-image.mjs"
+    "mp:og": "node scripts/mp-og-image.mjs",
+    "mp:upload": "node scripts/mp-ci-upload.mjs"
   },
   "dependencies": {
     "@edgeone/pages-blob": "^0.0.21",

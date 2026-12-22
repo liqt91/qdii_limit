@@ -25,6 +25,10 @@ subscribers*.csv
 # IDE 配置（个人本地，不入库）
 .vscode/
 
+# 微信小程序代码上传密钥（只存本机，绝不入库）
+/private.*.key
+/miniprogram-ci.private.key
+
 # 数据备份（history.json 抓取/清理时的临时副本，非源码）
 *.bak
 data/*.bak*
