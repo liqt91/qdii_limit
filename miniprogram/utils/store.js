@@ -213,15 +213,21 @@ function famCls(s) {
   return 'tag-ok';
 }
 
-/** 家族额度：可买份额上限之和；有「额度未公布」的可买份额时用 ≈ 标注被低估 */
+/** 普通代销家族额度：特殊渠道另列；公告明确合并计算的 pool 只算一次。 */
 function familyTotal(shares) {
   var total = 0;
   var missing = false;
+  var pools = {};
   for (var i = 0; i < shares.length; i++) {
     var s = shares[i];
-    if (!isBuyable(s.status)) continue;
-    if (s.limit === null || s.limit === undefined) missing = true;
-    else total += s.limit;
+    if ((s.channel || 'agency') !== 'agency' || !isBuyable(s.status)) continue;
+    if (s.limit === null || s.limit === undefined) {
+      missing = true;
+      continue;
+    }
+    if (s.limitPool && pools[s.limitPool]) continue;
+    if (s.limitPool) pools[s.limitPool] = true;
+    total += s.limit;
   }
   return { total: total, missing: missing };
 }
@@ -335,10 +341,55 @@ function assemble(raw, indexKey) {
 
   // 家族卡
   function buildFamily(g, no) {
-    var st = familyStatus(g.shares);
-    var tt = familyTotal(g.shares);
+    var poolCounts = {};
+    for (var pi = 0; pi < g.shares.length; pi++) {
+      var pool = g.shares[pi].limitPool;
+      if (pool) poolCounts[pool] = (poolCounts[pool] || 0) + 1;
+    }
+    function viewShare(s) {
+      var status = s.channelStatus || s.status;
+      var limit = s.channelLimit !== undefined ? s.channelLimit : s.limit;
+      var buy = isBuyable(status);
+      return {
+        code: s.code,
+        cls: s.cls,
+        name: s.name,
+        status: status,
+        limit: limit,
+        limitText: limit === null || limit === undefined ? '未公布' : limit + '元',
+        missing: s.channelLimitMissing === true,
+        statusLabel: fmt.STATUS_LABEL[status] || '',
+        statusShort: fmt.STATUS_SHORT[status] || '',
+        feeText: typeof s.annualFee === 'number' ? s.annualFee.toFixed(2) + '%' : '—',
+        amountText: buy ? (limit === null || limit === undefined ? '待核验' : String(limit)) : '—',
+        amountClass: buy ? (limit === null || limit === undefined ? 'is-warn' : '') : 'is-off',
+        channel: s.channel || 'agency',
+        channelLabel: s.channelLabel || '普通代销',
+        limitPool: s.limitPool || null,
+        limitPoolLabel: s.limitPoolLabel || null,
+        shared: !!(s.limitPool && poolCounts[s.limitPool] > 1),
+        channelNote: s.channelNote || null,
+      };
+    }
+    var allView = g.shares.map(viewShare);
+    var shares = allView.filter(function (s) { return s.channel === 'agency'; });
+    var specialShares = allView.filter(function (s) { return s.channel !== 'agency'; });
+    var st = familyStatus(shares);
+    var tt = familyTotal(shares);
     var hist = familyHistory(g.shares, 21);
     var tracked = g.shares.find(function (s) { return typeof s.trackingError === 'number'; });
+    var specialParts = [];
+    var seenSpecialPools = {};
+    for (var si = 0; si < specialShares.length; si++) {
+      var sp = specialShares[si];
+      if (sp.shared && sp.limitPool && !seenSpecialPools[sp.limitPool]) {
+        seenSpecialPools[sp.limitPool] = true;
+        specialParts.push((sp.limitPoolLabel || '合并限额') + (sp.limit !== null && sp.limit !== undefined ? ' ' + sp.limit + ' 元' : ''));
+      } else if (!sp.shared && isBuyable(sp.status) && sp.limit !== null && sp.limit !== undefined) {
+        specialParts.push(sp.channelLabel + ' ' + sp.limit + ' 元');
+      }
+    }
+    if (!specialParts.length && specialShares.length) specialParts.push(specialShares.length + ' 个渠道份额');
     return {
       no: ('0' + no).slice(-2),
       key: g.key,
@@ -354,22 +405,11 @@ function assemble(raw, indexKey) {
       totalUnit: tt.total > 0 ? '元' : '',
       hasMissing: tt.missing,
       trackingText: tracked ? tracked.trackingError.toFixed(2) + '%' : '—',
-      shares: g.shares.map(function (s) {
-        return {
-          code: s.code,
-          cls: s.cls,
-          name: s.name,
-          status: s.status,
-          limit: s.limit,
-          limitText: s.limit === null || s.limit === undefined ? '未公布' : s.limit + '元',
-          missing: s.limitMissing === true,
-          statusLabel: fmt.STATUS_LABEL[s.status] || '',
-          statusShort: fmt.STATUS_SHORT[s.status] || '',
-          feeText: typeof s.annualFee === 'number' ? s.annualFee.toFixed(2) + '%' : '—',
-          amountText: isBuyable(s.status) ? (s.limit === null || s.limit === undefined ? '待核验' : String(s.limit)) : '—',
-          amountClass: isBuyable(s.status) ? (s.limit === null || s.limit === undefined ? 'is-warn' : '') : 'is-off',
-        };
-      }),
+      shares: shares,
+      specialShares: specialShares,
+      specialCount: specialShares.length,
+      specialSummary: specialParts.join(' · '),
+      specialExpanded: false,
       heat: hist.map(function (d) {
         return { kind: fmt.heatKind(d.s, d.l), tip: fmt.prettyDate(d.d) + ' ' + heatTip(d) };
       }),
@@ -404,9 +444,13 @@ function assemble(raw, indexKey) {
     });
     if (any) {
       opened++;
+      var pools = {};
       for (var t = 0; t < fam.shares.length; t++) {
         var sh = fam.shares[t];
-        if (isBuyable(sh.status) && sh.limit !== null && sh.limit !== undefined) total += sh.limit;
+        if (!isBuyable(sh.status) || sh.limit === null || sh.limit === undefined) continue;
+        if (sh.limitPool && pools[sh.limitPool]) continue;
+        if (sh.limitPool) pools[sh.limitPool] = true;
+        total += sh.limit;
       }
     }
   }
@@ -518,6 +562,7 @@ function assemble(raw, indexKey) {
     slot: raw.fetch ? raw.fetch.slot : null,
     families: cnyFamilies,
     usdFamilies: usdFamilies,
+    hasSpecialChannels: cnyFamilies.some(function (f) { return f.specialCount > 0; }),
     changes: changes,
     opened: opened,
     total: total,

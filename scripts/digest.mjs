@@ -42,6 +42,10 @@ export function readJson(name, fallback) {
   }
 }
 
+// 特殊渠道与共用限额元数据。模块加载时读一次，避免历史 60 天逐日聚合反复打磁盘。
+// 原始 history 不被覆盖：这里只决定「普通代销合计」是否纳入以及如何按 pool 去重。
+const CHANNEL_OVERRIDES = readJson('direct-overrides.json', {});
+
 // 人民币份额覆盖率（分母只算人民币份额，与 scrape 门禁口径一致）。
 // indexKey 默认纳指：调用方大多只关心纳指，而「不传 = 纳指」是本仓库的既有契约。
 export function computeCoverage(funds, meta, indexKey = NDX) {
@@ -94,22 +98,30 @@ export function prevTradingDay(date, holidays) {
   return null;
 }
 
-// 人民币份额的当日聚合（与页面同一口径）：按「公司 + 基金名」成组，组内任一可买即算开门，
-// 可买份额的单日上限相加为可投总额。scrape.mjs 的 fetch-meta.runs[] 也用它，避免两处口径漂移。
+// 普通人民币代销的当日聚合：按「公司 + 基金名」成组，组内任一普通代销份额可买即算开门。
+// 直销 / 指定代销 / 投顾额度另列，不进普通代销总额；公告明确合并计算的 limitPool 只计一次。
 // ★ 必须传 indexKey：两个指数的份额混算会得出「24 家开门」这种既不是纳指也不是标普的数。
 export function aggregateCny(funds, pointByCode, indexKey = NDX) {
   const groups = new Map();
   for (const f of fundsOfIndex(funds, indexKey)) {
     if (f.currency !== 'CNY') continue;
     const key = `${f.company}|${f.baseName}`;
-    if (!groups.has(key)) groups.set(key, { buyable: false, total: 0 });
+    if (!groups.has(key)) groups.set(key, { buyable: false, total: 0, pools: new Set() });
     const g = groups.get(key);
     for (const c of f.codes) {
       const p = pointByCode[c.code];
       if (!p) continue;
+      const ov = CHANNEL_OVERRIDES[c.code] || {};
+      const channel = ov.channel ?? c.channel ?? 'agency';
+      if (channel !== 'agency') continue;
       if (p.status === 'OPEN' || p.status === 'LIMITED') {
         g.buyable = true;
-        if (p.limit != null) g.total += p.limit;
+        if (p.limit != null) {
+          const pool = ov.limitPool ?? c.limitPool ?? null;
+          if (pool && g.pools.has(pool)) continue;
+          if (pool) g.pools.add(pool);
+          g.total += p.limit;
+        }
       }
     }
   }

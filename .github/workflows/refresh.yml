@@ -43,6 +43,11 @@ jobs:
       - name: Verify calendars
         run: npm run calendar:check
 
+      # 每日目录候选盘点：脚本按北京日期幂等，08:07 首抓前执行，后续时点跳过。
+      # 新候选/上游失败只写报告与 warning，不自动改 funds.json，也不阻断主额度抓取。
+      - name: Audit fund catalog (daily, non-blocking)
+        run: node scripts/audit-catalog.mjs
+
       # 健康门禁：人民币覆盖率 < 阈值（默认 90%）→ 退出码 2，job 中止。
       # 于是不回写、EdgeOne 保留上次好构建，绝不会出现「今日全暂停」的假象。
       # 覆盖率按指数各算各的：纳指不达标整轮不写；标普500 不达标只丢它自己的点。
@@ -85,7 +90,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/history.json data/fund-meta.json data/fetch-meta.json data/announcements.json data/fund-fees.json data/fund-tracking.json
+          git add data/history.json data/fund-meta.json data/fetch-meta.json data/announcements.json data/fund-fees.json data/fund-tracking.json data/catalog-audit.json
           git add public/ndx-bundle.json miniprogram/data/bundle.json miniprogram/data/bundle.js
           if git diff --cached --quiet; then
             echo "no data changes, skip commit"

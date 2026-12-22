@@ -211,6 +211,10 @@ function assemble(today: string, indexKey: string = NDX): DailySnapshot {
       const limit = last ? last.limit : null;
       const ov = overrides[code] || {};
       const hasDirect = ov.directLimitText != null || ov.directAnnUrl != null;
+      const channel = ov.channel ?? c.channel ?? 'agency';
+      const hasChannelPoint = Object.prototype.hasOwnProperty.call(ov, 'status') || Object.prototype.hasOwnProperty.call(ov, 'limit');
+      const channelStatus = hasChannelPoint ? (ov.status ?? status) : status;
+      const channelLimit = Object.prototype.hasOwnProperty.call(ov, 'limit') ? ov.limit : limit;
 
       shares.push({
         code,
@@ -231,6 +235,18 @@ function assemble(today: string, indexKey: string = NDX): DailySnapshot {
         directAnnTitle: ov.directAnnTitle ?? null,
         directAnnUrl: ov.directAnnUrl ?? null,
         channelHighlight: hasDirect ? (ov.channelHighlight ?? 'direct') : 'agency',
+        channel,
+        channelLabel: ov.channelLabel ?? (channel === 'agency' ? '普通代销' : channel),
+        channelStatus,
+        channelLimit,
+        channelLimitMissing: channelStatus === 'LIMITED' && channelLimit == null,
+        limitPool: ov.limitPool ?? c.limitPool ?? null,
+        limitPoolLabel: ov.limitPoolLabel ?? c.limitPoolLabel ?? null,
+        channelNote: ov.note ?? null,
+        channelSourceTitle: ov.sourceTitle ?? null,
+        channelSourceUrl: ov.sourceUrl ?? null,
+        channelSourceDate: ov.sourceDate ?? null,
+        channelEffectiveDate: ov.effectiveDate ?? null,
         history: hist.length ? hist : [{ date: today, status: 'UNKNOWN', limit: null }],
       });
     }
@@ -309,6 +325,7 @@ export interface DailySummary {
 export function loadDailySummaries(n: number, indexKey: string = NDX): DailySummary[] {
   const funds = fundEntries(indexKey);
   const history = readHistory();
+  const overrides = readJson<Record<string, any>>('direct-overrides.json', {});
   const codes = codesOf(indexKey);
   const hasReal = Object.keys(history).some((c) => codes.has(c));
 
@@ -331,29 +348,38 @@ export function loadDailySummaries(n: number, indexKey: string = NDX): DailySumm
     // entries 成对收集（status 与 limit 同条推进）：早先版本把两者分压两个数组，
     // 组内「暂停（limit=null，不进 limits）排在限额份额之前」时索引错位，
     // 会把限额份额的额度整条漏掉（2026-09-14~18 实测少 100 元）。
-    const byGroup = new Map<string, { currency: string; entries: DayPoint[] }>();
+    const byGroup = new Map<string, { currency: string; entries: { point: DayPoint; channel: string; pool: string | null }[] }>();
     for (const f of funds) {
       for (const c of f.codes) {
         const entry = (history[c.code] || []).find((d) => d.date === date);
         if (!entry) continue;
         const key = `${f.company}|${f.baseName}|${f.currency}`;
+        const ov = overrides[c.code] || {};
+        const wrapped = {
+          point: entry,
+          channel: ov.channel ?? c.channel ?? 'agency',
+          pool: ov.limitPool ?? c.limitPool ?? null,
+        };
         if (!byGroup.has(key)) byGroup.set(key, { currency: f.currency, entries: [] });
-        byGroup.get(key)!.entries.push(entry);
+        byGroup.get(key)!.entries.push(wrapped);
       }
     }
     const groups = [...byGroup.values()];
     const cny = groups.filter((g) => g.currency === 'CNY');
-    const opened = cny.filter((g) =>
-      g.entries.some((e) => e.status === 'LIMITED' || e.status === 'OPEN')
-    ).length;
-    const total = cny.reduce(
-      (a, g) =>
-        a +
-        g.entries
-          .filter((e) => e.status === 'LIMITED' || e.status === 'OPEN')
-          .reduce((x, e) => x + (e.limit ?? 0), 0),
-      0
-    );
+    const buyable = (e: { point: DayPoint; channel: string }) =>
+      e.channel === 'agency' && (e.point.status === 'LIMITED' || e.point.status === 'OPEN');
+    const opened = cny.filter((g) => g.entries.some(buyable)).length;
+    const total = cny.reduce((a, g) => {
+      const pools = new Set<string>();
+      let subtotal = 0;
+      for (const e of g.entries) {
+        if (!buyable(e) || e.point.limit == null) continue;
+        if (e.pool && pools.has(e.pool)) continue;
+        if (e.pool) pools.add(e.pool);
+        subtotal += e.point.limit;
+      }
+      return a + subtotal;
+    }, 0);
     return { date, label: prettyDateCST(date), opened, total, count: cny.length };
   });
 }

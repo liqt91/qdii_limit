@@ -405,3 +405,17 @@ page { font-size: 16px; }
 .detail-page .ann-t { font-size: 13px; }
 .detail-page .ann-note { font-size: 12.5px; }
 .about-v { font-size: 14px; }
+
+/* 特殊销售渠道：普通 A/C 行保持 32px；I/T 等折叠，展开后用整行说明。 */
+.channel-total-note { margin-top: 5px; color: var(--ink-3); font-size: 11.5px; line-height: 1.6; }
+.special-box { margin-top: 5px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.special-toggle { padding: 7px 0; font-family: var(--sans); font-size: 11.5px; line-height: 1.55; color: var(--ink-2); }
+.special-summary { display: block; color: var(--ink-3); }
+.special-list { border-top: 1px solid var(--rule); }
+.special-sh { padding: 8px 0; }
+.special-sh + .special-sh { border-top: 1px solid var(--rule); }
+.special-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.special-line .sh-amt { flex: none; }
+.special-desc { margin-top: 4px; color: var(--ink-2); font-family: var(--sans); font-size: 11.5px; line-height: 1.6; }
+.channel-tag { color: var(--ink-2); border-bottom: 1px solid var(--rule-2); }
+.special-note { margin-top: 4px; color: var(--ink-3); font-family: var(--sans); font-size: 11.5px; line-height: 1.65; }

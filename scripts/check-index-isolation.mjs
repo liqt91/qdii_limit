@@ -28,6 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readJson, aggregateCny, computeCoverage, summarizeDay, NDX, SP500 } from './digest.mjs';
+import { mergeCandidates } from './audit-catalog.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK_DIST = !process.argv.includes('--no-dist');
@@ -61,8 +62,8 @@ const codesOf = (k) =>
 
 const codeSets = {};
 for (const k of indexes) codeSets[k] = codesOf(k);
-eq('纳指的份额数', codeSets[NDX]?.size, 60);
-eq('标普500 的份额数', codeSets[SP500]?.size, 25);
+eq('纳指的份额数', codeSets[NDX]?.size, 70);
+eq('标普500 的份额数', codeSets[SP500]?.size, 27);
 
 for (let i = 0; i < indexes.length; i++) {
   for (let j = i + 1; j < indexes.length; j++) {
@@ -79,6 +80,40 @@ for (const k of indexes) {
   eq(`${k} 的代码格式全为 6 位数字`, list.every((c) => /^\d{6}$/.test(c)), true);
   eq(`${k} 的代码无重复`, new Set(list).size, list.length);
 }
+
+console.log('\n1b. 特殊渠道与共用限额池');
+const channelOverrides = readJson('direct-overrides.json', {});
+const allShares = funds.flatMap((f) => f.codes);
+eq('T 类份额恰好 12 个', allShares.filter((c) => c.cls === 'T').length, 12);
+for (const code of ['021000', '022664', '024237', '021838', ...allShares.filter((c) => c.cls === 'T').map((c) => c.code)]) {
+  ok(`${code} 有渠道元数据`, !!channelOverrides[code]?.channel);
+}
+const limited = (limit) => ({ status: 'LIMITED', limit });
+const htPool = aggregateCny(funds, {
+  '019524': limited(5), '019525': limited(5), '022664': limited(5), '032048': limited(5),
+}, NDX);
+eq('华泰 A/C/I/T 同池四份 5 元只合计一次', htPool.total, 5);
+eq('华泰同池普通代销开门家数', htPool.opened, 1);
+const nfChannels = aggregateCny(funds, {
+  '016452': limited(10), '016453': limited(10), '021000': limited(200), '032025': limited(10),
+}, NDX);
+eq('南方直销/投顾不进普通代销且 A/C 独立', nfChannels.total, 20);
+const specialOnly = aggregateCny(funds, { '021000': limited(200), '032048': limited(5) }, NDX);
+eq('只有特殊渠道可买时普通代销总额为 0', specialOnly.total, 0);
+eq('只有特殊渠道可买时普通代销开门数为 0', specialOnly.opened, 0);
+const merged = mergeCandidates(
+  [{ code: '000001', firstSeen: '2026-12-01', lastSeen: '2026-12-01' }],
+  [{ code: '000001', name: '旧候选', indexKey: NDX }, { code: '000002', name: '新候选', indexKey: NDX }],
+  '2026-12-22'
+);
+eq('目录盘点保留旧候选 firstSeen', merged.find((r) => r.code === '000001')?.firstSeen, '2026-12-01');
+eq('目录盘点的旧候选 lastSeen 更新', merged.find((r) => r.code === '000001')?.lastSeen, '2026-12-22');
+eq('目录盘点新候选 firstSeen = 当日', merged.find((r) => r.code === '000002')?.firstSeen, '2026-12-22');
+const refreshWorkflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'refresh.yml'), 'utf8');
+ok('每日目录盘点在主抓取之前', refreshWorkflow.indexOf('Audit fund catalog') >= 0 && refreshWorkflow.indexOf('Audit fund catalog') < refreshWorkflow.indexOf("node scripts/scrape.mjs"));
+ok('目录盘点报告随每日数据回写', refreshWorkflow.includes('data/catalog-audit.json'));
+const catalogAudit = readJson('catalog-audit.json', null);
+ok('目录盘点报告包含双指数与源健康字段', !!catalogAudit?.byIndex?.[NDX] && !!catalogAudit?.byIndex?.[SP500] && Array.isArray(catalogAudit.sourceOmissions));
 
 console.log('\n2. 覆盖率（必须各自独立且 ≤ 100%）');
 for (const k of indexes) {
@@ -177,6 +212,14 @@ if (CHECK_DIST) {
       );
       eq(`${p.file} 未串入对方指数的家族`, leaked.length, 0);
 
+      if (p.key === NDX) {
+        ok('首页交代普通代销/特殊渠道/共用限额口径', html.includes('仅计普通代销') && html.includes('共用限额不重复累计'));
+        ok('南方 I 直销 200 元独立展示', /data-code="021000"[^>]*data-limit="200"[^>]*data-channel="direct"[^>]*data-limit-pool="021000-I"/.test(html) && html.includes('I 直销 200 元单列'));
+        ok('华泰 T 投顾 5 元共用池展示', /data-code="032048"[^>]*data-channel="advisory"[^>]*data-limit-pool="019524-ACIT"/.test(html));
+        ok('南方直销详情含公告来源', (fs.existsSync(path.join(dist, 'f', '021000', 'index.html')) ? fs.readFileSync(path.join(dist, 'f', '021000', 'index.html'), 'utf8') : '').includes('2026-07-21 生效'));
+        ok('华泰投顾详情含共用规则', (fs.existsSync(path.join(dist, 'f', '032048', 'index.html')) ? fs.readFileSync(path.join(dist, 'f', '032048', 'index.html'), 'utf8') : '').includes('A/C/I/T 合并计算'));
+      }
+
       // ── 列表结构（2026-10-27：双列卡片 → 一份额一行的表格）──
       // 表格的形状由组件模板 + colgroup 共同决定，改版时最容易发生的三件退化
       // 都不报错：漏渲染某个份额（行数变少）、把家族级指标复制到每一行（噪音）、
@@ -253,19 +296,22 @@ if (CHECK_DIST) {
         )}`
       );
 
-      // 额度：每行 data-limit 必须等于该份额最新一次抓取的额度（不可买时为空）
+      // 当前渠道额度：普通份额等于最新抓取值；特殊份额有公告覆盖时等于渠道展示值。
       const attrOf = (t, k) => (t.match(new RegExp(k + '="([^"]*)"')) || [])[1];
       const badLimit = trs.filter((t) => {
         const code = attrOf(t, 'data-code');
         const arr = history[code] || [];
         const last = arr[arr.length - 1];
-        const want = last && last.limit != null ? String(last.limit) : '';
+        const ov = channelOverrides[code] || {};
+        const hasOverride = Object.prototype.hasOwnProperty.call(ov, 'limit');
+        const raw = last && last.limit != null ? String(last.limit) : '';
+        const want = hasOverride ? (ov.limit != null ? String(ov.limit) : '') : raw;
         // ★ Astro 把空字符串属性渲染成**无值属性**（`data-limit` 而不是 `data-limit=""`），
         //   读到 undefined 是「没有额度」的正常形态，必须归一成 '' 再比。
         const got = attrOf(t, 'data-limit') ?? '';
         return got !== want;
       });
-      eq(`${p.file} 每行额度 == 该份额最新抓取值`, badLimit.length, 0);
+      eq(`${p.file} 每行额度 == 当前渠道值（公告覆盖或最新抓取）`, badLimit.length, 0);
     }
 
     // ── 7. 路由结构（2026-10-23 换域 + 路径重构后新增）──

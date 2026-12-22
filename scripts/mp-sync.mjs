@@ -210,6 +210,10 @@ function build() {
       const status = last ? last.status : 'UNKNOWN';
       const limit = last ? last.limit : null;
       const ov = overrides[code] || {};
+      const channel = ov.channel ?? c.channel ?? 'agency';
+      const hasChannelPoint = Object.prototype.hasOwnProperty.call(ov, 'status') || Object.prototype.hasOwnProperty.call(ov, 'limit');
+      const channelStatus = hasChannelPoint ? (ov.status ?? status) : status;
+      const channelLimit = Object.prototype.hasOwnProperty.call(ov, 'limit') ? ov.limit : limit;
       shares.push({
         code,
         indexKey: f.indexKey,
@@ -223,6 +227,18 @@ function build() {
         limitMissing: status === 'LIMITED' && limit == null,
         minPurchase: limit != null ? (ov.minPurchase ?? 1) : null,
         directLimitText: ov.directLimitText ?? null,
+        channel,
+        channelLabel: ov.channelLabel ?? (channel === 'agency' ? '普通代销' : channel),
+        channelStatus,
+        channelLimit,
+        channelLimitMissing: channelStatus === 'LIMITED' && channelLimit == null,
+        limitPool: ov.limitPool ?? c.limitPool ?? null,
+        limitPoolLabel: ov.limitPoolLabel ?? c.limitPoolLabel ?? null,
+        channelNote: ov.note ?? null,
+        channelSourceTitle: ov.sourceTitle ?? null,
+        channelSourceUrl: ov.sourceUrl ?? null,
+        channelSourceDate: ov.sourceDate ?? null,
+        channelEffectiveDate: ov.effectiveDate ?? null,
         // 当前附加信息：年费按份额，跟踪误差由客户端按家族取第一个有值份额。
         annualFee: feeCodes[code] && feeCodes[code].ok !== false && Number.isFinite(feeCodes[code].annualTotal) ? feeCodes[code].annualTotal : null,
         trackingError: trackingCodes[code] && trackingCodes[code].ok !== false && Number.isFinite(trackingCodes[code].trackingError) ? trackingCodes[code].trackingError : null,
@@ -305,11 +321,15 @@ function buildSummary({ shares, prevDate, snapDate, fetchMeta, time }) {
   let opened = 0;
   let total = 0;
   for (const g of cny) {
-    const any = g.some((s) => isBuyable(s.status));
+    const any = g.some((s) => (s.channel || 'agency') === 'agency' && isBuyable(s.status));
     if (!any) continue;
     opened++;
+    const pools = new Set();
     for (const s of g) {
-      if (isBuyable(s.status) && s.limit != null) total += s.limit;
+      if ((s.channel || 'agency') !== 'agency' || !isBuyable(s.status) || s.limit == null) continue;
+      if (s.limitPool && pools.has(s.limitPool)) continue;
+      if (s.limitPool) pools.add(s.limitPool);
+      total += s.limit;
     }
   }
 

@@ -13,9 +13,18 @@
       <view wx:if="{{hasMissing}}" class="hero-note">单日额度待核验：页面显示「限大额」但未公布具体上限，请以下单页面为准。</view>
     </view>
 
+    <view wx:if="{{channelRules.length}}" class="channel-rules">
+      <view class="channel-rule" wx:for="{{channelRules}}" wx:key="label">
+        <text class="channel-rule-label">{{item.label}}</text>
+        <text class="channel-rule-value">{{item.value}}</text>
+      </view>
+      <view wx:if="{{channelNote}}" class="channel-detail-note">{{channelNote}}</view>
+      <view wx:if="{{channelSource}}" class="channel-source" selectable="{{true}}">{{channelSource}}</view>
+    </view>
+
     <view class="sec">
       <text class="sec-i">01</text>
-      <text class="sec-t">历史记录 · 近 30 天</text>
+      <text class="sec-t">{{historyTitle}}</text>
       <view class="sec-line"></view>
     </view>
     <view class="hist-table">

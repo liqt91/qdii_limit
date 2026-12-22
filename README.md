@@ -92,7 +92,7 @@ npm run preview    # 预览构建产物
 
 | 任务 | 时间（北京） | 职责 |
 |---|---|---|
-| `refresh.yml` | 08:07 / 12:07 / 16:07 | 日历自检 → `scrape.mjs` 抓今日数据 → 年费/跟踪误差（非阻断）→ 口径隔离门禁 → `mp-sync.mjs` 生成小程序 bundle → 回写 `data/` 并 push |
+| `refresh.yml` | 08:07 / 12:07 / 16:07 | 日历自检 → 每日目录候选盘点（仅首抓）→ `scrape.mjs` 抓今日数据 → 年费/跟踪误差（非阻断）→ 口径隔离门禁 → `mp-sync.mjs` 生成小程序 bundle → 回写 `data/` 并 push |
 | `/api/wx/push` | 08:20 | 读 Blob `wx-subs` 的订阅者，调 `stable_token` + `subscribeMessage.send`，发成功才扣 1 次；nonce 路径限 08:00–09:00 且每天一次 |
 
 - `scrape.mjs` 只用 Node 内置模块，**不需要 `npm ci`**，抓取那一步从 50 秒降到 15 秒级。
@@ -121,6 +121,7 @@ npm run preview    # 预览构建产物
 (见 `refresh.yml`)，那次 push 触发 EdgeOne Pages 重建：重建日 = 数据日，无需服务器/数据库。
 
 ```bash
+node scripts/audit-catalog.mjs       # 每日目录候选盘点（当天已跑则跳过）
 node scripts/scrape.mjs            # 抓全部基金
 node scripts/scrape.mjs 019736     # 只抓某只（调试）
 npm run ci:build                  # 本地：抓取 + 构建一步到位（= scrape.mjs && astro build）
@@ -186,11 +187,18 @@ node scripts/import-limits-from-announcements.mjs --start=2026-09-16  # 指定�
 - 交叉校验：同一区间的东财逐日 `SGZT`（`f10/lsjz`）只能是「限制大额申购/暂停申购」，出现「开放申购」
   就说明公告漏了一段。它给不了金额，只能验方向。
 
-### 直销渠道与公告（可选，本版默认不使用）
+### 特殊渠道、共用限额与每日目录盘点
 
-本版本**仅使用代销渠道（天天基金自动抓取）的数据**，直销渠道限额与基金公司公告暂不涉及。
-若日后需要补充某只基金的直销额度/公告，可在 `data/direct-overrides.json` 按代码手工填写
-（`directLimitText` / `directAnnTitle` / `directAnnUrl`），缺省留空即可，不影响任何页面。
+`data/direct-overrides.json` 按份额代码维护 `channel`（普通代销 / 基金公司直销 / 指定代销 / 基金投顾）、
+`limitPool`（公告明确合并计算的限额池）、特殊渠道当前额度与公告来源。原始 `history.json` 始终只存
+天天基金抓取点，公告覆盖只影响当前渠道展示，不改写历史。
+
+- 首页总额是**普通代销可投**：直销 / 投顾额度单列；同一 `limitPool` 只计一次。
+- 例如南方 A/C 各 10 元独立计算，I 类直销 200 元单列；华泰柏瑞 A/C/I/T 合并 5 元，合计只算 5 元。
+- 网页在表格和详情页展示渠道/共用规则；小程序普通份额保持紧凑表，特殊份额默认折叠、可展开。
+- `scripts/audit-catalog.mjs` 在 `refresh.yml` 每天 08:07 首抓前运行，按北京日期幂等，后续时点跳过。
+  快照发现候选后用详情页核实，并反向记录「已有代码不在快照」；结果写 `data/catalog-audit.json`。
+  新候选只告警、不自动改目录，上游失败也不阻断主抓取。手动重跑：`npm run audit:catalog -- --force`。
 
 ### 抓取健康门禁与数据质量
 
@@ -205,8 +213,8 @@ node scripts/import-limits-from-announcements.mjs --start=2026-09-16  # 指定�
 
 ### 数据字段对照（`src/data/types.ts`）
 
-对齐原站 `/api/holdings`：`purchaseStatus`(OPEN/LIMITED/STOPPED/CLOSED/UNKNOWN)、
-`dailyLimit`(代销单日上限)、`limitText`、`directLimitText`、`directAnnUrl`、`history`(30 天)。
+对齐原站 `/api/holdings`：`purchaseStatus`(OPEN/LIMITED/STOPPED/CLOSED/UNKNOWN)、`dailyLimit`（天天基金原始点）、
+`channel/channelStatus/channelLimit`（当前展示渠道与额度）、`limitPool`、`channelSourceUrl`、`history`(30 天)。
 
 ## 多指数分站（纳指100 / 标普500）
 
@@ -214,8 +222,8 @@ node scripts/import-limits-from-announcements.mjs --start=2026-09-16  # 指定�
 
 | 指数 | 路由 | 站名 | 份额（场外） |
 |---|---|---|---|
-| 纳斯达克100 | `/ndx100/` | 纳指开门日报 | 60（41 人民币 + 19 美元），17 家公司 |
-| 标普500 | `/sp500/` | 标普500开门日报 | 25（16 人民币 + 9 美元），7 家公司 |
+| 纳斯达克100 | `/ndx100/` | 纳指开门日报 | 70（51 人民币 + 19 美元），17 家公司 |
+| 标普500 | `/sp500/` | 标普500开门日报 | 27（18 人民币 + 9 美元），7 家公司 |
 
 根 `/` 不承载内容，只做一次 `meta refresh` 到 `/ndx100/`（带 `noindex` + canonical）。
 历史已并入看板页底部（`#history`），`/ndx100/daily`、`/sp500/daily` 只是跳转壳；

@@ -144,6 +144,19 @@
       "annualTotal": 1.3,
       "ok": true
     },
+    "031065": {
+      "code": "031065",
+      "mgmt": 0.48,
+      "custody": 0.2,
+      "sales": null,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.68,
+      "ok": true
+    },
     "019172": {
       "code": "019172",
       "mgmt": 0.5,
@@ -209,6 +222,19 @@
       "annualTotal": 0.66,
       "ok": true
     },
+    "032025": {
+      "code": "032025",
+      "mgmt": 0.3,
+      "custody": 0.15,
+      "sales": 0,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.45,
+      "ok": true
+    },
     "019441": {
       "code": "019441",
       "mgmt": 0.5,
@@ -235,6 +261,19 @@
       "annualTotal": 0.85,
       "ok": true
     },
+    "031256": {
+      "code": "031256",
+      "mgmt": 0.3,
+      "custody": 0.15,
+      "sales": null,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.45,
+      "ok": true
+    },
     "040046": {
       "code": "040046",
       "mgmt": 0.6,
@@ -259,6 +298,19 @@
       "purchaseDiscount": null,
       "purchaseTierCount": 3,
       "annualTotal": 1,
+      "ok": true
+    },
+    "030911": {
+      "code": "030911",
+      "mgmt": 0.36,
+      "custody": 0.2,
+      "sales": 0,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.56,
       "ok": true
     },
     "019524": {
@@ -300,6 +352,19 @@
       "annualTotal": 0.75,
       "ok": true
     },
+    "032048": {
+      "code": "032048",
+      "mgmt": 0.3,
+      "custody": 0.15,
+      "sales": null,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.45,
+      "ok": true
+    },
     "022525": {
       "code": "022525",
       "mgmt": 0.5,
@@ -311,6 +376,19 @@
       "purchaseDiscount": null,
       "purchaseTierCount": 4,
       "annualTotal": 0.8,
+      "ok": true
+    },
+    "030178": {
+      "code": "030178",
+      "mgmt": 0.3,
+      "custody": 0.1,
+      "sales": 0.2,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.6,
       "ok": true
     },
     "016055": {
@@ -352,6 +430,19 @@
       "annualTotal": 0.8,
       "ok": true
     },
+    "030171": {
+      "code": "030171",
+      "mgmt": 0.3,
+      "custody": 0.15,
+      "sales": null,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.45,
+      "ok": true
+    },
     "006479": {
       "code": "006479",
       "mgmt": 0.8,
@@ -376,6 +467,19 @@
       "purchaseDiscount": null,
       "purchaseTierCount": 3,
       "annualTotal": 1.18,
+      "ok": true
+    },
+    "030959": {
+      "code": "030959",
+      "mgmt": 0.48,
+      "custody": 0.2,
+      "sales": null,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.68,
       "ok": true
     },
     "015299": {
@@ -441,6 +545,19 @@
       "purchaseDiscount": null,
       "purchaseTierCount": 3,
       "annualTotal": 0.75,
+      "ok": true
+    },
+    "030574": {
+      "code": "030574",
+      "mgmt": 0.3,
+      "custody": 0.15,
+      "sales": null,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.45,
       "ok": true
     },
     "016532": {
@@ -545,6 +662,19 @@
       "purchaseDiscount": null,
       "purchaseTierCount": 3,
       "annualTotal": 1.05,
+      "ok": true
+    },
+    "031611": {
+      "code": "031611",
+      "mgmt": 0.3,
+      "custody": 0.15,
+      "sales": null,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.45,
       "ok": true
     },
     "012751": {
@@ -846,6 +976,19 @@
       "annualTotal": 0.81,
       "ok": true
     },
+    "031837": {
+      "code": "031837",
+      "mgmt": 0.36,
+      "custody": 0.2,
+      "sales": null,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.56,
+      "ok": true
+    },
     "007721": {
       "code": "007721",
       "mgmt": 0.6,
@@ -883,6 +1026,19 @@
       "purchaseDiscount": null,
       "purchaseTierCount": 4,
       "annualTotal": 1.05,
+      "ok": true
+    },
+    "031530": {
+      "code": "031530",
+      "mgmt": 0.36,
+      "custody": 0.2,
+      "sales": 0.2,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
+      "purchaseDiscount": null,
+      "purchaseTierCount": 3,
+      "annualTotal": 0.76,
       "ok": true
     },
     "096001": {

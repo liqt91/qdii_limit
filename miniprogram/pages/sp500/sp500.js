@@ -15,6 +15,7 @@ Page({
     isTrading: true,
     families: [],
     usdFamilies: [],
+    hasSpecialChannels: false,
     usdExpanded: false,
     changes: [],
     hasChanges: false,
@@ -69,6 +70,7 @@ Page({
       isTrading: a.isTrading,
       families: a.families,
       usdFamilies: a.usdFamilies,
+      hasSpecialChannels: a.hasSpecialChannels,
       changes: a.changes,
       hasChanges: a.changes.length > 0,
       sourceLabel: src.label,
@@ -78,6 +80,12 @@ Page({
 
   toggleUsd() {
     this.setData({ usdExpanded: !this.data.usdExpanded });
+  },
+
+  toggleSpecial(e) {
+    const key = e.currentTarget.dataset.key;
+    const toggle = (list) => list.map((f) => f.key === key ? { ...f, specialExpanded: !f.specialExpanded } : f);
+    this.setData({ families: toggle(this.data.families), usdFamilies: toggle(this.data.usdFamilies) });
   },
 
   copyCode(e) {

@@ -5,6 +5,7 @@
 export type PurchaseStatus = 'OPEN' | 'LIMITED' | 'STOPPED' | 'CLOSED' | 'UNKNOWN';
 
 export type Currency = 'CNY' | 'USD';
+export type FundChannel = 'agency' | 'direct' | 'selected-agency' | 'advisory';
 
 /** 单只基金份额在某一天的情况（用于 30 天柱状图 / 历史快照） */
 export interface DayPoint {
@@ -34,7 +35,20 @@ export interface FundShare {
   directAnnTitle: string | null; // 直销/限购公告标题
   directAnnUrl: string | null; // 公告原文链接
   channelHighlight: 'agency' | 'direct' | null;
-  history: DayPoint[]; // 最近 30 天（含今日），从旧到新
+  /** 展示渠道与原始天天基金历史分离：特殊渠道公告只改下面的当前展示值。 */
+  channel: FundChannel;
+  channelLabel: string;
+  channelStatus: PurchaseStatus;
+  channelLimit: number | null;
+  channelLimitMissing: boolean;
+  limitPool: string | null; // 公告明确合并计算的限额池；同池合计只算一次
+  limitPoolLabel: string | null;
+  channelNote: string | null;
+  channelSourceTitle: string | null;
+  channelSourceUrl: string | null;
+  channelSourceDate: string | null;
+  channelEffectiveDate: string | null;
+  history: DayPoint[]; // 最近 30 天（含今日），从旧到新；始终是天天基金原始抓取
 }
 
 /** 某一天的完整日报快照 */

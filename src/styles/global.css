@@ -930,12 +930,39 @@ a { color: inherit; text-decoration: none; }
 /* 全局 .fam-name 是给卡片用的（flex 子项、15px）。在表格里要重设字号——
    它现在是 td 里的一个块，与右边三列排在一行，「标题 · 明细 · 数字」的层次才立得住。 */
 .ftbl .fam-name { font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 1.35; letter-spacing: 0; }
+.ftbl .fam-channel-note {
+  margin-top: 5px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--ink-3);
+  white-space: normal;
+}
 /* ★ `.fam-cont`（续行复读家族名）已于 2026-10-27 三轮**连模板一起删掉**：
    名字所在的整个 `.c-fund` 格现在 rowspan 跨满整组，续行不再有这个单元格。
    六轮又把窄屏那个备胎（`tr[data-name]::before`）也删了——续块不再复读名字，
    见下面窄屏媒体查询里的说明。同一个事实现在只有一种实现：**名字只属于组头**。 */
 
 .c-code { white-space: nowrap; }
+.channel-tag {
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--ink-3);
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.pool-tag {
+  margin-left: 4px;
+  color: var(--ink-3);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
 .shc { color: var(--ink-2); text-decoration: none; }
 .shc:hover { color: var(--ink); text-decoration: underline; }
 .shc:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 2px; }
@@ -1541,6 +1568,19 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.75;
   max-width: 52ch;
 }
+.channel-rules {
+  margin: 4px 0 22px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 0;
+  max-width: 620px;
+}
+.channel-rule { display: grid; grid-template-columns: 88px 1fr; gap: 12px; padding: 4px 0; font-size: 12.5px; }
+.channel-rule span { color: var(--ink-3); }
+.channel-rule b { font-weight: 500; color: var(--ink-2); }
+.channel-note { margin: 8px 0 0; color: var(--ink-2); font-size: 12.5px; line-height: 1.75; }
+.channel-source { margin: 8px 0 0; color: var(--ink-3); font-size: 11.5px; line-height: 1.7; }
+.channel-source a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── 今日变化 ── */
 .changelog { border-top: 1px solid var(--rule); }

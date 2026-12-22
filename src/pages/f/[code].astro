@@ -30,11 +30,21 @@ const newest = share.history[share.history.length - 1];
 const currencyLabel = share.currency === 'USD' ? '美元' : '人民币';
 // 申购类公告：额度为什么变，答案大多在这一节里（上游公告接口只有日期，没有时分）
 const anns = loadAnnouncementsFor(share.code);
-const heroLabel = share.dailyLimit != null ? '单日最多可投（代销）' : '当前申购状态';
+const hasChannelLimit = share.channelLimit != null;
+const channelTitle = {
+  agency: '普通代销',
+  direct: '基金公司直销',
+  'selected-agency': '指定销售渠道',
+  advisory: '基金投顾',
+}[share.channel];
+const limitKind = share.limitPool ? '共用限额' : share.channel !== 'agency' && hasChannelLimit ? '独立限额' : '';
+const heroLabel = hasChannelLimit
+  ? `${channelTitle} · 单日最多可投${limitKind ? `（${limitKind}）` : ''}`
+  : `当前申购状态（${channelTitle}）`;
 const heroCls =
-  share.dailyLimit != null ? 'is-open'
-  : share.purchaseStatus === 'STOPPED' ? 'is-stop'
-  : share.purchaseStatus === 'CLOSED' ? 'is-closed'
+  hasChannelLimit ? 'is-open'
+  : share.channelStatus === 'STOPPED' ? 'is-stop'
+  : share.channelStatus === 'CLOSED' ? 'is-closed'
   : '';
 ---
 
@@ -53,22 +63,43 @@ const heroCls =
     <div class="hero-label">{heroLabel}</div>
     <div class={`hero-value ${heroCls}`}>
       {
-        share.dailyLimit != null ? (
+        hasChannelLimit ? (
           <>
-            {share.dailyLimit}
+            {share.channelLimit}
             <i class="hv-u">元</i>
           </>
         ) : (
-          STATUS_LABEL[share.purchaseStatus]
+          STATUS_LABEL[share.channelStatus]
         )
       }
     </div>
     {
-      share.limitMissing && (
+      share.channelLimitMissing && (
         <div class="hero-note">单日额度待核验：页面显示「限大额」但未公布具体上限，请以下单页面为准。</div>
       )
     }
   </section>
+
+  {
+    (share.channel !== 'agency' || share.limitPool) && (
+      <section class="channel-rules" aria-label="销售渠道与限额规则">
+        <div class="channel-rule"><span>购买渠道</span><b>{channelTitle}</b></div>
+        {share.limitPoolLabel && <div class="channel-rule"><span>限额范围</span><b>{share.limitPoolLabel}</b></div>}
+        <div class="channel-rule">
+          <span>首页合计</span>
+          <b>{share.channel === 'agency' ? (share.limitPool ? '同一限额池只计算一次' : '计入普通代销合计') : '不计入普通代销，按渠道单列'}</b>
+        </div>
+        {share.channelNote && <p class="channel-note">{share.channelNote}</p>}
+        {share.channelSourceUrl && (
+          <p class="channel-source">
+            <a href={share.channelSourceUrl} target="_blank" rel="noopener noreferrer">{share.channelSourceTitle || '查看限额公告'}</a>
+            {share.channelSourceDate && <span> · {share.channelSourceDate} 发布</span>}
+            {share.channelEffectiveDate && <span> · {share.channelEffectiveDate} 生效</span>}
+          </p>
+        )}
+      </section>
+    )
+  }
 
   <nav class="ext-links" aria-label="在其它平台查看本基金的页面">
     <a href={`https://fund.eastmoney.com/${share.code}.html`} target="_blank" rel="noopener noreferrer">天天基金</a>

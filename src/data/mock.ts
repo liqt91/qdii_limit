@@ -62,6 +62,18 @@ export function buildSnapshot(today: string): DailySnapshot {
         directAnnTitle: null,
         directAnnUrl: null,
         channelHighlight: 'agency',
+        channel: 'agency',
+        channelLabel: '普通代销',
+        channelStatus: last.status,
+        channelLimit: last.limit,
+        channelLimitMissing: false,
+        limitPool: c.limitPool ?? null,
+        limitPoolLabel: c.limitPoolLabel ?? null,
+        channelNote: null,
+        channelSourceTitle: null,
+        channelSourceUrl: null,
+        channelSourceDate: null,
+        channelEffectiveDate: null,
         history,
       });
     }

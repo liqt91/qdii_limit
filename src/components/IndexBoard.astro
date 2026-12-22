@@ -60,21 +60,25 @@ for (const g of usdByGroup.values()) {
 const usdGroups = [...usdByGroup.values()];
 
 const isOpen = (g: { shares: FundShare[] }) =>
-  g.shares.some((s) => s.purchaseStatus === 'LIMITED' || s.purchaseStatus === 'OPEN');
+  g.shares.some((s) => s.channel === 'agency' && (s.channelStatus === 'LIMITED' || s.channelStatus === 'OPEN'));
 const openedCny = cny.filter(isOpen).length;
 const stoppedCny = cny.length - openedCny;
-// 美元分组里可买的家族数：口径与人民币同（组内任一份额可买即算开门），
+// 美元分组里可买的家族数：口径与人民币同（组内任一普通份额可买即算开门），
 // 但两边各算各的、绝不相加——所以各自跟在自己的组标题右边
 const openedUsd = usdGroups.filter(isOpen).length;
 
-const totalAgency = snap.shares
-  .filter(
-    (s) =>
-      s.currency === 'CNY' &&
-      (s.purchaseStatus === 'LIMITED' || s.purchaseStatus === 'OPEN') &&
-      s.dailyLimit != null
-  )
-  .reduce((a, s) => a + (s.dailyLimit as number), 0);
+// 普通代销合计：直销/指定代销/投顾不纳入；公告明确合并计算的 pool 只计一次。
+const agencyPools = new Set<string>();
+let totalAgency = 0;
+for (const s of snap.shares) {
+  if (s.currency !== 'CNY' || s.channel !== 'agency') continue;
+  if (s.channelStatus !== 'LIMITED' && s.channelStatus !== 'OPEN') continue;
+  if (s.channelLimit == null) continue;
+  if (s.limitPool && agencyPools.has(s.limitPool)) continue;
+  if (s.limitPool) agencyPools.add(s.limitPool);
+  totalAgency += s.channelLimit;
+}
+const hasSpecialChannels = snap.shares.some((s) => s.channel !== 'agency');
 
 // 今日判定：有变化就把变化写进首屏，没变化也要在首屏说清楚「没变化」
 const changeParts = [
@@ -199,6 +203,9 @@ const ogDescription = noData
       {ctx.isTrading && !noData && !changes.prevDate && (
         <span class="mast-sum-item">{meta.label}首次收录，暂无历史对比。</span>
       )}
+      {hasSpecialChannels && (
+        <span class="mast-sum-item">仅计普通代销；直销 / 投顾额度单列，共用限额不重复累计。</span>
+      )}
       <span class="mast-sum-item">
         数据更新于<span data-updated-label>{updatedLabel}</span>{ctx.updatedTime && <span class="mast-updated-t">{ctx.updatedTime}</span>}
       </span>
@@ -287,7 +294,7 @@ const ogDescription = noData
         <div class="subhead">
           <span class="sub-t">人民币</span>
           <span class="sub-line"></span>
-          <span class="sub-a">{openedCny} 家可买</span>
+          <span class="sub-a">{openedCny} 家普通代销可买</span>
         </div>
         <FundTable groups={cny} />
       </>

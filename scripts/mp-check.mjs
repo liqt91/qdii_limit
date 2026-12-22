@@ -254,7 +254,27 @@ if (bundle) {
         assert(sp.monitored === ss.monitored, `标普监控组数一致：小程序 ${sp.monitored} / Node ${ss.monitored}`);
       }
       assert(sp.monitored !== assembled.monitored, '标普与纳指的组数不同（未按 indexKey 分家）');
+      const th = sp.families.find((f) => f.displayName === '天弘');
+      assert(!!th && th.specialCount === 1 && th.specialSummary.includes('1000'), '标普天弘 T 投顾 1000 元进入折叠摘要');
     }
+
+    const nf = assembled.families.find((f) => f.displayName === '南方');
+    assert(!!nf && nf.shares.length === 2 && nf.specialCount === 2, '小程序南方普通 A/C 与 I/T 特殊份额分组');
+    assert(!!nf && nf.total === 20 && nf.specialSummary.includes('直销 200 元'), '小程序南方普通合计 20，直销 200 单列');
+    const ht = assembled.families.find((f) => f.displayName === '华泰柏瑞');
+    assert(!!ht && ht.shares.length === 2 && ht.specialCount === 2, '小程序华泰普通与特殊份额各两行');
+    assert(!!ht && ht.total === 5 && ht.specialSummary.includes('A/C/I/T 合并计算'), '小程序华泰 A/C/I/T 共用池仅合计 5 元');
+    for (const name of ['index', 'sp500']) {
+      const xml = fs.readFileSync(path.join(MP, 'pages', name, name + '.wxml'), 'utf8');
+      const js = fs.readFileSync(path.join(MP, 'pages', name, name + '.js'), 'utf8');
+      assert(xml.includes('item.specialShares') && xml.includes('item.specialSummary'), `${name} 首页渲染特殊份额与折叠摘要`);
+      assert(xml.includes('catchtap="toggleSpecial"') && /toggleSpecial\(e\)/.test(js), `${name} 特殊份额可展开/收起`);
+      assert(xml.includes('hasSpecialChannels') && xml.includes('共用限额不重复累计'), `${name} 首页交代特殊渠道合计口径`);
+    }
+    const detailJs = fs.readFileSync(path.join(MP, 'pages', 'detail', 'detail.js'), 'utf8');
+    const detailXml = fs.readFileSync(path.join(MP, 'pages', 'detail', 'detail.wxml'), 'utf8');
+    assert(detailJs.includes('share.channelLimit') && detailJs.includes('channelRules'), '小程序详情使用渠道当前值与规则区');
+    assert(detailXml.includes('channelRules') && detailXml.includes('channelSource'), '小程序详情展示渠道规则与公告来源');
   }
 }
 

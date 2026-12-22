@@ -17,6 +17,7 @@
         今日数据尚未更新，当前展示 {{snapDateMd}} 的数据。
       </view>
       <view class="src-note">{{updatedLabel}}<text wx:if="{{updatedTime}}">{{updatedTime}}</text> 更新 · 数据来源：{{sourceLabel}}<text wx:if="{{sourceReason}}">（{{sourceReason}}）</text></view>
+      <view wx:if="{{hasSpecialChannels}}" class="channel-total-note">普通代销合计；直销 / 投顾单列，共用限额不重复累计</view>
     </view>
 
     <!-- 今日变化 -->
@@ -59,6 +60,22 @@
             <text class="sh-amt {{s.amountClass}}">{{s.amountText}}</text>
             <text class="sh-fee">{{s.feeText}}</text>
           </view>
+          <view wx:if="{{item.specialCount}}" class="special-box">
+            <view class="special-toggle" data-key="{{item.key}}" catchtap="toggleSpecial">
+              <text>特殊份额 {{item.specialCount}}</text>
+              <text class="special-summary">{{item.specialSummary}} · {{item.specialExpanded ? '收起' : '展开'}}</text>
+            </view>
+            <view wx:if="{{item.specialExpanded}}" class="special-list">
+              <view class="special-sh" wx:for="{{item.specialShares}}" wx:for-item="sp" wx:key="code" data-code="{{sp.code}}" bindtap="goDetail">
+                <view class="special-line">
+                  <view class="sh-left"><text class="sh-cls">{{sp.cls}}</text><text class="sh-code">{{sp.code}}</text><view class="copy-btn" role="button" data-code="{{sp.code}}" aria-label="复制基金代码 {{sp.code}}" catchtap="copyCode">复制</view></view>
+                  <text class="sh-amt {{sp.amountClass}}">{{sp.amountText}}</text>
+                </view>
+                <view class="special-desc"><text class="channel-tag">{{sp.channelLabel}}</text><text wx:if="{{sp.shared}}"> · 共用</text><text wx:if="{{sp.limitPoolLabel}}"> · {{sp.limitPoolLabel}}</text></view>
+                <view wx:if="{{sp.channelNote}}" class="special-note">{{sp.channelNote}}</view>
+              </view>
+            </view>
+          </view>
         </view>
         <view class="fam-te">{{item.trackingText}}</view>
       </view>
@@ -88,6 +105,22 @@
             <view class="sh-left"><text class="sh-cls">{{s.cls}}</text><text class="sh-code">{{s.code}}</text><view class="copy-btn" role="button" data-code="{{s.code}}" aria-label="复制基金代码 {{s.code}}" catchtap="copyCode">复制</view></view>
             <text class="sh-amt {{s.amountClass}}">{{s.amountText}}</text>
             <text class="sh-fee">{{s.feeText}}</text>
+          </view>
+          <view wx:if="{{item.specialCount}}" class="special-box">
+            <view class="special-toggle" data-key="{{item.key}}" catchtap="toggleSpecial">
+              <text>特殊份额 {{item.specialCount}}</text>
+              <text class="special-summary">{{item.specialSummary}} · {{item.specialExpanded ? '收起' : '展开'}}</text>
+            </view>
+            <view wx:if="{{item.specialExpanded}}" class="special-list">
+              <view class="special-sh" wx:for="{{item.specialShares}}" wx:for-item="sp" wx:key="code" data-code="{{sp.code}}" bindtap="goDetail">
+                <view class="special-line">
+                  <view class="sh-left"><text class="sh-cls">{{sp.cls}}</text><text class="sh-code">{{sp.code}}</text><view class="copy-btn" role="button" data-code="{{sp.code}}" aria-label="复制基金代码 {{sp.code}}" catchtap="copyCode">复制</view></view>
+                  <text class="sh-amt {{sp.amountClass}}">{{sp.amountText}}</text>
+                </view>
+                <view class="special-desc"><text class="channel-tag">{{sp.channelLabel}}</text><text wx:if="{{sp.shared}}"> · 共用</text><text wx:if="{{sp.limitPoolLabel}}"> · {{sp.limitPoolLabel}}</text></view>
+                <view wx:if="{{sp.channelNote}}" class="special-note">{{sp.channelNote}}</view>
+              </view>
+            </view>
           </view>
         </view>
         <view class="fam-te">{{item.trackingText}}</view>

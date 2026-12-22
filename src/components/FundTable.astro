@@ -54,10 +54,10 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
  *   · 横杠   → 暂停/封闭/未知，今天买不到
  */
 function amount(s: FundShare): { text: string; cls: string } {
-  const open = s.purchaseStatus === 'LIMITED' || s.purchaseStatus === 'OPEN';
+  const open = s.channelStatus === 'LIMITED' || s.channelStatus === 'OPEN';
   if (!open) return { text: '—', cls: 'is-off' };
-  if (s.dailyLimit == null) return { text: '待核验', cls: 'is-warn' };
-  return { text: s.dailyLimit.toLocaleString('zh-CN'), cls: '' };
+  if (s.channelLimit == null) return { text: '待核验', cls: 'is-warn' };
+  return { text: s.channelLimit.toLocaleString('zh-CN'), cls: '' };
 }
 
 const rows = groups.flatMap((g, gi) => {
@@ -72,6 +72,22 @@ const rows = groups.flatMap((g, gi) => {
   // 家族级指标取组内第一个有值的份额（组内已按 A→C→D 排序）
   const te = familyTracking(g.shares);
   const codes = g.shares.map((s) => s.code).join(' ');
+  const poolCounts = new Map<string, number>();
+  for (const s of g.shares) if (s.limitPool) poolCounts.set(s.limitPool, (poolCounts.get(s.limitPool) ?? 0) + 1);
+  const notes: string[] = [];
+  const seenPools = new Set<string>();
+  for (const s of g.shares) {
+    const shared = !!s.limitPool && (poolCounts.get(s.limitPool) ?? 0) > 1;
+    if (shared && s.limitPool && !seenPools.has(s.limitPool)) {
+      seenPools.add(s.limitPool);
+      const members = g.shares.filter((x) => x.limitPool === s.limitPool).map((x) => x.shareClass).join('/');
+      const limit = g.shares.find((x) => x.limitPool === s.limitPool && x.channelLimit != null)?.channelLimit;
+      notes.push(`${members} 共用${limit != null ? ` ${limit} 元` : ''}`);
+    } else if (s.channel !== 'agency' && !shared) {
+      notes.push(`${s.shareClass} ${s.channelLabel}${s.channelLimit != null ? ` ${s.channelLimit} 元` : ''}单列`);
+    }
+  }
+  const familyNote = notes.join('；');
   return g.shares.map((s, si) => ({
     share: s,
     si,
@@ -79,6 +95,8 @@ const rows = groups.flatMap((g, gi) => {
     display,
     te,
     codes,
+    familyNote,
+    shared: !!s.limitPool && (poolCounts.get(s.limitPool) ?? 0) > 1,
     /** 跟踪误差格要跨的行数（= 该家族的份额数）。单份额家族不用 rowspan。 */
     span: g.shares.length,
     no: pad2(startIndex + gi),
@@ -119,8 +137,10 @@ const rows = groups.flatMap((g, gi) => {
             class={r.si === 0 ? 'fr fr-head' : 'fr'}
             data-index={r.share.indexKey}
             data-code={r.share.code}
-            data-status={r.share.purchaseStatus}
-            data-limit={r.share.dailyLimit != null ? String(r.share.dailyLimit) : ''}
+            data-status={r.share.channelStatus}
+            data-limit={r.share.channelLimit != null ? String(r.share.channelLimit) : ''}
+            data-channel={r.share.channel}
+            data-limit-pool={r.share.limitPool ?? ''}
           >
             {/* ★ 2026-10-27 三轮：序号与基金名跟着跟踪误差一起 rowspan 跨满整组。
                 原来三格里的名字只落在首行，读起来是「A 类那行有名字，下面两行是它的附注」；
@@ -133,6 +153,7 @@ const rows = groups.flatMap((g, gi) => {
             {r.si === 0 ? (
               <td class="c-fund" rowspan={r.span > 1 ? r.span : undefined}>
                 <div class="fam-name" data-fam={r.name}>{r.display}</div>
+                {r.familyNote && <div class="fam-channel-note">{r.familyNote}</div>}
               </td>
             ) : null}
             <td class="c-code">
@@ -144,8 +165,12 @@ const rows = groups.flatMap((g, gi) => {
                 <b class="cls">{r.share.shareClass}</b>
                 {r.share.code}
               </a>
+              {r.share.channel !== 'agency' && <span class={`channel-tag channel-${r.share.channel}`}>{r.share.channelLabel}</span>}
             </td>
-            <td class={`c-amt ${r.amt.cls}`}>{r.amt.text}</td>
+            <td class={`c-amt ${r.amt.cls}`}>
+              {r.amt.text}
+              {r.shared && r.amt.cls === '' && <small class="pool-tag">共用</small>}
+            </td>
             <td class="c-fee" title={`管理 ${fmtPct(r.fee.mgmt)} + 托管 ${fmtPct(r.fee.custody)} + 销售服务 ${fmtPct(r.fee.sales)}`}>
               {fmtPct(r.fee.annualTotal)}
             </td>

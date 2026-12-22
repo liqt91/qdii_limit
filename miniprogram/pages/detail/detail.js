@@ -16,6 +16,10 @@ Page({
     limitText: '',
     limitUnit: '',
     hasMissing: false,
+    channelRules: [],
+    channelNote: '',
+    channelSource: '',
+    historyTitle: '历史记录 · 近 30 天',
     history: [],
     anns: [],
   },
@@ -66,9 +70,23 @@ Page({
       action: a.action,
       title: a.title,
     }));
-    const hasLimit = share.limit !== null && share.limit !== undefined;
+    const hasLimit = share.channelLimit !== null && share.channelLimit !== undefined;
+    const displayStatus = share.channelStatus || share.status;
+    const channel = share.channel || 'agency';
+    const channelTitle = { agency: '普通代销', direct: '基金公司直销', 'selected-agency': '指定销售渠道', advisory: '基金投顾' }[channel] || '普通代销';
+    const limitKind = share.limitPool ? '共用限额' : channel !== 'agency' && hasLimit ? '独立限额' : '';
     const currencyLabel = share.currency === 'USD' ? '美元' : '人民币';
-    const heroClass = hasLimit ? 'is-open' : share.status === 'STOPPED' ? 'is-stop' : share.status === 'CLOSED' ? 'is-closed' : '';
+    const heroClass = hasLimit ? 'is-open' : displayStatus === 'STOPPED' ? 'is-stop' : displayStatus === 'CLOSED' ? 'is-closed' : '';
+    const channelRules = [];
+    if (channel !== 'agency' || share.limitPool) {
+      channelRules.push({ label: '购买渠道', value: channelTitle });
+      if (share.limitPoolLabel) channelRules.push({ label: '限额范围', value: share.limitPoolLabel });
+      channelRules.push({ label: '首页合计', value: channel === 'agency' ? (share.limitPool ? '同一限额池只计算一次' : '计入普通代销合计') : '不计入普通代销，按渠道单列' });
+    }
+    const sourceParts = [];
+    if (share.channelSourceTitle) sourceParts.push(share.channelSourceTitle);
+    if (share.channelSourceDate) sourceParts.push(share.channelSourceDate + ' 发布');
+    if (share.channelEffectiveDate) sourceParts.push(share.channelEffectiveDate + ' 生效');
 
     this.setData({
       ready: true,
@@ -76,12 +94,16 @@ Page({
       code: share.code,
       name: share.name,
       detailMeta: `${share.code} · ${share.company} · ${share.indexKey} · ${share.cls} 类 · ${currencyLabel}`,
-      status: share.status,
-      heroLabel: hasLimit ? '单日最多可投（代销）' : '当前申购状态',
+      status: displayStatus,
+      heroLabel: hasLimit ? `${channelTitle} · 单日最多可投${limitKind ? `（${limitKind}）` : ''}` : `当前申购状态（${channelTitle}）`,
       heroClass,
-      limitText: hasLimit ? String(share.limit) : fmt.STATUS_LABEL[share.status] || '',
+      limitText: hasLimit ? String(share.channelLimit) : fmt.STATUS_LABEL[displayStatus] || '',
       limitUnit: hasLimit ? '元' : '',
-      hasMissing: share.limitMissing === true,
+      hasMissing: share.channelLimitMissing === true,
+      channelRules,
+      channelNote: share.channelNote || '',
+      channelSource: sourceParts.join(' · '),
+      historyTitle: channel === 'agency' ? '历史记录 · 近 30 天' : '历史记录 · 天天基金原始抓取',
       history,
       anns,
     });
