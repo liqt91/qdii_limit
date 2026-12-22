@@ -45,8 +45,9 @@
         <view class="fam-head">
           <view class="fam-name">{{item.name}}</view>
           <view class="fam-right">
-            <view class="fam-status {{item.statusClass}}">{{item.statusLabel}}</view>
-            <view wx:if="{{item.totalText}}" class="fam-big">{{item.totalText}}<text class="u">{{item.totalUnit}}</text></view>
+            <view wx:if="{{item.status === 'STOPPED' || item.status === 'UNKNOWN'}}" class="fam-dash">—</view>
+            <view wx:else class="fam-status {{item.statusClass}}">{{item.statusLabel}}</view>
+            <view wx:if="{{item.totalText && item.status !== 'STOPPED' && item.status !== 'UNKNOWN'}}" class="fam-big">{{item.totalText}}<text class="u">{{item.totalUnit}}</text></view>
           </view>
         </view>
         <view class="fam-shares">
@@ -57,7 +58,7 @@
             wx:key="code"
             data-code="{{s.code}}"
             bindtap="goDetail"
-          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText}}"> · {{s.limitText}}</text></view>
+          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText && s.status !== 'STOPPED' &amp;&amp; s.status !== 'UNKNOWN'}}"> · {{s.limitText}}</text></view>
         </view>
       </view>
     </view>
@@ -73,8 +74,9 @@
         <view class="fam-head">
           <view class="fam-name">{{item.name}}</view>
           <view class="fam-right">
-            <view class="fam-status {{item.statusClass}}">{{item.statusLabel}}</view>
-            <view wx:if="{{item.totalText}}" class="fam-big">{{item.totalText}}<text class="u">{{item.totalUnit}}</text></view>
+            <view wx:if="{{item.status === 'STOPPED' || item.status === 'UNKNOWN'}}" class="fam-dash">—</view>
+            <view wx:else class="fam-status {{item.statusClass}}">{{item.statusLabel}}</view>
+            <view wx:if="{{item.totalText && item.status !== 'STOPPED' && item.status !== 'UNKNOWN'}}" class="fam-big">{{item.totalText}}<text class="u">{{item.totalUnit}}</text></view>
           </view>
         </view>
         <view class="fam-shares">
@@ -85,7 +87,7 @@
             wx:key="code"
             data-code="{{s.code}}"
             bindtap="goDetail"
-          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText}}"> · {{s.limitText}}</text></view>
+          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText && s.status !== 'STOPPED' &amp;&amp; s.status !== 'UNKNOWN'}}"> · {{s.limitText}}</text></view>
         </view>
       </view>
     </view>

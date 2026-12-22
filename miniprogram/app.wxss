@@ -158,6 +158,12 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 }
 .fam-right { flex: none; display: flex; align-items: baseline; gap: 8px; }
 .fam-status { font-size: 11.5px; line-height: 1.4; white-space: nowrap; }
+.fam-dash {
+  font-family: var(--mono);
+  font-size: 18px;
+  line-height: 1.05;
+  color: var(--ink-3);
+}
 .fam-big {
   font-family: var(--mono);
   font-size: 19px;
