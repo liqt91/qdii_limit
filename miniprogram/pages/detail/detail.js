@@ -2,7 +2,7 @@ const app = getApp();
 const store = require('../../utils/store.js');
 const fmt = require('../../utils/format.js');
 
-/** 份额详情：结构与网页 /f/<code> 一致；外链在小程序内改为复制地址。 */
+/** 份额详情：网页同口径的状态、近30天记录与申购公告。 */
 Page({
   data: {
     ready: false,
@@ -19,7 +19,6 @@ Page({
     limitText: '',
     limitUnit: '',
     hasMissing: false,
-    extLinks: [],
     history: [],
     anns: [],
   },
@@ -54,11 +53,6 @@ Page({
       return;
     }
     wx.reLaunch({ url: this.data.homePath });
-  },
-
-  copyExtLink(e) {
-    const url = e.currentTarget.dataset.url;
-    if (url) wx.setClipboardData({ data: url });
   },
 
   apply(raw) {
@@ -104,11 +98,6 @@ Page({
       limitText: hasLimit ? String(share.limit) : fmt.STATUS_LABEL[share.status] || '',
       limitUnit: hasLimit ? '元' : '',
       hasMissing: share.limitMissing === true,
-      extLinks: [
-        { name: '天天基金', url: `https://fund.eastmoney.com/${share.code}.html` },
-        { name: '新浪财经', url: `https://finance.sina.com.cn/fund/quotes/${share.code}/bc.shtml` },
-        { name: '晨星网', url: `https://www.morningstar.cn/fund/${share.code}.html` },
-      ],
       history,
       anns,
     });

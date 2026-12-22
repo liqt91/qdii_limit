@@ -1,4 +1,4 @@
-<!-- 与网页基金详情同构：上下文、状态、外部平台、近30天记录、申购公告。 -->
+<!-- 与网页基金详情同构：上下文、状态、近30天记录、申购公告。 -->
 <view class="wrap detail-page">
   <view wx:if="{{!ready}}" class="empty">正在载入…</view>
   <view wx:elif="{{notFound}}" class="empty">没找到这个份额（代码 {{code}}）。可能它不在监控名单里，或者名单刚调整过。</view>
@@ -16,12 +16,6 @@
       <view class="hero-label">{{heroLabel}}</view>
       <view class="hero-value {{heroClass}}">{{limitText}}<text wx:if="{{limitUnit}}" class="hv-u">{{limitUnit}}</text></view>
       <view wx:if="{{hasMissing}}" class="hero-note">单日额度待核验：页面显示「限大额」但未公布具体上限，请以下单页面为准。</view>
-    </view>
-
-    <view class="ext-links" aria-label="复制其它平台的基金页面地址">
-      <view class="ext-link" wx:for="{{extLinks}}" wx:key="name" data-url="{{item.url}}" bindtap="copyExtLink">
-        <text>{{item.name}}</text><text class="ext-copy">复制地址</text>
-      </view>
     </view>
 
     <view class="sec">
