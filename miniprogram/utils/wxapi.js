@@ -14,6 +14,7 @@ const config = require('../config.js');
 
 const SESSION_KEY = 'wxapi_session';
 let sessionPromise = null;
+let quotaPromise = null;
 
 function callOnce(path, data, token) {
   return new Promise(function (resolve, reject) {
@@ -119,9 +120,17 @@ async function api(path, data) {
 }
 
 async function queryQuota() {
-  const r = await api('/api/wx/quota');
-  cacheQuota(r.quota);
-  return r;
+  if (quotaPromise) return quotaPromise;
+  quotaPromise = (async function () {
+    const r = await api('/api/wx/quota');
+    cacheQuota(r.quota);
+    return r;
+  })();
+  try {
+    return await quotaPromise;
+  } finally {
+    quotaPromise = null;
+  }
 }
 
 async function addQuota() {

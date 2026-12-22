@@ -188,12 +188,14 @@ check('quota GET → 405', (await quota.onRequestGet()).status === 405);
 }
 {
   const t = seedToken();
+  const readStart = wxBlob._reads.length;
   wxBlob._m.set('sub_openid_abc', JSON.stringify({ quota: 7 }));
   const r = await quota.onRequestPost({ request: makeFetch('', {}, { Authorization: 'Bearer ' + t }), env: ENV });
   check('quota Bearer 有效 → 200 quota=7', r.status === 200 && (await r.json()).quota === 7);
   check('quota 读取全部用 strong 一致性', wxBlob._reads.every((x) => x.opts && x.opts.consistency === 'strong'));
   const r2 = await quota.onRequestPost({ request: makeFetch('', { token: t }), env: ENV });
   check('quota 也接受 body.token', r2.status === 200 && (await r2.json()).quota === 7);
+  check('quota 第二次复用 session 缓存（sess 只读 1 次）', wxBlob._reads.slice(readStart).filter((x) => x.k === 'sess_tok123').length === 1);
 }
 
 // ── add ───────────────────────────────────────────────────────
@@ -210,6 +212,7 @@ reset();
   check('add 写 sub_openid_abc', JSON.parse(wxBlob._m.get('sub_openid_abc')).quota === 1);
   const r2 = await add.onRequestPost({ request: makeFetch('', {}, { Authorization: 'Bearer ' + t }), env: ENV });
   check('add 第二次 → quota=2', (await r2.json()).quota === 2);
+  check('add 第二次复用 session 缓存（sess 只读 1 次）', wxBlob._reads.filter((x) => x.k === 'sess_tok123').length === 1);
 }
 {
   const t = seedToken();

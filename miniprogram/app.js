@@ -14,6 +14,7 @@
  *   （微信 require 不认 .json，兜底必须是 module.exports 的 JS 模块）。
  */
 const store = require('./utils/store.js');
+const wxapi = require('./utils/wxapi.js');
 
 App({
   globalData: {
@@ -21,9 +22,17 @@ App({
     bundle: null,
     /** bundle 载入时间戳（毫秒） */
     loadedAt: 0,
+    /** 启动时预取订阅次数；订阅页与这里复用 wxapi 内同一个进行中的请求 */
+    quotaPrefetch: null,
   },
 
   onLaunch() {
+    // 与首屏数据并行预取：进入订阅页前 token 与次数通常已准备好；失败不阻断首页。
+    this.globalData.quotaPrefetch = wxapi.queryQuota().catch((e) => {
+      console.warn('[app] 订阅次数预取失败：', e && e.message ? e.message : e);
+      return null;
+    });
+
     // 冷启动时先读缓存渲染，再异步拉线上静态 JSON 覆盖：首屏不等网络
     store.loadCached().then((cached) => {
       if (cached) this.globalData.bundle = cached;
