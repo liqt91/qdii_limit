@@ -80,7 +80,7 @@ export function indexMeta(key: string = NDX): IndexMeta {
  *
  * 从 path 推导而不是在 IndexMeta 里加一个字段：加指数时只改 funds.json、INDEXES
  * 和 src/pages 下那三个短页面，不该再多一份要同步的清单。
- * 两个地方用它：`<html data-board>`（整页身份）与 /my 的分段（每段一种印色），
+ * 用在 `<html data-board>`（整页身份）与 BaseLayout 的 theme-color 推导，
  * 两边必须得到同一个字符串，所以只留这一处定义。
  */
 export function indexSlug(key: string): string | null {
@@ -101,7 +101,7 @@ function allFundEntries(): any[] {
   return readJson<{ funds: any[] }>('funds.json', { funds: [] }).funds;
 }
 
-/** 按指数过滤后的 funds.json 条目。不传 indexKey = 全量（只有详情页/我的基金用）。 */
+/** 按指数过滤后的 funds.json 条目。不传 indexKey = 全量（只有详情页用）。 */
 function fundEntries(indexKey?: string): any[] {
   const all = allFundEntries();
   return indexKey ? all.filter((f) => f.indexKey === indexKey) : all;
@@ -254,15 +254,14 @@ export function loadTodaySnapshot(indexKey: string = NDX): DailySnapshot {
     : indexKey === NDX
       ? buildSnapshot(getToday())
       : { snapDate: getToday(), shares: [], monitoredCount: 0 };
-  // 美元份额不在站内展示：只监控人民币份额。统一在此过滤，首页/我的基金/详情页
+  // 美元份额不在站内展示：只监控人民币份额。统一在此过滤，首页/详情页
   // （getStaticPaths 同源）全部生效；scrape 仍继续抓美元数据，日后想展示删掉这两行即可。
   snap.shares = snap.shares.filter((s) => s.currency !== 'USD');
   snap.monitoredCount = snap.shares.length;
   return snap;
 }
 
-/** 「我的基金」需要全量份额清单；前端按 localStorage 里的代码做纯展示过滤，不需要后端接口。
- *  不传 indexKey = 跨指数全量（用户持有的可能是任一指数的人民币份额）。 */
+/** 份额清单（详情页按代码查份额用）。不传 indexKey = 跨指数全量。 */
 export function loadAllShares(indexKey?: string): FundShare[] {
   const history = readHistory();
   // 完全无历史（本地首次未跑 scrape）→ 回退 mock，保证 /f/[code] 仍有页面可构建

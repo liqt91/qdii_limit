@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- 纳指开门日报 · 小程序图标（推荐 A3）
+       纸感编辑风：墨底方块 + 纸色挖空，与 favicon.svg / nasdaq-logo.svg 同族。
+       意象：一扇半开的门，门缝透出暖光 = 开门后可投的额度。
+       配色：墨 #14130f / 纸 #fcfbf6 / 暖橙 #e08a3c。
+       2026-12-22 定案：全站额度色阶（橄榄 --heat-*）与 /my 页一并移除，
+       额度改由柱高编码；门缝暖橙不再需要跟任何「额度色」同族，转正。
+       暖橙只用于品牌图标的门缝，网页/小程序内不出现，不与身份色冲突。
+       纳指蓝/标普红是分站身份色，品牌层不占用。 -->
+  <rect width="1024" height="1024" rx="224" fill="#14130f"/>
+  <!-- 门框：纸色 Π 形（左柱/上梁/右柱） -->
+  <path d="M312 808 V280 H712 V808" fill="none" stroke="#fcfbf6" stroke-width="72" stroke-linecap="square"/>
+  <!-- 门扇：向内打开，墨底挖空 + 纸色描边 -->
+  <path d="M684 328 L528 416 V728 L684 760 Z" fill="#14130f" stroke="#fcfbf6" stroke-width="44" stroke-linejoin="miter"/>
+  <!-- 门缝光：暖橙 = 开门后的额度。墨底上醒目，48px 下可辨。
+       红不用：#a8322a 是标普身份色，这套语言没有涨跌这一维度。 -->
+  <rect x="392" y="392" width="72" height="344" fill="#e08a3c"/>
+</svg>

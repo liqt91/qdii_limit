@@ -1,8 +1,9 @@
 ---
 // 顶栏。2026-10-23 起站点在 qdii.liqt91.top，两个指数各占一个路径前缀：
-//   /ndx100 纳指100、/sp500 标普500；/my、/f/<code> 跨指数共用。
+//   /ndx100 纳指100、/sp500 标普500；/f/<code> 是份额详情（带指数身份）。
 // 导航第一项是指数名而不是「今日」：两个看板长得一样，只有把指数名放进导航，
 // 读者才知道自己在看哪一个。
+// 2026-12-22：移除「我的基金」页（/my），导航只剩两个指数项，共用页形态随之消失。
 import { INDEXES, NDX, SP500 } from '../data/loader';
 
 interface Props {
@@ -13,15 +14,10 @@ interface Props {
 const { brand = 'QDII 开门日报', navKey } = Astro.props;
 
 const path = Astro.url.pathname;
-// 兼容带与不带尾斜杠两种写法（/ndx100 与 /ndx100/ 都可能出现在外部链接里）
-const isCurrent = (p: string) => {
-  const bare = p.replace(/\/$/, '');
-  return path === p || path === bare || path.startsWith(bare + '/');
-};
 
 // 区分「没传」与「显式传 null」：没传才按路径猜。
-// 共用页（/my）如果也按路径猜，会落到「纳指」上，于是「纳指」和「我的基金」
-// 同时带 aria-current —— 屏幕阅读器会念两个当前页。
+// 现在所有页面都带指数身份（看板页与详情页都传了 navKey），显式 null 的分支
+// 在移除 /my 后已无调用点，但保留以防将来再加共用页时两个导航项同时高亮。
 const activeKey = navKey === null ? null : (navKey ?? (path.startsWith('/sp500') ? SP500 : NDX));
 const brandHref = activeKey === SP500 ? '/sp500/' : '/ndx100/';
 
@@ -35,14 +31,11 @@ const indexNav = INDEXES.map((i) => ({
   key: i.key,
 }));
 
-// 站标：两种形态，靠「这一页有没有指数身份」分开。
-//   有指数身份（/ndx100、/sp500、/f/<code>）→ 方块 + 挖空单字母 N / S；
-//   没有指数身份（/my）→ 方块 + 字标 QDII。
+// 站标：方块 + 挖空单字母 N / S，按「这一页的指数身份」分开。
 // 2026-10-26 用户原话：「纳指、标普还是单字母logo，其他情况用QDII logo」。
-// 2026-12-18：导航去掉「订阅」（邮件订阅链路已整体移除），现为三项。
-// ★ 共用页原来是借 N —— 那会说错话：/my 不是纳指页，顶着 N 等于把读者按进了纳指板块。
-//   QDII 是站点本身的缩写，两页都成立。
-// 两个形态的底色都取 --accent（纳指蓝 / 标普红 / 共用页墨色），字/字形用纸色，
+// 2026-12-18：导航去掉「订阅」（邮件订阅链路已整体移除）。
+// 2026-12-22：移除 /my（唯一的共用页）后，全站页面都有指数身份，QDII 字标形态无调用点。
+// 底色取 --accent（纳指蓝 / 标普红），字形用纸色，
 // 所以它读起来是「同一本书的第几卷」，不是两个产品。
 // ★ S 用曲线而不是七段式折线：N 本来就全是直线，字母自身该直该曲，不该为了「风格统一」
 //   把 S 掰成阶梯（那在 18px 下会读成「5」）。
@@ -74,7 +67,6 @@ const markStroke = isSp ? 2.9 : 2.6;
       {indexNav.map((i) => (
         <a href={i.href} aria-current={activeKey === i.key ? 'page' : undefined}>{i.label}</a>
       ))}
-      <a href="/my" aria-current={isCurrent('/my') ? 'page' : undefined}>我的基金</a>
     </nav>
   </div>
 </header>

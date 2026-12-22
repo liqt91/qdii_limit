@@ -1,6 +1,6 @@
 <!-- 首页：首屏两行制（结论句 + 一行小注），下面是家族额度列表。
      数字用等宽字体，状态用「方点 + 字色」，不用色块。 -->
-<view class="wrap">
+<view class="wrap board-ndx">
   <view wx:if="{{!ready}}" class="empty">正在载入…</view>
 
   <view wx:elif="{{empty}}" class="empty">

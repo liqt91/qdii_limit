@@ -26,7 +26,7 @@
       <text class="sec-i">01</text>
       <text class="sec-t">最近 21 天</text>
       <view class="sec-line"></view>
-      <text class="sec-a">深＝额度大</text>
+      <text class="sec-a">高＝额度大</text>
     </view>
     <view class="heat">
       <view class="hc {{h.kind}}" wx:for="{{heat}}" wx:for-item="h" wx:key="index"></view>
@@ -36,7 +36,7 @@
       <text>{{heatTo}}</text>
     </view>
     <view class="note">
-      深浅只表示当天单日能买多少；空心格是暂停，斜纹是额度未公布，虚线是状态未公布。
+      柱高只表示当天单日能买多少；空心短槽是暂停，斜纹是额度未公布，虚线是状态未公布。
     </view>
 
     <view wx:if="{{anns.length}}" class="sec">

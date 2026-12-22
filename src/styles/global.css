@@ -41,52 +41,12 @@
   --warn: #505f24;
   --stop: #6a6a68;
 
-  /* ── 额度热力条：全站唯一一套，**不随板块变** ─────────────────────────
-     四档明度阶梯，深＝额度大，浅＝额度小；没有数字的日子不用颜色，交给纹理
-     （暂停=空心框 / 未公布=斜纹 / 未知=虚线框）。
-
-     ★ 为什么必须固定：这四档编码的是**额度**，是一把尺。同一只基金 400 元，
-       在纳指页和在标普页必须是同一个颜色——否则「深」的含义会跟着版面漂移，
-       读者在 /my 上同时看到两段时，也没法拿同一种深浅去比两段的额度。
-       2026-10-23 试过按板块从 --accent 派生，旋即撤回：结论色可以分板块，
-       量纲色不行。
-     ★ 为什么是**橄榄绿**：灰阶、灰紫两版用户都否了（「灰阶不好看」、
-       「还是换回绿色看看」）。绿色确实是这个看板读起来最自然的一支——
-       但绿已经让给「可投」（--ok #2c6e4f）了，所以这不是随便一支绿：
-       它整体往黄侧推（Lab 色相角 ≈117°，--ok 是 ≈150°），深档与 --ok 的
-       ΔE 24.6，读起来是「深橄榄」而不是「那个绿」。
-       ★ 别为了顺眼把色相往青侧拉：退回松绿那一版 ΔE 立刻掉到 7，
-         「额度最大」会被读成「可投」。门禁那条 ΔE ≥ 20 拦的就是这一下。
-       ★ 也别改用灰阶：暂停也是灰（L* 43.3 正好落在四档中间），灰阶无论怎么
-         排都有一档贴着它（最好只到 ΔE 13）。灰阶做量纲色在道理上最纯，
-         但在一个「暂停也是灰」的体系里，它必然和状态色抢同一个灰。
-       历史：松绿（ΔE 7 撞 --ok）→ 钢蓝（纳指换蓝后不能再占）→ 中性灰
-       （观感偏素 + 上面那个硬伤）→ 灰紫（排除法挑出来的，观感也不行）→
-       橄榄绿（让开色相之后才成立）。
-     ★ 明度 L* = 81.9 / 72.0 / 60.0 / 37.9，深档仍在最初的松绿阶梯（39）上——
-       「越深＝额度越大」的读数习惯从第一天到现在没变过。相邻 ΔE 13.4 / 13.8 / 23.8。
-       与 --ok / --warn / --stop 的最近距离分别是 ΔE 24.4 / 23.8 / 34.4。
-     ★ 彩度 C* = 28.0 / 37.1 / 43.8 / 34.9，随明度递增但**有下限**：
-       2026-10-26 第三轮反馈「热力图的浅色和交易日历中的浅色感觉不是一个颜色」。
-       根因两层：
-       ① 当时最浅档是 #dae1bb（C*=19.9、L*=88.1、对纸 ΔE 20.3），铺在近白的纸上
-          **读不出色相**——一条热力条里左边几格是橄榄、右边十几格是米色，像两种颜色。
-       ② 更硬的一层：日历柱身写的是 `color-mix(--warn 20%, transparent)`，叠纸后
-          实测 #d9dbcc、C* 只有 ~10（几乎灰绿），而热力条 l1 是 C*=28。
-          色相只差 1°、彩度差近三倍 → 并排就是「两支绿」。
-          ★ 2026-10-26 第四轮起柱整根撤掉（日历不用图形编码额度），这一层不复存在；
-            但「浅档彩度必须有下限」仍然成立——热力条本身就占整页 173 格。
-       实测：C* 低于 ~24 时，L* 85 以上就只剩「米白偏绿」。现值 C*=28.0、
-       对纸 ΔE 30.5，第一档明确是淡橄榄。
-       ★ 但别再往上推：浅档每张卡都有一行、出现频率最高（今天 173 格 / 198 格），
-         C* 32 以上整页就成色块了。
-       深档只有 >600 元那一档，才敢给足颜色。
-     ★ 改这四行必须同步改 miniprogram/app.wxss（WXSS 不认 color-mix，只能抄）；
-       check:index 会逐字比对两端，并重算明度阶梯与色差。 */
-  --heat-1: #c7d19c;
-  --heat-2: #aab772;
-  --heat-3: #879848;
-  --heat-4: #505f24;
+  /* ── 额度热力条：2026-12-22 起全站统一用 bars（柱高编码额度）─────────
+     额度曾有一套橄榄四档色阶（--heat-1..4），但深两档从不上屏（数据最大 200、
+     第三档要 300 起步），唯一用它的 /my 页也已移除，色阶没有存在价值了。
+     现在额度交给柱高（.heat.bars .hc 的 height 45/65/85/100%），颜色交还给
+     身份（纳指蓝 / 标普红）。「几何编码可跟身份，颜色编码不行」。
+     ★ 别加回第四支色相：绿=能买、蓝/红=身份、灰=结构，各有其主。 */
 
   /* ★ 2026-10-26 收敛掉三支色（外加两个从未被引用的死变量 --cal-off / --cal-amt）。
      它们原本不是三支颜色，是**同一支绿落了三遍**：
@@ -101,10 +61,10 @@
      现在方点沿用那三档（见下面 .cl-dot-* 的注释）。
      ★ 收敛后的分工，**一个色相只承担一个含义**：
        绿   = 能买        （只有 --ok 一支；周历柱、今日环、本周书签、日报墙数字全用它）
-       橄榄 = 额度        （--heat-1..4 四档明度；--warn 与最深档同值，用户 2026-10-23 指定）
+       橄榄 = 限额        （只有 --warn 一支；2026-12-22 删去额度四档后橄榄只剩这个含义）
        灰   = 结构        （墨阶 · --stop · --ink-3）
        蓝/红 = 身份       （每页只出现一支，见下面「分站身份」）
-     一页上的色相家族因此从 4 个（蓝·绿·橄榄·赭黄）降到 3 个，非中性色值从 7 个降到 5 个。
+     2026-12-22 又去掉额度四档（改柱高编码），一页上的色相家族仍是 3 个（蓝·绿·橄榄·灰中橄榄只占限额）。
      ★ 别再为了「某个地方顺眼一点」加回第四支色相：加之前先问它属于上面四类里的哪一类，
        答不上来就说明它只是把已有的含义又涂了一遍。 */
 
@@ -158,11 +118,10 @@
    两个看板版式、字号、行距、纸色完全相同，只有 --accent 不同。
    印色落点（全部是细线或小面积实体，纸感风格里不铺色块）：
      当前导航项的下划线 · 小节编号 [01] · 站标方块
-     · 历史页切换器的当前项 · 选中的文字 · 份额链接的悬停下划线
-     · /my 分段的标题竖条（那页一屏里有两个指数，靠它分）
-     · 表格行悬停的淡底（6% 印色混纸面，只在指到那一行时出现）。
+     · 选中的文字 · 份额链接的悬停下划线
+     · 表格行悬停的淡底（6% 印色混纸面，只在指到那一行时出现）
+     · 额度热力柱（2026-12-22 起柱高编码额度、颜色取印色）。
    ★ 顶栏那道 3px 色带 2026-10-26 已移除，见下面那条注释。
-   ★ 热力条不在这个清单里——它是量纲色，全站固定（见 :root 的 --heat-*）。
    读者从标普跳到纳指，第一眼该是「书脊上的印色换了」，而不是「换了本书」。
 
    ★ 纳指＝蓝、标普＝红、暂停＝灰（见 :root 的 --stop）。这三者互斥是硬约束：
@@ -541,18 +500,6 @@ a { color: inherit; text-decoration: none; }
   margin: 0;
   white-space: nowrap;
 }
-/* /my 的分段标题：一屏里同时有两个指数，标题前一条印色竖条把它们分开。
-   首页的小节标题有 [01] 编号当锚点，而 /my 的编号会随筛选跳号（所以那边不传 index），
-   竖条接替这个位置——它只标「这一段属于哪个指数」，不带任何结论。 */
-.my-sec > .sec .sec-t::before {
-  content: "";
-  display: inline-block;
-  width: 3px;
-  height: 0.82em;
-  margin-right: 9px;
-  vertical-align: -0.04em;
-  background: var(--accent);
-}
 .sec-line {
   flex: 1;
   height: 1px;
@@ -798,12 +745,8 @@ a { color: inherit; text-decoration: none; }
      只有一两天数据的指数（标普500 首日）会被 flex:1 拉成一整块 280×280 的方块——
      那看起来像个色块，而不是「只有一天数据」。 */
 .hc { flex: 1 1 0; min-width: 0; max-width: calc((100% - 60px) / 21); aspect-ratio: 1 / 1; position: relative; background: var(--rule); }
-/* 每档都带兜底：没有 data-board 的页面（共用页）拿不到 --heat-*，
-   退成纸线色——是「这页没有热力条的配色」，而不是借用别的板块的主色。 */
-.hc.l1 { background: var(--heat-1, var(--rule)); }
-.hc.l2 { background: var(--heat-2, var(--rule)); }
-.hc.l3 { background: var(--heat-3, var(--rule)); }
-.hc.l4 { background: var(--heat-4, var(--rule)); }
+/* 2026-12-22：橄榄四档色阶随 /my 移除。cells 变体已无调用点，
+   全站统一用 bars（柱高编码 + 印色）。保留这些状态纹理仅为兼容，不再有橄榄色。 */
 .hc.off { background: transparent; outline: 1px solid var(--rule-2); outline-offset: -1px; }
 /* na = 那天份额还没成立。色块版里它和「暂停」同形（空心框，靠悬停文字区分），
    柱状版里两者必须分开：暂停是「有记录、关着」，尚未成立是「连记录都不该有」。
@@ -813,7 +756,7 @@ a { color: inherit; text-decoration: none; }
 .hc.miss {
   background: transparent;
   outline: 1px solid var(--rule); outline-offset: -1px;
-  background-image: repeating-linear-gradient(45deg, var(--heat-2, var(--rule-2)) 0 1.5px, transparent 1.5px 4px);
+  background-image: repeating-linear-gradient(45deg, var(--ink-3) 0 1.5px, transparent 1.5px 4px);
 }
 .heat-axis {
   display: flex; justify-content: space-between;
@@ -908,8 +851,8 @@ a { color: inherit; text-decoration: none; }
 
 /* ── 基金额度列表（一份额一行） ──────────────────────────────
    2026-10-27 取代原来的双列卡片网格。取舍见 FundTable.astro 头注释。
-   ★ 表格只负责「排布」，不引入任何新颜色：额度走墨色、暂停走 --stop、
-     待核验走 --warn、热力四档仍是 --heat-1..4。一个色相一个含义这条没破。 */
+   ★ 表格只负责「排布」，不引入任何新颜色：额度用柱高（印色）、暂停走 --stop、
+     待核验走 --warn。一个色相一个含义这条没破。 */
 .ftblwrap { margin: 0 0 10px; }
 .ftbl {
   width: 100%; border-collapse: collapse; table-layout: fixed;
@@ -1151,37 +1094,17 @@ a { color: inherit; text-decoration: none; }
   .heat.bars .hc.off { width: 10px; max-width: 10px; }
 }
 
-/* 图例方点：四档连起来读成一把尺，其余是纹理。
-   ★ 边长 13px 是**跟热力格对齐**的（`.hc` 在双列布局里实测 13.3×13.3），不是随手挑的 8px：
-     图例是让人拿它对格子的尺，比格子小一半就只能靠猜。改 .hc 尺寸要同步这里（以及小程序）。 */
+/* 图例方点：暂停 = 空心框，其余档位改由柱高（.ramp-bars）表达。
+   ★ 2026-12-22：橄榄四档图例随色阶一起移除，额度交给柱高。 */
 .lg { display: inline-block; width: 13px; height: 13px; vertical-align: middle; margin-right: 6px; }
-.lg.l1 { background: var(--heat-1, var(--rule-2)); }
-.lg.l2 { background: var(--heat-2, var(--rule-2)); }
-.lg.l3 { background: var(--heat-3, var(--rule-2)); }
-.lg.l4 { background: var(--heat-4, var(--rule-2)); }
 .lg.off { background: transparent; border: 1px solid var(--rule-2); }
 .lg.miss {
   background: transparent;
   border: 1px solid var(--rule-2);
-  background-image: repeating-linear-gradient(45deg, var(--heat-2, var(--rule-2)) 0 1px, transparent 1px 3px);
+  background-image: repeating-linear-gradient(45deg, var(--ink-3) 0 1px, transparent 1px 3px);
 }
 .ramp-legend { display: inline-flex; align-items: center; }
 .ramp-legend .lg { margin-right: 0; }
-/* 色阶用一条硬分段的窄带代替四个方块（2026-10-27）：
-   四个色块并排时，最深那一档会单独占一块面积，在小尺寸下成了页面上最重的一点；
-   连成一条 46×10 的窄带，读法是「一把尺」而不是「四张色卡」，占地也只有原来的一半。
-   ★ 硬分段（0 25% / 25% 50% …）而不是平滑渐变：额度本来就是四档离散值，
-     做成渐变会暗示中间还有档位。改 --heat-* 时这条会跟着变，不用同步改色值。 */
-.ramp {
-  display: inline-block; width: 46px; height: 10px; vertical-align: middle;
-  background: linear-gradient(
-    90deg,
-    var(--heat-1, var(--rule)) 0 25%,
-    var(--heat-2, var(--rule)) 25% 50%,
-    var(--heat-3, var(--rule)) 50% 75%,
-    var(--heat-4, var(--rule)) 75% 100%
-  );
-}
 /* 色阶两端各钉一个字：一条色带只能说明「有深有浅」，说不出深浅对应什么
    （额度大还是额度小）。「少」「多」把方向钉死，图例自己讲完自己。 */
 .lg-cap {
@@ -1524,104 +1447,8 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: 0;
 }
 
-/* ── 我的基金 ── */
-/* 输入线不横贯整栏：760px 的下划线太宽，视觉上把这一小块拉散。
-   收到 460px，也和上面 .my-hint 的 56ch（约 460px）左对齐成同一列。 */
-.my-input {
-  width: 100%;
-  max-width: 460px;
-  padding: 12px 0;
-  border: none;
-  border-bottom: 1px solid var(--rule-2);
-  border-radius: 0;
-  font-family: var(--mono);
-  font-size: 14px;
-  background: transparent;
-  color: var(--ink);
-  margin-bottom: 18px;
-  transition: border-color .14s ease;
-}
-.my-input::placeholder { color: var(--ghost); font-family: var(--sans); }
-.my-input:focus { outline: none; border-bottom-color: var(--ink); }
-/* 我的基金页的引导语（50+ 字）若按 14px 排会超过 760px 的栏宽，
-   而旧的 max-width:56ch（约 460px）又只容三十几字，于是会在句子中间折行、
-   第二行只剩半句，读起来像被切断。降一档到 13.5px 并放开宽度。 */
-.my-hint {
-  color: var(--ink-2);
-  font-size: 13.5px;
-  line-height: 1.85;
-  margin: 0 0 20px;
-  max-width: none;
-}
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
-.chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  font-family: var(--mono); font-size: 12.5px;
-  color: var(--ink-2);
-  border: 1px solid var(--rule-2);
-  border-radius: 2px;
-  padding: 3px 4px 3px 9px;
-  background: transparent;
-}
-.chip button { border: none; background: none; color: var(--ink-3); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
-.chip button:hover { color: var(--stop); }
-/* 输入区包裹层：只包 input + 提示行，两者同宽（与提示行左对齐成一条列） */
-.my-add { max-width: 460px; }
-/* 校验提示：默认不占位（min-height 留 1 行会撑高空白区，故用 :empty 隐藏） */
-.my-msg {
-  margin: 8px 0 0;
-  font-size: 12.5px;
-  line-height: 1.7;
-  color: var(--ink-3);
-}
-.my-msg:empty { display: none; }
-.my-msg.is-ok { color: var(--ok); }
-.my-msg.is-err { color: var(--stop); }
-
-/* ── 指数切换器 ────────────────────────────────────────────────────
-   两处用到：历史页（两个 <a>，换 URL）、我的基金（两个 <button>，只改本地状态）。
-   语义不同但皮肤一致——读者不该被迫分辨两者区别。
-   不做药丸、不做分段底色：切的是「哪个指数」，不是「哪个视图」，
-   一行小字 + 当前项一条下划线，与整站的编辑风一致。 */
-.idx-switch { display: flex; flex-wrap: wrap; align-items: baseline; gap: 18px; margin: 0 0 22px; }
-.idx-switch a, .idx-switch button, .idx-switch span {
-  font-family: var(--sans);
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--ink-3);
-  background: none;
-  border: 0;
-  padding: 0 0 2px;
-  cursor: pointer;
-  text-decoration: none;
-}
-.idx-switch a:hover, .idx-switch button:hover { color: var(--ink); }
-/* 当前项在链接版里是个 <span>（点它没意义），鼠标不该显示成可点 */
-.idx-switch span { cursor: default; }
-.idx-switch .is-on { color: var(--ink); border-bottom: 1px solid var(--ink); }
-
-/* 持仓小结：一句话，跟着筛选走。数字用等宽，避免「10 元」与「100 元」抖动 */
-.my-sum { font-size: 13.5px; line-height: 1.8; color: var(--ink-2); margin: 0 0 6px; }
-.my-sum b { font-family: var(--mono); font-weight: 400; color: var(--ink); }
-.my-sum:empty { display: none; }
-/* 持仓清单：两列，皮肤与首页看板一致，但「哪张卡在右列」由 JS 标 .is-right 决定。
-   不能直接用 .grid 的 `:nth-child(2n)`：它数的是**全部** DOM 子节点，被 hidden 的
-   兄弟节点也算在内，筛选后奇偶彻底对不上，右边线就会悬在半宽处。 */
-.my-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
-  border-top: 1px solid var(--rule);
-}
-.my-list > .fam {
-  border: none;
-  border-bottom: 1px solid var(--rule);
-  border-right: 1px solid var(--rule);
-  padding: 18px 20px 16px;
-}
-.my-list > .fam.is-right { border-right: none; }
-.my-list > .fam[hidden] { display: none; }
-
+/* 2026-12-22：移除 /my 页，其上专有的输入线 / chips / 指数切换器 / 持仓小结 /
+   两列清单样式一并删除（均只剩该页使用，见本次改动记录）。 */
 
 /* 空态：只留一句话。原先上下各一条横线，但输入线就在它上方不远处，
    再夹两条线等于把这小块横切成三段，读起来比不画线更碎。 */
@@ -1783,10 +1610,6 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 860px) {
   .grid { grid-template-columns: 1fr; }
   .grid > .fam { border-right: none; padding: 18px 0 16px; }
-  /* 持仓清单跟随看板一起退回单列：两列下 390 宽每张卡只有 170px，
-     21 格热力会被压成 5px 的小点 */
-  .my-list { grid-template-columns: 1fr; }
-  .my-list > .fam { border-right: none; padding: 18px 0 16px; }
 }
 @media (max-width: 620px) {
   .grid > .fam { padding: 16px 0 14px; }
@@ -1797,7 +1620,7 @@ a { color: inherit; text-decoration: none; }
   .sec-a, .sec-extra { width: 100%; text-align: right; margin-top: 2px; }
   .sec-extra { justify-content: flex-end; flex-wrap: wrap; row-gap: 6px; }
   /* 顶栏在窄屏折成两行：品牌一行、导航一行。
-     导航现为三项（纳指 / 标普 / 我的基金）；390 宽下不加 nowrap 会把短词拆成竖排两字。
+     导航为两项（纳指 / 标普）；390 宽下不加 nowrap 会把短词拆成竖排两字。
      nowrap 挡住词内折行，换行只发生在两个 flex 项之间。 */
   .site-head-inner { flex-wrap: wrap; row-gap: 8px; }
   .site-brand { font-size: 14px; }

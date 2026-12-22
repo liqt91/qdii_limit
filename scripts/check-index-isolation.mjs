@@ -630,27 +630,14 @@ if (CHECK_DIST) {
         : '无共同交易日',
     );
 
-    // 7.5 共用页 /my：只能有一个当前页，且收录两边的份额
-    const my = readPage(path.join('my', 'index.html'));
-    ok('dist/my/index.html 存在', my !== null);
-    if (my) {
-      // 「两个 aria-current」是这个页面在加指数时的确踩过的 bug（SiteHeader 缺省
-      // navKey 会落到纳指，于是「纳指」和「我的基金」同时声称自己是当前页）
-      const currents = [...my.matchAll(/aria-current="page"[^>]*>([^<]*)</g)].map((m) => m[1]);
-      eq('/my 的 aria-current 恰好 1 个', currents.length, 1);
-      eq('/my 的当前页是「我的基金」', currents[0], '我的基金');
-      const known = JSON.parse((my.match(/id="knownCodes"[^>]*>([^<]*)</) || [])[1] || '[]');
-      const cnyUnion = new Set(
-        indexes.flatMap((k) =>
-          funds
-            .filter((f) => f.indexKey === k && f.currency !== 'USD')
-            .flatMap((f) => f.codes.map((c) => c.code))
-        )
-      );
-      eq('/my 的 knownCodes == 两指数人民币份额并集', known.length, cnyUnion.size);
-      const idxInPage = [...new Set([...my.matchAll(/data-index="([^"]*)"/g)].map((m) => m[1]))].sort();
-      eq('/my 按指数分段，段集合 == 指数集合', idxInPage.join(','), [...indexes].sort().join(','));
-    }
+    // 7.5 我的基金页已于 2026-12-22 移除（q：没啥用，且它是唯一上橄榄色阶的页面）。
+    // 反向断言防回潮：页面、组件、导航项三者任一个回来就红。
+    ok('dist/my/index.html 已移除（我的基金页不再构建）', readPage(path.join('my', 'index.html')) === null);
+    ok('src/pages/my.astro 已删除', !fs.existsSync(path.join(ROOT, 'src', 'pages', 'my.astro')));
+    ok('FamilyCard / IndexSwitch 组件已删除（只被 /my 用）',
+      !fs.existsSync(path.join(ROOT, 'src', 'components', 'FamilyCard.astro')) &&
+      !fs.existsSync(path.join(ROOT, 'src', 'components', 'IndexSwitch.astro')));
+    ok('导航不再有「我的基金」项', !/href="\/my"/.test(pageOf(path.join('ndx100', 'index.html')) || ''));
 
     // 7.6 详情页回跳：纳指的份额回纳指，标普的回标普
     for (const [k, label] of [
@@ -767,87 +754,18 @@ ok(`两套 --accent 不同（${v1.accent} vs ${v2.accent}）`, v1.accent !== v2.
 const accentDE = deltaE(v1.accent, v2.accent);
 ok(`两套 --accent 色差 ΔE ≥ 40（一眼分得开）`, accentDE >= 40, `ΔE=${accentDE.toFixed(1)}`);
 
-// ── 额度热力条的四档：全站唯一一套，不跟板块走 ─────────────────────────
-// 它编码的是**额度**，是一把尺：同一只基金 400 元，在纳指页、标普页、/my 的两段里
-// 必须是同一个颜色。2026-10-23 一度按板块从 --accent 派生，旋即撤回——
-// 结论色可以分板块，量纲色不行（否则「深」的含义会跟着版面漂移）。
-//
-// 回归：它曾经是一支独立的松绿，heat-4 #2f6650 与状态色 --ok #2c6e4f 的 ΔE 只有 7，
-// 「额度最大」和「可投」几乎是同一种绿。中间走过钢蓝、中性灰、灰紫（排除法），
-// 用户 2026-10-23 都否了，最后定在**橄榄绿**——绿是用户要的，但色相往黄侧让开
-// --ok（117° vs 150°），深档 ΔE 24.6 才成立。下面那条 ΔE ≥ 20 就是在守这一让。
-// ★ 别把阈值降到 10：松绿那版 ΔE 7 会立刻「通过」，等于把坑放回来。
-const heat = [1, 2, 3, 4].map((i) => rootVars[`heat-${i}`]);
-ok(':root 声明了 --heat-1..4（全站唯一一套热力色）', heat.every(Boolean), heat.join(' / '));
-
-if (heat.every(Boolean)) {
-  // 四档必须是**同一条阶梯**，不是四个碰巧明暗不同的颜色。
-  // 判据用 Lab 色相角：同一色相的四档，色相角应当几乎重合（当前极差 2.4°）。
-  // 这比「色度相近」更准——浅档彩度天然低，色度本来就差一截，但色相不该变。
-  const hues = heat.map((h) => {
-    const [, a, b] = toLab(h);
-    return (Math.atan2(b, a) * 180) / Math.PI;
-  });
+// ── 额度热力条：2026-12-22 起全站统一柱高编码（.heat.bars），橄榄四档色阶已移除 ──
+// 背景：色阶那套 --heat-1..4 有两个死结——深两档从不上屏（数据最大 200，第三档要 300），
+// 唯一用它的 /my 页也已删除。额度改由柱高表达（45/65/85/100%），颜色交还给身份印色。
+// 这里用**反向断言**防回潮：--heat-* 定义不许回来，柱子必须靠 height 分档、用印色上色。
+const heatDefs = [...css.matchAll(/--heat-[1-4]\s*:/g)];
+ok('橄榄四档 --heat-* 已移除（额度改柱高编码）', heatDefs.length === 0, `残留 ${heatDefs.length} 处定义`);
+ok('网页 CSS 无橄榄色值字面量', !/#c7d19c|#aab772|#879848/i.test(css));
+ok('额度柱身用印色 var(--accent)', /\.heat\.bars\s*\.hc\s*\{[^}]*background:\s*var\(--accent/.test(css));
+for (const [lv, h] of [['l1', '45%'], ['l2', '65%'], ['l3', '85%'], ['l4', '100%']]) {
   ok(
-    '热力四档同色相（Lab 色相角极差 ≤ 12°）',
-    Math.max(...hues) - Math.min(...hues) <= 12,
-    `极差 ${(Math.max(...hues) - Math.min(...hues)).toFixed(1)}°（${hues.map((x) => x.toFixed(1)).join(' / ')}）`
-  );
-
-  // 明度阶梯是热力条唯一的编码维度：顺序错了「额度大」会看成「额度小」
-  const Ls = heat.map((h) => toLab(h)[0]);
-  ok(
-    '热力四档明度严格递减',
-    Ls.every((L, i) => i === 0 || L < Ls[i - 1] - 2),
-    `L*= ${Ls.map((L) => L.toFixed(1)).join(' > ')}`
-  );
-
-  const steps = [1, 2, 3].map((i) => deltaE(heat[i - 1], heat[i]));
-  ok(
-    '热力相邻两档 ΔE ≥ 10（并排分得开）',
-    Math.min(...steps) >= 10,
-    `ΔE= ${steps.map((d) => d.toFixed(1)).join(' / ')}`
-  );
-
-  const fade = deltaE(heat[0], rootVars.paper);
-  ok('热力最浅档与纸色 ΔE ≥ 8（第一档看得见）', fade >= 8, `ΔE=${fade.toFixed(1)}`);
-
-  // 热力条不许和任何「含义」撞色：两个状态墨是结论，两个印色是身份。
-  // 撞了以后同一个颜色在页面上读两种意思，而字面值全都合法——只有算色差才发现。
-  // ★ --warn（限额）是**唯一豁免**：用户 2026-10-23 明确要求「限额申购的绿色也换成热力条这个」，
-  //   两处同值 #505f24。豁免的理由：热力最深档只在额度 >600 时才出现（实际数据里几乎没有），
-  //   而同屏最常见的限额点旁边是 l1/l2——所以下面单独断言「前三档必须让开」。
-  const clashes = [
-    ['--ok（可投）', rootVars.ok],
-    ['--stop（暂停）', rootVars.stop],
-    ['纳指印色', boardVars.ndx100?.accent],
-    ['标普印色', boardVars.sp500?.accent],
-  ];
-  for (const [name, color] of clashes) {
-    if (!color) continue;
-    const d = Math.min(...heat.map((h) => deltaE(h, color)));
-    ok(`热力四档都不接近 ${name}（ΔE ≥ 20）`, d >= 20, `最小 ΔE=${d.toFixed(1)}`);
-  }
-  const warnGap = Math.min(...heat.slice(0, 3).map((h) => deltaE(h, rootVars.warn)));
-  ok(
-    '--warn（限额）与热力前三档 ΔE ≥ 20（只允许撞最深档）',
-    warnGap >= 20,
-    `最小 ΔE=${warnGap.toFixed(1)}`
-  );
-}
-
-// 一份定义就够：出现第二份（不管挂在哪个选择器上），两页的「深」就不是同一件事了。
-// 只匹配 `--heat-N:`（定义），不匹配 .hc 里的 var(--heat-N, …)。
-const heatDefs = [...css.matchAll(/([^{}]+)\{([^{}]*--heat-[1-4]\s*:[^}]*)\}/g)].map(([, sel]) =>
-  sel.trim().replace(/\s+/g, ' ')
-);
-ok('--heat-* 只在 :root 定义（不许按板块另起一套）', heatDefs.length === 1 && heatDefs[0] === ':root', heatDefs.join(' | '));
-
-// 格子必须引用变量：写死颜色等于多出一套没法校验的色值
-for (const lv of [1, 2, 3, 4]) {
-  ok(
-    `.hc.l${lv} 用 var(--heat-${lv})`,
-    new RegExp(`\\.hc\\.l${lv}\\s*\\{[^}]*var\\(--heat-${lv}\\b`).test(css)
+    `.heat.bars .hc.${lv} 柱高 ${h}（量纲走高度）`,
+    new RegExp(`\\.heat\\.bars\\s*\\.hc\\.${lv}\\s*\\{[^}]*height:\\s*${h.replace('%', '\\%')}`).test(css)
   );
 }
 
@@ -865,13 +783,8 @@ if (fs.existsSync(MP_CSS)) {
   const mpCss = fs.readFileSync(MP_CSS, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const mpVars = {};
   for (const [, name, value] of mpCss.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) mpVars[name] = value.trim();
-  for (const lv of [1, 2, 3, 4]) {
-    eq(
-      `小程序 --heat-${lv} 与网页逐字一致`,
-      (mpVars[`heat-${lv}`] || '').toLowerCase(),
-      String(rootVars[`heat-${lv}`] || '').toLowerCase()
-    );
-  }
+  // 2026-12-22：额度改柱高编码，小程序也不许再有橄榄四档（防回潮）。
+  ok('小程序 CSS 无 --heat-* 定义（与网页同步去橄榄）', !/--heat-[1-4]\s*:/.test(mpCss));
   eq('小程序 --stop 与网页一致（暂停同色）', (mpVars.stop || '').toLowerCase(), String(rootVars.stop || '').toLowerCase());
   eq('小程序 --warn 与网页一致（限额同色）', (mpVars.warn || '').toLowerCase(), String(rootVars.warn || '').toLowerCase());
 }
@@ -957,14 +870,10 @@ for (const [name, re] of [
   ok(`印色仍落在${name}`, re.test(css));
 }
 
-// 2026-10-23 追加的两处落点：选中文字、/my 分段标题的竖条。
-// 它们都很小，但「印色只出现在顶栏」会让身份感止步于首屏——而选中文字是
-// 复制数据时天天碰到的动作，/my 是唯一一页「两个指数同屏」的地方。
+// 2026-10-23 追加的落点：选中文字。它很小，但「印色只出现在顶栏」会让身份感
+// 止步于首屏——复制数据是天天碰到的动作。
+// 原「/my 分段标题竖条」随 /my 页于 2026-12-22 移除，断言一并删除（对象不存在）。
 ok('::selection 用印色', /::selection\s*\{[^}]*background:\s*var\(--accent\)/.test(css));
-ok(
-  '/my 分段标题前的竖条用印色',
-  /\.my-sec\s*>\s*\.sec\s+\.sec-t::before\s*\{[^}]*background:\s*var\(--accent\)/.test(css)
-);
 
 // ── 语义色的收敛（2026-10-26）──────────────────────────────────────
 // 用户原话：「纳指、标普各自页面颜色太多了」。审计下来根因不是色值数量，而是
@@ -1226,29 +1135,18 @@ for (const [where, sel, v] of [
   );
 }
 
-// D. 限额标签＝橄榄，不是可投的松绿。
-// 一张卡里同时有「右上角状态标签」和「下方 21 格热力条」：标签若是松绿、格子是橄榄，
-// 同一个视野里就是两支绿——这是 2026-10-26「颜色太多」的另一半（前半是同一支绿写三遍）。
-// 用户 2026-10-23 原话「限额申购的绿色也换成热力条这个」，指的正是这一条。
-const famCard = fs.readFileSync(path.join(ROOT, 'src', 'components', 'FamilyCard.astro'), 'utf8');
+// D. 限额标签＝橄榄（--warn），不是可投的松绿（--ok）。
+// 2026-12-22：额度四档色阶删除后，橄榄在站内只剩「限额」这一个含义（详情页状态列）。
+// 家族卡（FamilyCard）随 /my 一起移除，原来的「标签与热力条同族」断言失去对象，删去。
 ok(
-  "FamilyCard 里 LIMITED 走 tag-limit（限额＝橄榄，与热力条同族）",
-  /famStatus === 'LIMITED'\s*\?\s*'tag-limit'/.test(famCard),
-  '限额标签若回退到 tag-ok，一张卡里又会出现两支绿'
-);
-ok('.tag-limit 用 var(--warn)', /\.tag-limit\s*\{[^}]*color:\s*var\(--warn\)/.test(css));
-ok(
-  '.st-limit 用 var(--warn)（详情页状态列与家族卡同口径）',
+  '.st-limit 用 var(--warn)（详情页限额列＝橄榄，与可投绿分开）',
   /\.st-limit\s*\{[^}]*color:\s*var\(--warn\)/.test(css)
 );
 // 跨端：小程序自己算 famCls，漏改就是「网页橄榄、小程序松绿」
 const mpStorePath = path.join(ROOT, 'miniprogram', 'utils', 'store.js');
 if (fs.existsSync(mpStorePath)) {
   const mpStore = fs.readFileSync(mpStorePath, 'utf8');
-  ok(
-    "小程序 famCls 里 LIMITED 走 tag-limit",
-    /s === 'LIMITED'\)\s*return 'tag-limit'/.test(mpStore)
-  );
+  ok("小程序 famCls 里 LIMITED 走 tag-limit", /s === 'LIMITED'\)\s*return 'tag-limit'/.test(mpStore));
 }
 
 // C. 色相家族计数 + 同相窗口去重。
@@ -1313,18 +1211,16 @@ if (clusters.length > 1) {
   }
 }
 const famDesc = clusters.map((c) => c.map((e) => `${e.name}@${e.hue.toFixed(0)}°`).join('+')).join(' | ');
-ok('非中性色相家族 ≤ 4（绿 / 橄榄 / 蓝 / 红）', clusters.length <= 4, famDesc);
-
-// 同一支颜色写了第二遍：同一个 20° 窗口里不许出现两个不同的语义。
-// 热力四档是**同色相的明度阶梯**（这是它的设计，不是失误），所以白名单只放它们，
-// 外加 --warn（与 heat-4 同值，用户 2026-10-23 明确要求「限额的绿换成热力条这个」）。
-const HEAT_FAMILY = new Set(['heat-1', 'heat-2', 'heat-3', 'heat-4', 'warn']);
+// 2026-12-22：额度四档色阶删除后，非中性色只剩绿(能买)/橄榄(限额)/蓝(纳指)/红(标普)，
+// 恰好每个色相家族一个语义。这条等值断言比原来的「≤4 + 白名单」更严——
+// 任何一个色相家族出现第二支语义色（比如有人加回一支「能买」的绿）就红。
+ok('非中性色相家族恰好 4 个（绿 / 橄榄 / 蓝 / 红各一支）', clusters.length === 4, famDesc);
 for (const c of clusters) {
-  const outsiders = c.filter((e) => !HEAT_FAMILY.has(e.name));
-  ok(
-    `色相 ${c[0].hue.toFixed(0)}° 家族里只有一个语义（${outsiders.map((e) => e.name).join(' / ') || '热力阶梯'}）`,
-    outsiders.length <= 1,
-    outsiders.map((e) => `${e.name}=${e.hex}`).join(' , ')
+  eq(
+    `色相 ${c[0].hue.toFixed(0)}° 家族恰好一个语义`,
+    c.length,
+    1,
+    c.map((e) => `${e.name}=${e.hex}`).join(' , ')
   );
 }
 
@@ -1397,38 +1293,11 @@ if (CHECK_DIST) {
       // 站名带指数名（headerBrand 是给共用页用的，指数页别顺手也传）
       eq(`${p_(rel)} 顶栏站名带指数名`, brandTextOf(h), b.slug === 'sp500' ? '标普500开门日报' : '纳指100开门日报');
     }
-    // 共用页：没有指数身份 → 换成 QDII 字标（用户原话「其他情况用QDII logo，包括我的基金、订阅」）。
-    for (const rel of [path.join('my', 'index.html')]) {
-      eq(`${p_(rel)} 站标字是 QDII`, markTextOf(pageOf(rel)), 'QDII');
-      ok(`${p_(rel)} 站标不用字母形态（共用页不冒充板块）`, markPathOf(pageOf(rel)) === null);
-      eq(`${p_(rel)} 顶栏站名不再重复 QDII`, brandTextOf(pageOf(rel)), '开门日报');
-    }
-    // 共用页没有指数身份：纸色与色带都必须回到中性，否则「我在哪个板块」会被说错
-    for (const rel of [path.join('my', 'index.html')]) {
-      const h = pageOf(rel);
-      ok(`${p_(rel)} 存在`, h !== null);
-      if (!h) continue;
-      ok(`${p_(rel)} 不带 data-board`, !/data-board=/.test(htmlTag(h)), htmlTag(h));
-      // ★ 比的是 :root 里解析出来的纸色，不是再抄一份字面量：抄一份就多一处
-      //   改纸色时会被忘掉的地方（2026-10-26 换纸色时就差点漏了这里）。
-      eq(`${p_(rel)} 的 theme-color 是共用纸色`, themeOf(h), rootVars.paper);
-    }
-    // /my 一页两个指数：分段靠 data-board 拿各自的印色（段标题竖条、份额悬停线）。
-    // ★ 分段不要再挂 data-heat：热力条是全站量纲色，段里若各有一套「深」，
-    //   同一页里两段的颜色就没法互相比较了——那正是这轮撤掉的做法。
-    const myHtml = pageOf(path.join('my', 'index.html'));
-    if (myHtml) {
-      const secTags = [...myHtml.matchAll(/<section[^>]*my-sec[^>]*>/g)].map((m) => m[0]);
-      ok('/my 有指数分段（可校验印色作用域）', secTags.length >= 1, `${secTags.length} 段`);
-      ok(
-        '/my 每个指数分段都带 data-board（段内才有本板块印色）',
-        secTags.length >= 1 && secTags.every((t) => /data-board="(ndx100|sp500)"/.test(t)),
-        secTags.map((t) => (t.match(/data-board="([^"]+)"/) || [])[1] || '缺失').join(' / ')
-      );
-      ok(
-        '/my 的分段不再带 data-heat（热力色不按段走）',
-        secTags.every((t) => !/data-heat=/.test(t))
-      );
+    // 共用页（/my）于 2026-12-22 移除，全站页面都有指数身份、都用字母站标，
+    // 因此「QDII 字标 / 中性纸 / data-board 分段」三套断言失去对象，整段删除（不是放宽）。
+    // 防回潮：任何页面都不该再出现 QDII 字标形态（它的 CSS 规则另在样式层断言中保留为兜底）。
+    for (const rel of ['ndx100/index.html', 'sp500/index.html']) {
+      ok(`${p_(rel)} 无 QDII 字标`, markTextOf(pageOf(rel)) === null);
     }
     // 详情页跟着份额所属指数走：点进标普500 的份额，不该顶着纳指的身份色
     for (const [k, slug] of [

@@ -22,8 +22,8 @@ interface Props {
 }
 const {
   title,
-  // 共用页（我的基金 / 订阅 / 详情外）没有指数身份，默认值必须是中性的：
-  // 写死「纳指开门日报」会让标普500 用户在自己的页面上看到别人的站名。
+  // 默认值必须是中性的：写死「纳指开门日报」会让标普500 用户在自己的页面上
+  // 看到别人的站名（每个页面都显式传 siteName，这里只是兜底）。
   description = '每天告诉你，QDII 场外申购份额今天能不能买、能买多少。',
   siteName = 'QDII 开门日报',
   headerBrand,
@@ -33,8 +33,8 @@ const {
 } = Astro.props;
 
 // 分站纸色。data-board 是 <html> 上的一个属性，CSS 靠它整页换纸（见 global.css）。
-// ★ 不叫 data-index：那个名字在代码里已经有两个含义（FamilyCard 和 /my 的分段都用它存
-//   中文指数名），再让 <html> 用同名字段存 ASCII slug，早晚会有人写 [data-index] 时一起选中。
+// ★ 不叫 data-index：那个名字容易与别的用途撞（比如某处用它存中文指数名），
+//   再让 <html> 用同名字段存 ASCII slug，早晚会有人写 [data-index] 时一起选中。
 // ★ 与 navKey 分开传，不能从 navKey 推断：共用页 navKey 可能是 null，而「没传」
 //   又表示按路径猜——把视觉身份挂在这种三态语义上，迟早会像 2026-10-23 那次
 //   aria-current 一样，在共用页上点亮一个板块。

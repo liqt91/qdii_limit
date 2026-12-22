@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小程序 logo 候选</title>
+<style>
+  :root{--paper:#fcfbf6;--ink:#14130f;--ink2:#4f4d44;--ink3:#6b6859;--rule:#e6e4dc;--olive:#505f24;--ok:#2c6e4f;--blue:#1d4f7a;--red:#a8322a}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f2ea;color:var(--ink);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;padding:36px 28px}
+  header{max-width:1120px;margin:0 auto 26px}
+  h1{font-size:22px;margin:0 0 8px}
+  header p{margin:0;color:var(--ink2);font-size:13px;line-height:1.75}
+  .row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1120px;margin:0 auto}
+  .card{background:var(--paper);border:1px solid var(--rule);padding:20px 18px}
+  .card.rec{border:2px solid var(--ink);padding:19px 17px}
+  .tag{display:inline-block;font:11px ui-monospace,monospace;letter-spacing:.06em;border:1px solid var(--rule);padding:3px 7px;margin-bottom:12px;color:var(--ink3)}
+  .rec .tag{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  h2{font-size:16px;margin:0 0 6px}
+  .desc{font-size:12.5px;color:var(--ink2);line-height:1.65;margin:0 0 16px;min-height:62px}
+  .big{width:100%;max-width:210px;height:auto;display:block;margin:0 auto}
+  .smallwrap{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+  .small{width:48px;height:48px;display:block;flex:none}
+  .smallwrap span{font:11px ui-monospace,monospace;color:var(--ink3)}
+  footer{max-width:1120px;margin:26px auto 0;font-size:12.5px;color:var(--ink2);line-height:1.8;border-top:1px solid var(--rule);padding-top:16px}
+  footer b{color:var(--ink)}
+  .sw{display:inline-block;width:11px;height:11px;vertical-align:middle;margin-right:4px;border:1px solid var(--rule)}
+</style>
+</head>
+<body>
+<header>
+  <h1>小程序 logo · 三个方向</h1>
+  <p>现状：<code>icon.png</code> 是位图插画（日历＋开门＋¥，带渐变阴影），与项目已定案的「纸感编辑风」矢量令牌体系不同族。三个候选都改用墨底方块＋纸色挖空（与 <code>favicon.svg</code> / <code>nasdaq-logo.svg</code> 同族），不用渐变、阴影。小程序同时含纳指/标普/订阅，品牌层用中性墨色，不单用纳指蓝或标普红。每张下方是 48px 小图，模拟微信列表里的可辨性。</p>
+</header>
+<main class="row">
+
+  <!-- 候选 A -->
+  <section class="card rec">
+    <span class="tag">推荐 · A</span>
+    <h2>开门符 · 门＋额度光</h2>
+    <p class="desc">一扇半开的门（墨底挖空＋纸色描边），门缝透出暖光＝开门后可投的额度。保留「开门日报」内核，图形极简，48px 下也能认出。★ 定稿（门缝亮橙 #e08a3c；2026-12-22 全站额度色阶移除后转正）。</p>
+    <svg class="big" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+      <rect width="256" height="256" rx="56" fill="#14130f"/>
+      <path d="M78 202 V70 H178 V202" fill="none" stroke="#fcfbf6" stroke-width="18" stroke-linecap="square"/>
+      <path d="M171 82 L132 104 V182 L171 190 Z" fill="#14130f" stroke="#fcfbf6" stroke-width="11" stroke-linejoin="miter"/>
+      <rect x="98" y="98" width="18" height="86" fill="#e08a3c"/>
+    </svg>
+    <div class="smallwrap">
+      <svg class="small" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+        <rect width="256" height="256" rx="56" fill="#14130f"/>
+        <path d="M78 202 V70 H178 V202" fill="none" stroke="#fcfbf6" stroke-width="18" stroke-linecap="square"/>
+        <path d="M171 82 L132 104 V182 L171 190 Z" fill="#14130f" stroke="#fcfbf6" stroke-width="11" stroke-linejoin="miter"/>
+        <rect x="98" y="98" width="18" height="86" fill="#e08a3c"/>
+      </svg>
+      <span>48px 列表模拟</span>
+    </div>
+  </section>
+
+  <!-- 候选 B -->
+  <section class="card">
+    <span class="tag">候选 · B</span>
+    <h2>日历＋开门＋¥</h2>
+    <p class="desc">沿用现有 icon.png 的三意象，但改成发丝线矢量、去渐变阴影。信息更全，代价是 48px 下三样挤在一起会糊。</p>
+    <svg class="big" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+      <rect width="256" height="256" rx="56" fill="#14130f"/>
+      <rect x="38" y="52" width="180" height="154" rx="6" fill="none" stroke="#fcfbf6" stroke-width="12"/>
+      <path d="M38 94 H218" fill="none" stroke="#fcfbf6" stroke-width="12"/>
+      <path d="M82 46 V70 M174 46 V70" fill="none" stroke="#fcfbf6" stroke-width="12" stroke-linecap="square"/>
+      <path d="M96 206 V136 H152 V206" fill="none" stroke="#fcfbf6" stroke-width="11"/>
+      <text x="188" y="176" fill="#505f24" font-size="52" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">¥</text>
+    </svg>
+    <div class="smallwrap">
+      <svg class="small" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+        <rect width="256" height="256" rx="56" fill="#14130f"/>
+        <rect x="38" y="52" width="180" height="154" rx="6" fill="none" stroke="#fcfbf6" stroke-width="12"/>
+        <path d="M38 94 H218" fill="none" stroke="#fcfbf6" stroke-width="12"/>
+        <path d="M82 46 V70 M174 46 V70" fill="none" stroke="#fcfbf6" stroke-width="12" stroke-linecap="square"/>
+        <path d="M96 206 V136 H152 V206" fill="none" stroke="#fcfbf6" stroke-width="11"/>
+        <text x="188" y="176" fill="#505f24" font-size="52" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">¥</text>
+      </svg>
+      <span>48px 列表模拟</span>
+    </div>
+  </section>
+
+  <!-- 候选 C -->
+  <section class="card">
+    <span class="tag">候选 · C</span>
+    <h2>QDII 字标</h2>
+    <p class="desc">直接沿用 favicon 的字标，放大到图标比例。品牌一致性最强、最保守，但没有「开门」这个产品内核。</p>
+    <svg class="big" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+      <rect width="256" height="256" rx="56" fill="#14130f"/>
+      <text x="128" y="154" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="66" font-weight="700" letter-spacing="-2" fill="#fcfbf6">QDII</text>
+    </svg>
+    <div class="smallwrap">
+      <svg class="small" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+        <rect width="256" height="256" rx="56" fill="#14130f"/>
+        <text x="128" y="154" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="66" font-weight="700" letter-spacing="-2" fill="#fcfbf6">QDII</text>
+      </svg>
+      <span>48px 列表模拟</span>
+    </div>
+  </section>
+
+</main>
+<footer>
+  <b>配色令牌</b>（取自 <code>global.css</code>，未新造颜色）：
+  <span class="sw" style="background:#14130f"></span>墨 <code>#14130f</code> ·
+  <span class="sw" style="background:#fcfbf6"></span>纸 <code>#fcfbf6</code> ·
+  <span class="sw" style="background:#505f24"></span>橄榄/额度 <code>#505f24</code>。
+  <b>一个色相只承担一个含义</b>：橄榄＝额度，故门缝那道光用橄榄；墨/纸＝结构。纳指蓝 <code>#1d4f7a</code> 与标普红 <code>#a8322a</code> 是分站身份色，品牌层不占用。
+</footer>
+</body>
+</html>

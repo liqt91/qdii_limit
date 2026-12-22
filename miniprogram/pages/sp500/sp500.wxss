@@ -1,4 +1,6 @@
-/* 首页专属：变化清单。家族卡与热力方块的样式在 app.wxss（与网页版共用一套语言）。 */
+/* 标普页专属：变化清单。家族卡与热力柱的样式在 app.wxss（与网页版共用一套语言）。 */
+/* 标普页身份色：柱身用红（与网页 [data-board='sp500'] 的 --accent 逐字一致）。 */
+.board-sp500 { --accent: #a8322a; }
 
 .changelog { border-top: 1px solid var(--rule); }
 .cl-row {
