@@ -58,7 +58,7 @@
             wx:key="code"
             data-code="{{s.code}}"
             bindtap="goDetail"
-          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText && s.status !== 'STOPPED' &amp;&amp; s.status !== 'UNKNOWN'}}"> · {{s.limitText}}</text></view>
+          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText && s.status !== 'STOPPED' && s.status !== 'UNKNOWN'}}"> · {{s.limitText}}</text></view>
         </view>
       </view>
     </view>
@@ -87,7 +87,7 @@
             wx:key="code"
             data-code="{{s.code}}"
             bindtap="goDetail"
-          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText && s.status !== 'STOPPED' &amp;&amp; s.status !== 'UNKNOWN'}}"> · {{s.limitText}}</text></view>
+          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText && s.status !== 'STOPPED' && s.status !== 'UNKNOWN'}}"> · {{s.limitText}}</text></view>
         </view>
       </view>
     </view>

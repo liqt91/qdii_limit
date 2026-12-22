@@ -138,6 +138,7 @@ for (const f of listFiles(MP, '.wxml')) {
   const openCount = opens.filter((t) => !VOID_TAGS.has(t)).length;
   const closeCount = closes.filter((t) => !VOID_TAGS.has(t)).length;
   assert(openCount === closeCount, `${rel} 标签配平（${openCount} 开 / ${closeCount} 闭）`);
+  assert(!/{{[^}]*&amp;/.test(src), `${rel} Mustache 表达式里的 && 不写成 &amp;&amp;（微信编译器会读分号）`);
 
   // 事件处理函数必须在同目录的 .js 里存在
   const jsPath = f.replace(/\.wxml$/, '.js');
