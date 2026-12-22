@@ -142,7 +142,11 @@ AppID 已填 `wxaf6c0c1d8253e6a1`）。开发者工具勾「不校验合法域�
 
 ```bash
 npm run mp:upload -- --version 0.1.0
+# 自定义版本管理里的项目备注：
+npm run mp:upload -- --version 0.1.0 --desc "紧凑表格与订阅优化"
 ```
+
+`--desc` 会传给官方 CLI 的 `--ud`。`--robot N` 只能把开发者显示为 `ci机器人N`，不能自定义姓名。
 
 脚本会先跑 `mp-check`，通过后才调用官方 `miniprogram-ci` 上传。成功后到 mp 后台
 「管理 → 版本管理 → 开发版本」把它设为体验版；上传不会自动提审或发布。

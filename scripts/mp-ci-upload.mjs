@@ -19,10 +19,11 @@ const CI_PACKAGE = 'miniprogram-ci@2.1.31';
 
 function usage() {
   console.log(`用法：
-  npm run mp:upload -- --version <x.y.z> [--robot <1-30>] [--key <路径>]
+  npm run mp:upload -- --version <x.y.z> [--desc <项目备注>] [--robot <1-30>] [--key <路径>]
 
 选项：
   --version  上传版本号，例如 0.1.0（必填）
+  --desc     项目备注，显示在版本管理中；不传则使用 CI 默认备注
   --robot    CI 机器人编号 1-30，默认：1
   --key      密钥文件路径；也可设 MP_PRIVATE_KEY_PATH
   --help     显示帮助，不调用 miniprogram-ci、不上传
@@ -38,12 +39,13 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') return { help: true };
-    if (!['--version', '--robot', '--key'].includes(arg)) {
+    if (!['--version', '--desc', '--robot', '--key'].includes(arg)) {
       throw new Error(`未知参数：${arg}；用 --help 查看用法`);
     }
     const value = argv[++i];
     if (!value || value.startsWith('--')) throw new Error(`${arg} 缺少值`);
     if (arg === '--version') out.version = value;
+    else if (arg === '--desc') out.desc = value;
     else if (arg === '--key') out.key = value;
     else out.robot = Number(value);
   }
@@ -115,6 +117,7 @@ function main() {
     '--pkp', privateKeyPath,
     '--appid', appid,
     '--uv', args.version,
+    ...(args.desc ? ['--ud', args.desc] : []),
     '-r', String(args.robot),
     '--use-project-config', 'true',
   ]);
