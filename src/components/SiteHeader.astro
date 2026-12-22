@@ -33,7 +33,7 @@ const indexNav = INDEXES.map((i) => ({
 
 // 站标：方块 + 挖空单字母 N / S，按「这一页的指数身份」分开。
 // 2026-10-26 用户原话：「纳指、标普还是单字母logo，其他情况用QDII logo」。
-// 2026-12-18：导航去掉「订阅」（邮件订阅链路已整体移除）。
+// 2026-12-22：恢复「订阅」入口，改为小程序扫码页，不是旧邮件订阅。
 // 2026-12-22：移除 /my（唯一的共用页）后，全站页面都有指数身份，QDII 字标形态无调用点。
 // 底色取 --accent（纳指蓝 / 标普红），字形用纸色，
 // 所以它读起来是「同一本书的第几卷」，不是两个产品。
@@ -67,6 +67,7 @@ const markStroke = isSp ? 2.9 : 2.6;
       {indexNav.map((i) => (
         <a href={i.href} aria-current={activeKey === i.key ? 'page' : undefined}>{i.label}</a>
       ))}
+      <a href="/subscribe/" aria-current={path.startsWith('/subscribe') ? 'page' : undefined}>订阅</a>
     </nav>
   </div>
 </header>

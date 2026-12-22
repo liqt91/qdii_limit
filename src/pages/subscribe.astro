@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="订阅 - QDII 开门日报"
+  description="微信扫码进入小程序，订阅纳指100、标普500场外申购额度更新提醒。"
+  headerBrand="开门日报"
+  navKey={null}
+  indexKey={null}
+>
+  <section class="subscribe-hero">
+    <div class="hero-label">微信订阅</div>
+    <h1 class="subscribe-title">开门后，提醒你。</h1>
+    <p class="subscribe-lead">扫码进入小程序，在「订阅」页授权。每天 08:20 汇总当天开放状态与可投额度，发送一条微信服务通知。</p>
+  </section>
+
+  <section class="subscribe-grid" aria-label="订阅步骤">
+    <div class="qr-panel">
+      <img class="mp-qr" src="/miniprogram-qr.svg" alt="纳指100开门日报小程序体验版二维码（待替换为正式图片）" width="240" height="240" />
+      <p class="qr-caption">微信扫码进入小程序</p>
+    </div>
+    <ol class="subscribe-steps">
+      <li><span class="step-no">01</span><div><strong>打开小程序</strong><p>用微信扫描左侧小程序码。</p></div></li>
+      <li><span class="step-no">02</span><div><strong>进入「订阅」</strong><p>点底部导航的「订阅」，再点「+1 次通知」。</p></div></li>
+      <li><span class="step-no">03</span><div><strong>允许通知</strong><p>一次授权对应一条消息；多攒几次，就能多收几天。</p></div></li>
+    </ol>
+  </section>
+
+  <p class="subscribe-note">当前展示体验版入口，仅体验成员可打开。正式发布后，这里会替换为正式版小程序码。订阅次数保存在服务端，换设备或清理缓存不会丢失。</p>
+</BaseLayout>

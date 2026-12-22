@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+  <title id="title">小程序二维码待替换</title>
+  <desc id="desc">请使用微信公众平台版本管理中的体验版二维码替换此文件</desc>
+  <rect width="240" height="240" fill="#ffffff"/>
+  <rect x="12" y="12" width="216" height="216" fill="none" stroke="#cbc9c1" stroke-dasharray="4 4"/>
+  <path d="M32 32h36v36H32zM172 32h36v36h-36zM32 172h36v36H32z" fill="none" stroke="#6b6859" stroke-width="2"/>
+  <text x="120" y="112" text-anchor="middle" fill="#4f4d44" font-family="sans-serif" font-size="15">体验版小程序码</text>
+  <text x="120" y="138" text-anchor="middle" fill="#6b6859" font-family="sans-serif" font-size="12">待替换</text>
+</svg>

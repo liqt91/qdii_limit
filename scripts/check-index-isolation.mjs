@@ -637,7 +637,7 @@ if (CHECK_DIST) {
     ok('FamilyCard / IndexSwitch 组件已删除（只被 /my 用）',
       !fs.existsSync(path.join(ROOT, 'src', 'components', 'FamilyCard.astro')) &&
       !fs.existsSync(path.join(ROOT, 'src', 'components', 'IndexSwitch.astro')));
-    ok('导航不再有「我的基金」项', !/href="\/my"/.test(pageOf(path.join('ndx100', 'index.html')) || ''));
+    ok('导航不再有「我的基金」项', !/href="\/my"/.test(readPage(path.join('ndx100', 'index.html')) || ''));
 
     // 7.6 详情页回跳：纳指的份额回纳指，标普的回标普
     for (const [k, label] of [
@@ -649,10 +649,13 @@ if (CHECK_DIST) {
       ok(`/f/${code} 回跳指向${label}`, html.includes(`← 返回${label}`));
     }
 
-    // 7.7 2026-12-18 邮件订阅链路已移除：/subscribe 页与顶栏「订阅」入口都不该再存在
-    ok('dist/subscribe/index.html 已移除', readPage(path.join('subscribe', 'index.html')) === null);
+    // 7.7 2026-12-22 网页订阅恢复为小程序扫码入口（不是已删除的邮件订阅）。
+    const subscribeHtml = readPage(path.join('subscribe', 'index.html')) || '';
+    ok('dist/subscribe/index.html 已生成（小程序扫码订阅）', Boolean(subscribeHtml));
     const homeHtml = readPage(path.join('ndx100', 'index.html')) || '';
-    ok('顶栏不再含 /subscribe 链接', !homeHtml.includes('href="/subscribe"'));
+    ok('顶栏含 /subscribe 链接', homeHtml.includes('href="/subscribe/"'));
+    ok('订阅页展示小程序码', subscribeHtml.includes('class="mp-qr"') && subscribeHtml.includes('/miniprogram-qr.svg'));
+    ok('小程序码图片存在', fs.existsSync(path.join(ROOT, 'public', 'miniprogram-qr.svg')));
 
   }
 }
