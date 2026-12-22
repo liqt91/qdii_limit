@@ -19,7 +19,7 @@
   </view>
 
   <view class="btn {{busy ? 'is-disabled' : ''}}" bindtap="addQuota">
-    {{busy ? '处理中…' : '+1 次通知'}}
+    {{busy ? busyText : '+1 次通知'}}
   </view>
-  <view class="msg {{quotaMsg ? 'is-err' : ''}}">{{quotaMsg}}</view>
+  <view class="msg {{msgClass}}">{{quotaMsg}}</view>
 </view>

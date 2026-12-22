@@ -16,12 +16,14 @@ Page({
     templateReady: false,
     quota: null,
     quotaMsg: '',
+    msgClass: '',
     busy: false,
+    busyText: '',
   },
 
   onLoad() {
     this.setData({ templateReady: !!(config.SUBSCRIBE_TEMPLATE_ID) });
-    this.queryQuota();
+    // 查询只放 onShow：onLoad + onShow 各查一次会在首开时重复登录、重复请求。
   },
 
   onShow() {
@@ -34,10 +36,11 @@ Page({
         this.setData({
           quota: typeof r.quota === 'number' ? r.quota : 0,
           quotaMsg: '',
+          msgClass: '',
         });
       })
       .catch((e) => {
-        this.setData({ quotaMsg: '查询失败：' + (e && e.message ? e.message : e) });
+        this.setData({ quotaMsg: '查询失败：' + (e && e.message ? e.message : e), msgClass: 'is-err' });
       });
   },
 
@@ -45,10 +48,10 @@ Page({
   addQuota() {
     if (this.data.busy) return;
     if (!config.SUBSCRIBE_TEMPLATE_ID) {
-      this.setData({ quotaMsg: '还没配置订阅消息模板（config.js 的 SUBSCRIBE_TEMPLATE_ID）' });
+      this.setData({ quotaMsg: '还没配置订阅消息模板（config.js 的 SUBSCRIBE_TEMPLATE_ID）', msgClass: 'is-err' });
       return;
     }
-    this.setData({ busy: true, quotaMsg: '' });
+    this.setData({ busy: true, busyText: '等待授权…', quotaMsg: '', msgClass: '' });
 
     wx.requestSubscribeMessage({
       tmplIds: [config.SUBSCRIBE_TEMPLATE_ID],
@@ -57,26 +60,31 @@ Page({
         if (state !== 'accept') {
           this.setData({
             busy: false,
+            busyText: '',
+            msgClass: 'is-err',
             quotaMsg: state === 'reject'
               ? '你拒绝了通知授权，之后不会再弹窗。可在「设置-小程序-通知」里重新打开。'
               : '这次没有授权成功。',
           });
           return;
         }
+        this.setData({ busyText: '正在保存 +1…', quotaMsg: '已授权，正在保存…', msgClass: '' });
         wxapi.addQuota()
           .then((r) => {
             this.setData({
               busy: false,
+              busyText: '',
               quota: typeof r.quota === 'number' ? r.quota : this.data.quota,
-              quotaMsg: r.capped ? '已到上限，攒太多了用不完。' : '',
+              quotaMsg: r.capped ? '已到上限，攒太多了用不完。' : '已保存，可推送次数 +1。',
+              msgClass: r.capped ? 'is-err' : 'is-ok',
             });
           })
           .catch((e) => {
-            this.setData({ busy: false, quotaMsg: '记账失败：' + (e && e.message ? e.message : e) });
+            this.setData({ busy: false, busyText: '', quotaMsg: '记账失败：' + (e && e.message ? e.message : e), msgClass: 'is-err' });
           });
       },
       fail: (e) => {
-        this.setData({ busy: false, quotaMsg: '请求授权失败：' + (e && e.errMsg ? e.errMsg : e) });
+        this.setData({ busy: false, busyText: '', quotaMsg: '请求授权失败：' + (e && e.errMsg ? e.errMsg : e), msgClass: 'is-err' });
       },
     });
   },

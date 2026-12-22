@@ -13,6 +13,7 @@
 const config = require('../config.js');
 
 const SESSION_KEY = 'wxapi_session';
+let sessionPromise = null;
 
 function callOnce(path, data, token) {
   return new Promise(function (resolve, reject) {
@@ -64,15 +65,24 @@ async function ensureSession(force) {
       /* 缓存不可用则重新登录 */
     }
   }
-  const code = await loginCode();
-  const r = await callOnce('/api/wx/session', { code: code }, null);
-  const s = { token: r.token, expiresAt: r.expiresAt, quota: r.quota };
+  // 首开时查询额度与用户点击 +1 可能同时发生；共享同一次登录，避免并行 wx.login/session。
+  if (sessionPromise) return sessionPromise;
+  sessionPromise = (async function () {
+    const code = await loginCode();
+    const r = await callOnce('/api/wx/session', { code: code }, null);
+    const s = { token: r.token, expiresAt: r.expiresAt, quota: r.quota };
+    try {
+      wx.setStorageSync(SESSION_KEY, s);
+    } catch (e) {
+      /* 缓存写失败不影响本次调用 */
+    }
+    return s;
+  })();
   try {
-    wx.setStorageSync(SESSION_KEY, s);
-  } catch (e) {
-    /* 缓存写失败不影响本次调用 */
+    return await sessionPromise;
+  } finally {
+    sessionPromise = null;
   }
-  return s;
 }
 
 async function api(path, data) {
