@@ -63,6 +63,17 @@ function run(command, args) {
   });
 }
 
+function npxInvocation() {
+  const candidates = [
+    process.env.npm_execpath ? path.join(path.dirname(process.env.npm_execpath), 'npx-cli.js') : '',
+    path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npx-cli.js'),
+  ].filter(Boolean);
+  const cli = candidates.find((p) => fs.existsSync(p));
+  if (cli) return { command: process.execPath, prefix: [cli] };
+  if (process.platform === 'win32') throw new Error('找不到 npm 自带的 npx-cli.js，已避免调用 npx.cmd');
+  return { command: 'npx', prefix: [] };
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
@@ -95,8 +106,9 @@ function main() {
   if (checked.error) throw checked.error;
   if (checked.status !== 0) throw new Error('mp-check 未通过，已中止上传');
 
-  const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  const uploaded = run(npx, [
+  const npx = npxInvocation();
+  const uploaded = run(npx.command, [
+    ...npx.prefix,
     '--yes', CI_PACKAGE,
     'upload',
     '--pp', PROJECT_PATH,
