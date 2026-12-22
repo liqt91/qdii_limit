@@ -1,12 +1,30 @@
 {
   "date": "2026-12-22",
-  "fetchedAt": "2026-12-22T08:07:14+08:00",
-  "slot": "morning",
+  "fetchedAt": "2026-12-22T12:07:31+08:00",
+  "slot": "close",
   "runs": [
     {
       "slot": "morning",
       "at": "2026-12-22T08:07:14+08:00",
       "time": "08:07",
+      "opened": 8,
+      "total": 125,
+      "families": 17,
+      "changed": null,
+      "byIndex": {
+        "标普500": {
+          "opened": 1,
+          "total": 100,
+          "families": 7,
+          "degraded": false,
+          "changed": null
+        }
+      }
+    },
+    {
+      "slot": "close",
+      "at": "2026-12-22T12:07:31+08:00",
+      "time": "12:07",
       "opened": 8,
       "total": 125,
       "families": 17,
