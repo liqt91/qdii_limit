@@ -22,7 +22,12 @@ Page({
   },
 
   onLoad() {
-    this.setData({ templateReady: !!(config.SUBSCRIBE_TEMPLATE_ID) });
+    const cached = wxapi.getCachedQuota();
+    this.setData({
+      templateReady: !!(config.SUBSCRIBE_TEMPLATE_ID),
+      quota: cached,
+      quotaMsg: cached === null ? '正在读取订阅次数…' : '正在更新…',
+    });
     // 查询只放 onShow：onLoad + onShow 各查一次会在首开时重复登录、重复请求。
   },
 
@@ -33,6 +38,7 @@ Page({
   queryQuota() {
     return wxapi.queryQuota()
       .then((r) => {
+        if (this._pendingAdd) return;
         this.setData({
           quota: typeof r.quota === 'number' ? r.quota : 0,
           quotaMsg: '',
@@ -40,7 +46,12 @@ Page({
         });
       })
       .catch((e) => {
-        this.setData({ quotaMsg: '查询失败：' + (e && e.message ? e.message : e), msgClass: 'is-err' });
+        if (this._pendingAdd) return;
+        const hasCached = typeof this.data.quota === 'number';
+        this.setData({
+          quotaMsg: (hasCached ? '更新失败，显示上次保存次数：' : '查询失败：') + (e && e.message ? e.message : e),
+          msgClass: 'is-err',
+        });
       });
   },
 
@@ -68,19 +79,35 @@ Page({
           });
           return;
         }
-        this.setData({ busyText: '正在保存 +1…', quotaMsg: '已授权，正在保存…', msgClass: '' });
+        const previousQuota = this.data.quota;
+        const baseQuota = typeof previousQuota === 'number' ? previousQuota : 0;
+        this._pendingAdd = true;
+        this.setData({
+          busyText: '正在同步 +1…',
+          quota: baseQuota + 1,
+          quotaMsg: '已授权，正在同步…',
+          msgClass: '',
+        });
         wxapi.addQuota()
           .then((r) => {
+            this._pendingAdd = false;
             this.setData({
               busy: false,
               busyText: '',
-              quota: typeof r.quota === 'number' ? r.quota : this.data.quota,
-              quotaMsg: r.capped ? '已到上限，攒太多了用不完。' : '已保存，可推送次数 +1。',
+              quota: typeof r.quota === 'number' ? r.quota : baseQuota,
+              quotaMsg: r.capped ? '已到上限，本次没有增加。' : '已保存，可推送次数 +1。',
               msgClass: r.capped ? 'is-err' : 'is-ok',
             });
           })
           .catch((e) => {
-            this.setData({ busy: false, busyText: '', quotaMsg: '记账失败：' + (e && e.message ? e.message : e), msgClass: 'is-err' });
+            this._pendingAdd = false;
+            this.setData({
+              busy: false,
+              busyText: '',
+              quota: previousQuota,
+              quotaMsg: '同步失败，本次未计入：' + (e && e.message ? e.message : e),
+              msgClass: 'is-err',
+            });
           });
       },
       fail: (e) => {

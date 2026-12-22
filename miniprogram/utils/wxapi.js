@@ -41,6 +41,28 @@ function callOnce(path, data, token) {
   });
 }
 
+function getCachedQuota() {
+  try {
+    const s = wx.getStorageSync(SESSION_KEY);
+    return s && typeof s.quota === 'number' ? s.quota : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function cacheQuota(quota) {
+  if (typeof quota !== 'number') return;
+  try {
+    const s = wx.getStorageSync(SESSION_KEY);
+    if (s && s.token) {
+      s.quota = quota;
+      wx.setStorageSync(SESSION_KEY, s);
+    }
+  } catch (e) {
+    /* 缓存只负责首开即时展示，写失败不影响服务端结果 */
+  }
+}
+
 function loginCode() {
   return new Promise(function (resolve, reject) {
     wx.login({
@@ -96,12 +118,16 @@ async function api(path, data) {
   }
 }
 
-function queryQuota() {
-  return api('/api/wx/quota');
+async function queryQuota() {
+  const r = await api('/api/wx/quota');
+  cacheQuota(r.quota);
+  return r;
 }
 
-function addQuota() {
-  return api('/api/wx/add');
+async function addQuota() {
+  const r = await api('/api/wx/add');
+  cacheQuota(r.quota);
+  return r;
 }
 
-module.exports = { ensureSession: ensureSession, queryQuota: queryQuota, addQuota: addQuota };
+module.exports = { ensureSession: ensureSession, getCachedQuota: getCachedQuota, queryQuota: queryQuota, addQuota: addQuota };
