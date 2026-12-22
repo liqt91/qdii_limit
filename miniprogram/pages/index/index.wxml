@@ -40,13 +40,6 @@
       </view>
     </view>
 
-    <!-- 今天能买多少 -->
-    <view class="sec sec-home">
-      <text class="sec-t">今天能买多少</text>
-      <view class="sec-line"></view>
-      <text class="sec-a">{{families.length}} 家</text>
-    </view>
-
     <view class="grid">
       <view class="fam" wx:for="{{families}}" wx:key="key">
         <view class="fam-head">
@@ -64,7 +57,7 @@
             wx:key="code"
             data-code="{{s.code}}"
             bindtap="goDetail"
-          >{{s.cls}} {{s.code}}<text wx:if="{{s.limitText}}"> · {{s.limitText}}</text></view>
+          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText}}"> · {{s.limitText}}</text></view>
         </view>
       </view>
     </view>
@@ -92,7 +85,7 @@
             wx:key="code"
             data-code="{{s.code}}"
             bindtap="goDetail"
-          >{{s.cls}} {{s.code}}<text wx:if="{{s.limitText}}"> · {{s.limitText}}</text></view>
+          >{{s.cls}} <text class="sh-code" selectable="{{true}}" data-code="{{s.code}}" catchtap="copyCode">{{s.code}}</text><text wx:if="{{s.limitText}}"> · {{s.limitText}}</text></view>
         </view>
       </view>
     </view>

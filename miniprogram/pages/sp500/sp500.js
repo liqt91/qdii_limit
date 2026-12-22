@@ -78,6 +78,12 @@ Page({
     this.setData({ usdExpanded: !this.data.usdExpanded });
   },
 
+  copyCode(e) {
+    const code = e.currentTarget.dataset.code;
+    if (!code) return;
+    wx.setClipboardData({ data: code });
+  },
+
   goDetail(e) {
     const code = e.currentTarget.dataset.code;
     if (!code) return;

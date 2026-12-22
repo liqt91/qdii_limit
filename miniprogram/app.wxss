@@ -93,8 +93,8 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 }
 
 /* 首页紧凑版：来源与更新合并一行，结论仍是唯一视觉重心。 */
-.home .masthead { padding: 20px 0 16px; }
-.home .mast-lead { font-size: 25px; }
+.home .masthead { padding: 16px 0 12px; border-bottom: 0; }
+.home .mast-lead { font-size: 24px; }
 .home .mast-summary { margin-top: 4px; line-height: 1.6; }
 .home .src-note { margin-top: 5px; font-size: 11px; }
 
@@ -133,16 +133,17 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   color: var(--ink-3);
   white-space: nowrap;
 }
-.sec-home { margin: 22px 0 10px; gap: 10px; }
+.sec-home { margin: 18px 0 8px; gap: 10px; }
 .sec-home .sec-t { font-size: 14px; }
 .sec-home .sec-a { font-size: 11.5px; }
 .sec-toggle:active { opacity: 0.55; }
+.home .changelog { margin-bottom: 16px; }
 
 /* ── 家族卡：细线网格，单列 ── */
 .grid { border-top: 1px solid var(--rule); }
 .fam {
   border-bottom: 1px solid var(--rule);
-  padding: 10px 0 9px;
+  padding: 8px 0 7px;
 }
 .fam-head { display: flex; align-items: baseline; gap: 8px; }
 .fam-name {
@@ -159,7 +160,7 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 .fam-status { font-size: 11.5px; line-height: 1.4; white-space: nowrap; }
 .fam-big {
   font-family: var(--mono);
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -209,15 +210,21 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   font-family: var(--mono);
   font-size: 11.5px;
-  line-height: 1.55;
+  line-height: 1.45;
   column-gap: 12px;
   row-gap: 1px;
 }
 .sh { color: var(--ink); }
 .sh:active { opacity: 0.55; }
+.sh-code {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-2);
+  text-underline-offset: 2px;
+}
 .sh.is-off { color: var(--ink-3); }
 .sh.is-miss { color: var(--warn); }
 
