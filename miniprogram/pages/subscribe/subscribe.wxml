@@ -18,10 +18,12 @@
   <view class="coverage">
     <view class="days">
       <view class="day {{item.covered ? 'is-covered' : ''}}" wx:for="{{days}}" wx:key="date">
-        <view class="day-date">{{item.label}}</view>
-        <view class="day-week">{{item.week}}</view>
+        <view class="day-main">
+          <text class="day-date">{{item.label}}</text>
+          <text class="day-week">{{item.week}}</text>
+        </view>
         <view wx:if="{{item.covered}}" class="day-time">{{item.notify}}</view>
-        <view wx:else class="day-action {{busy ? 'is-disabled' : ''}}" role="button" bindtap="addQuota">设置通知</view>
+        <view wx:else class="day-action {{busy ? 'is-disabled' : ''}}" role="button" aria-label="为{{item.label}}{{item.week}}设置通知" bindtap="addQuota">{{item.notify}}</view>
       </view>
     </view>
   </view>

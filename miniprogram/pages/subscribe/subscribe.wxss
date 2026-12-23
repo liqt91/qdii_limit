@@ -1,4 +1,4 @@
-/* 订阅页：摘要与主按钮一行，七天卡片为日期 / 周几 / 通知时间或设置入口。 */
+/* 订阅页：摘要与主按钮一行；七天为竖排日期列表，未覆盖时间本身是授权按钮。 */
 .coverage-line {
   display: flex;
   align-items: center;
@@ -11,29 +11,35 @@
 .quota-add { flex: none; margin: 0; padding: 6px 10px; font-size: 11.5px; line-height: 1.4; white-space: nowrap; }
 
 .coverage { margin: 0 0 12px; }
-.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.days { display: block; border-top: 1px solid var(--rule-2); }
 .day {
-  min-width: 0;
-  min-height: 78px;
-  padding: 6px 0 5px;
-  border-top: 1px solid var(--rule);
-  border-bottom: 2px solid transparent;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
 }
-.day.is-covered { border-top-color: var(--ink); border-bottom-color: var(--ink); }
-.day-date { font-family: var(--mono); font-size: 10.5px; line-height: 1.4; white-space: nowrap; }
-.day-week { margin-top: 3px; color: var(--ink-3); font-size: 11px; line-height: 1.4; }
+.day-main { display: flex; flex: 1; min-width: 0; align-items: baseline; gap: 10px; }
+.day-date { color: var(--ink-2); font-family: var(--mono); font-size: 13px; line-height: 1.4; white-space: nowrap; }
+.day.is-covered .day-date { color: var(--ink); font-weight: 600; }
+.day-week { color: var(--ink-3); font-size: 12px; line-height: 1.4; }
 .day.is-covered .day-week { color: var(--ink-2); }
-.day-time { margin-top: 5px; color: var(--ink-2); font-family: var(--mono); font-size: 10px; line-height: 1.4; white-space: nowrap; }
+.day-time { flex: none; color: var(--ink-2); font-family: var(--mono); font-size: 12px; line-height: 1.4; white-space: nowrap; }
 .day-action {
-  width: 44px;
-  height: 20px;
-  margin: 4px auto 0;
+  flex: none;
+  min-width: 82px;
+  height: 30px;
+  margin: 0;
+  padding: 0 8px;
   border: 1px solid var(--rule-2);
-  color: var(--ink-2);
-  font-size: 10px;
-  line-height: 18px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 28px;
   text-align: center;
   white-space: nowrap;
 }
+.day-action:active { background: var(--rule); }
 .day-action.is-disabled { opacity: 0.38; }

@@ -53,7 +53,7 @@ Page({
         label: `${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日`,
         week: week[fmt.dowOf(date)],
         covered: i < quota,
-        notify: i < quota ? `${NOTIFY_TIME} 通知` : '',
+        notify: `${NOTIFY_TIME} 通知`,
       });
     }
     let coverageText = '0 次可推送';

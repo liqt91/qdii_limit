@@ -327,7 +327,9 @@ assert(!subWxml.includes('按天覆盖') && !subWxml.includes('quota-box'), '订
 assert((subWxml.match(/class="coverage-text"/g) || []).length === 1, '覆盖摘要只出现一次');
 assert(subWxml.indexOf('coverage-text') < subWxml.indexOf('quota-add'), '+1 次通知按钮放在覆盖摘要后面');
 assert((subWxml.match(/bindtap="addQuota"/g) || []).length === 2, '主按钮与日期设置通知复用同一个 addQuota 授权入口');
-assert(subWxml.includes('day-date') && subWxml.includes('day-week') && subWxml.includes('day-time') && subWxml.includes('设置通知'), '日期卡包含几月几日/周几/通知时间/设置通知');
+assert(subWxml.includes('day-main') && subWxml.includes('day-date') && subWxml.includes('day-week') && subWxml.includes('day-time') && subWxml.includes('day-action') && subWxml.includes('>{{item.notify}}</view>'), '竖排日期行包含日期/周几/通知时间，未覆盖时间复用为授权按钮');
+const subWxss = fs.readFileSync(path.join(MP, 'pages', 'subscribe', 'subscribe.wxss'), 'utf8');
+assert(/\.days\s*\{[^}]*display:\s*block/.test(subWxss) && /\.day\s*\{[^}]*display:\s*flex/.test(subWxss), '七天覆盖区为竖排列表而不是七列网格');
 assert(/const NOTIFY_TIME = '08:20'/.test(subJs), '订阅页写实际推送时间 08:20');
 const edgeSchedules = JSON.parse(fs.readFileSync(path.join(ROOT, 'edgeone.json'), 'utf8')).schedules || [];
 assert(edgeSchedules.find((s) => s.name === 'wx-push-0820')?.cron === '20 8 * * *', '实际推送计划仍是每天 08:20');
@@ -353,13 +355,13 @@ function renderSubscribeForCheck(quota) {
 }
 const subTwo = renderSubscribeForCheck(2);
 assert(subTwo.days.length === 7 && subTwo.days.filter((d) => d.covered).length === 2, '2 次额度恰好覆盖两个日期');
-assert(subTwo.days.every((d) => /^\d{1,2}月\d{1,2}日$/.test(d.label)), '七格日期都按几月几日显示');
-assert(subTwo.days.every((d) => d.covered ? d.notify === '08:20 通知' : d.notify === ''), '覆盖日期写 08:20 通知，未覆盖日期不写通知时间');
+assert(subTwo.days.every((d) => /^\d{1,2}月\d{1,2}日$/.test(d.label)), '七行日期都按几月几日显示');
+assert(subTwo.days.every((d) => d.notify === '08:20 通知'), '已覆盖与未覆盖日期都提供 08:20 通知文案');
 assert(subTwo.coverageText.startsWith('2 次可推送') && subTwo.coverageText.includes('可用到'), '次数与可用到日期合并在同一摘要');
 const subZero = renderSubscribeForCheck(0);
-assert(subZero.days.every((d) => !d.covered) && subZero.coverageText === '0 次可推送', '0 次时七格都可设置通知且摘要为 0 次可推送');
+assert(subZero.days.every((d) => !d.covered) && subZero.coverageText === '0 次可推送', '0 次时七行通知时间都可点击授权且摘要为 0 次可推送');
 const subThirty = renderSubscribeForCheck(30);
-assert(subThirty.days.every((d) => d.covered) && subThirty.coverageText.startsWith('30 次可推送 · 可用到'), '30 次时七格均覆盖并直接显示可用到日期');
+assert(subThirty.days.every((d) => d.covered) && subThirty.coverageText.startsWith('30 次可推送 · 可用到'), '30 次时七行均覆盖并直接显示可用到日期');
 
 const wxapiSrc = fs.readFileSync(path.join(MP, 'utils', 'wxapi.js'), 'utf8');
 assert(/wx\.login\(/.test(wxapiSrc), 'wxapi 用 wx.login 换 code');
