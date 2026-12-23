@@ -258,6 +258,19 @@ if (bundle) {
       const th = sp.families.find((f) => f.displayName === '天弘');
       assert(!!th && th.specialCount === 1 && th.specialShares.some((s) => s.cls === 'T' && s.limit === 1000), '标普天弘 T 投顾 1000 元保留在展开明细');
     }
+    assert(
+      assembled.families.map((f) => f.displayName).join(',') === '宝盈,博时,大成,广发,国泰,华安,华泰柏瑞,华夏,汇添富,嘉实,建信,摩根,南方,天弘,万家,易方达,招商',
+      '纳指人民币家族按共用公司拼音顺序排列'
+    );
+    if (sp) {
+      assert(
+        sp.families.map((f) => f.displayName).join(',') === '博时,大成,国泰,华夏,摩根,天弘,易方达',
+        '标普人民币家族按同一公司拼音顺序排列'
+      );
+      const ndxCommon = assembled.families.map((f) => f.displayName).filter((n) => sp.families.some((f) => f.displayName === n));
+      const spCommon = sp.families.map((f) => f.displayName).filter((n) => assembled.families.some((f) => f.displayName === n));
+      assert(ndxCommon.join(',') === spCommon.join(','), '两指数共同基金公司的相对顺序一致');
+    }
 
     const nf = assembled.families.find((f) => f.displayName === '南方');
     assert(!!nf && nf.shares.length === 2 && nf.specialCount === 2, '小程序南方普通 A/C 与 I/T 特殊份额分组');

@@ -19,6 +19,14 @@
 const config = require('../config.js');
 const fmt = require('./format.js');
 
+/* 家族顺序：两指数共用公司拼音序，避免抓取名录顺序决定页面顺序。
+   不用 localeCompare：不同手机 ICU/系统语言可能给出不同中文排序。
+   新增公司需补进此表；未登记公司稳定排在已登记公司之后。 */
+const COMPANY_ORDER = [
+  '宝盈', '博时', '大成', '广发', '国泰', '华安', '华泰柏瑞', '华夏', '汇添富',
+  '嘉实', '建信', '摩根', '南方', '天弘', '万家', '易方达', '招商',
+];
+
 /* ── 数据来源标记 ────────────────────────────────────────────
    页面首屏显示「数据来源：线上 / 本地缓存 / 包内兜底」。
      · 线上      → wx.request 直连静态站成功
@@ -332,6 +340,16 @@ function assemble(raw, indexKey) {
   }
   var groups = order.map(function (k) {
     return map[k];
+  });
+  groups.sort(function (a, b) {
+    var ai = COMPANY_ORDER.indexOf(a.company);
+    var bi = COMPANY_ORDER.indexOf(b.company);
+    ai = ai < 0 ? COMPANY_ORDER.length : ai;
+    bi = bi < 0 ? COMPANY_ORDER.length : bi;
+    if (ai !== bi) return ai - bi;
+    if (a.company !== b.company) return a.company < b.company ? -1 : 1;
+    if (a.baseName !== b.baseName) return a.baseName < b.baseName ? -1 : 1;
+    return a.currency === b.currency ? 0 : a.currency === 'USD' ? 1 : -1;
   });
   for (var gi = 0; gi < groups.length; gi++) {
     groups[gi].shares.sort(function (a, b) {
