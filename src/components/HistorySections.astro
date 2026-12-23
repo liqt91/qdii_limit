@@ -28,9 +28,12 @@ for (const s of loadDailySummaries(60, indexKey)) {
 }
 
 // 窗口对齐：从「最早有数据的周一」到「本周」，刚好覆盖全部历史交易日，不渲染空周。
+// ★ 两端都必须取周一再相减：用 today（非周一）减 mondayOf(earliest) 再 ceil，
+//   会在「最早周一距今天不是整 7 周」时白排一整周空「未收录」格（2026-12-23 实测 9-14 那周）。
 const dates = [...totals.keys()].sort();
 const earliest = dates[0] ?? today;
-const weeksBack = Math.max(0, Math.ceil((Date.parse(today) - Date.parse(mondayOf(earliest))) / 604800000));
+const thisMonday = mondayOf(today);
+const weeksBack = Math.max(0, Math.round((Date.parse(thisMonday) - Date.parse(mondayOf(earliest))) / 604800000));
 // 最新周置底：远周在上、近周在下，按时间正向铺开（旧 → 新）。
 // 不再往后排一周：未来的可买情况由 WeekCal 表下那行文字回答（11-26 感恩节这类
 // 答案本来就在一周之外，排格子看不见）。

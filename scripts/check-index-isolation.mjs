@@ -568,7 +568,11 @@ if (CHECK_DIST) {
       // ★ 核心断言：渲染出的「日期 → 额度/开门数」== 数据重算，双向等值。
       //   写成「大部分对上」等于容得下几天丢失——那正是这里最该拦的错。
       const got = new Map(cells.filter((c) => c.total !== null).map((c) => [c.date, c]));
-      const want = new Map(dates60.map((d) => [d, summarizeDay(funds, history, d, k)]));
+      // 与 WeekCal 的 hasAmt 同口径：只有「双市场可申购的交易日」才额度行，
+      // 美股休市（如 11-26 感恩节）即使 history 里有 0 记录也不算有额度。
+      const want = new Map(
+        dates60.filter((d) => stateOf(d) === 'TRADING').map((d) => [d, summarizeDay(funds, history, d, k)]),
+      );
       const missing = [...want.keys()].filter((d) => !got.has(d));
       const extra = [...got.keys()].filter((d) => !want.has(d));
       ok(`${k} 有数据的交易日一个都没漏`, missing.length === 0, missing.slice(0, 3).join(','));
@@ -738,6 +742,27 @@ if (CHECK_DIST) {
     );
     if (hasSvgPreview) {
       ok('订阅页使用小程序同源 SVG 预览', hasSvgPreview);
+      // 同源断言：结论句必须逐段来自小程序 bundle 的 store.assemble()，
+      // 不能悄悄退回手写示意数字（与 mp-check.mjs 同款方式加载小程序 CommonJS）。
+      const mpStorePath = path.join(ROOT, 'miniprogram', 'utils', 'store.js');
+      const makeMpRequire = (fromFile) => (req) => {
+        const target = path.resolve(path.dirname(fromFile), req);
+        const src = fs.readFileSync(target, 'utf8');
+        const module = { exports: {} };
+        new Function('require', 'module', 'exports', 'wx', 'getCurrentPages', src)(
+          makeMpRequire(target), module, module.exports, undefined, () => []
+        );
+        return module.exports;
+      };
+      const mpStore = makeMpRequire(mpStorePath)('./store.js');
+      const mpBundle = makeMpRequire(mpStorePath)('../data/bundle.js');
+      for (const [k, boardKey] of [['ndx100', mpStore.NDX_KEY], ['sp500', mpStore.SP500_KEY]]) {
+        const assembled = mpStore.assemble(mpBundle, boardKey);
+        const svgBlock = subscribeHtml.match(new RegExp(`<svg class="mp-svg mp-svg-${k}"[\\s\\S]*?<\\/svg>`))?.[0] || '';
+        ok(`${k} 预览结论句与小程序 bundle 同源`,
+          Boolean(assembled) && assembled.headlineParts.length > 0 &&
+          assembled.headlineParts.every((p) => svgBlock.includes(`>${p.t}<`)));
+      }
     } else {
       for (const name of previewImages) {
         ok(`实际界面图存在：${name}`, fs.existsSync(path.join(ROOT, 'public', 'images', name)));

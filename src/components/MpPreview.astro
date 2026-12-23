@@ -1,0 +1,248 @@
+---
+/**
+ * 订阅页「小程序预览」：用 SVG 代码直接绘制三张手机界面，替代 3 张 1080×2276 PNG。
+ *
+ * 为什么不用截图：三张 PNG 合计 1.27 MB，首次访问要各拉一次，滚动到才 lazy 载入，
+ * 静态站的首次打开因此明显发闷。内联 SVG 随 HTML 一起 gzip 下行，零额外请求，
+ * 缩到 240px 宽时矢量文字比位图更清楚，配色直接吃全站纸感令牌，不会与网页漂移。
+ *
+ * 数据不是手写复刻，直接加载小程序自己的装配层：
+ *   · miniprogram/data/bundle.js + miniprogram/utils/store.js 的 assemble()
+ *   · miniprogram/utils/format.js 的日期工具（订阅页七天列表，与 subscribe.js 同口径）
+ * 这样预览图与真实小程序同源、每天随 bundle 自动更新，不会出现「图上写着旧数字」。
+ * 遵循 scripts/mp-check.mjs 的 makeRequire 方式加载小程序 CommonJS 模块
+ * （仓库根 package.json 是 type: module，Node 会按 ESM 解析 .js，必须绕过）。
+ *
+ * 版式对应 miniprogram/pages/index、sp500、subscribe 的 wxml/wxss；
+ * 改了小程序界面时同步调这里的坐标与字号。
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+export interface Props {
+  variant: 'ndx100' | 'sp500' | 'notify';
+}
+const { variant } = Astro.props;
+
+/** 与 scripts/mp-check.mjs 同款：在 Node 里加载小程序的 CommonJS 模块 */
+function makeRequire(fromFile: string) {
+  const dir = path.dirname(fromFile);
+  return function (req: string): any {
+    const target = path.resolve(dir, req);
+    if (target.endsWith('.json')) return JSON.parse(fs.readFileSync(target, 'utf8'));
+    const src = fs.readFileSync(target, 'utf8');
+    const module = { exports: {} as any };
+    new Function('require', 'module', 'exports', 'wx', 'getCurrentPages', src)(
+      makeRequire(target), module, module.exports, undefined, () => []
+    );
+    return module.exports;
+  };
+}
+
+const MP = path.join(process.cwd(), 'miniprogram');
+const storePath = path.join(MP, 'utils', 'store.js');
+const loadFromStore = makeRequire(storePath);
+const store = loadFromStore('./store.js');
+const fmt = loadFromStore('./format.js');
+const rawBundle = loadFromStore('../data/bundle.js');
+
+const NDX_BLUE = '#1d4f7a';
+const SP_RED = '#a8322a';
+const BOARD_META = {
+  ndx100: { key: store.NDX_KEY, title: '纳指100开门日报', accent: NDX_BLUE, tab: 'ndx' },
+  sp500: { key: store.SP500_KEY, title: '标普500开门日报', accent: SP_RED, tab: 'sp' },
+} as const;
+const ARIA = {
+  ndx100: '纳指100小程序界面：开放状态、可投总额和基金份额明细',
+  sp500: '标普500小程序界面：红色主题标题和基金份额明细',
+  notify: '小程序订阅界面：通知次数和逐日通知列表',
+};
+
+const boardMeta = variant === 'notify' ? null : BOARD_META[variant];
+const title = boardMeta ? boardMeta.title : '订阅';
+const assembled = boardMeta ? store.assemble(rawBundle, boardMeta.key) : null;
+
+// 表格每份额行固定 30px；预先算出每组的纵坐标，模板只负责画。
+const SHARE_H = 30;
+const TABLE_TOP = 188;
+const BOTTOM_BAR = 695;
+const groups = assembled
+  ? (() => {
+      let y = TABLE_TOP;
+      return assembled.families.map((f: any) => {
+        const top = y;
+        const height = f.shares.length * SHARE_H;
+        y += height;
+        const notes: string[] = [];
+        if (f.familyLimitNote) notes.push(...String(f.familyLimitNote).split('；'));
+        if (f.specialCount) notes.push(`非代销渠道${f.specialCount}▾`);
+        return { f, top, height, notes };
+      });
+    })()
+  : [];
+// 表格总高：超过可视裁切线时，美元份额条不画（被表格自然裁掉），不压在最后一组上。
+const tableEnd = groups.length ? groups[groups.length - 1].top + groups[groups.length - 1].height : TABLE_TOP;
+
+// 订阅页七天列表：与 miniprogram/pages/subscribe/subscribe.js 的 renderDays() 同口径。
+// 41 次是界面示意（真实次数随账号存在服务端），日期按构建当天滚动，不会显示过期日期。
+const NOTIFY_TIME = '08:20';
+const QUOTA_DEMO = 41;
+const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const today = fmt.todayCST();
+const first = fmt.shiftDate(today, fmt.nowHM() >= NOTIFY_TIME ? 1 : 0);
+const notifyDays = Array.from({ length: 7 }, (_, i) => {
+  const date = fmt.shiftDate(first, i);
+  return {
+    date,
+    label: `${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日`,
+    week: weekNames[fmt.dowOf(date)],
+    covered: i < QUOTA_DEMO,
+    notify: `${NOTIFY_TIME} 通知`,
+  };
+});
+const lastCovered = fmt.shiftDate(first, QUOTA_DEMO - 1);
+const coverageText = `${QUOTA_DEMO} 次可推送 · 可用到 ${lastCovered.slice(5)}（${weekNames[fmt.dowOf(lastCovered)]}）`;
+
+const svgClass = `mp-svg mp-svg-${variant}`;
+const clipId = `mp-clip-${variant}`;
+---
+
+<svg
+  class={svgClass}
+  data-mp-preview={variant}
+  viewBox="0 0 360 759"
+  width="360"
+  height="759"
+  role="img"
+  aria-label={ARIA[variant]}
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs><clipPath id={clipId}><rect x="0" y="0" width="360" height={BOTTOM_BAR} /></clipPath></defs>
+  <rect width="360" height="759" fill="var(--paper)" />
+
+  <!-- 微信小程序标题栏与右上角胶囊 -->
+  <text x="180" y="35" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">{title}</text>
+  <rect x="272" y="12" width="78" height="32" rx="16" fill="var(--paper)" stroke="var(--rule)" />
+  <circle cx="294" cy="28" r="2" fill="var(--ink)" />
+  <circle cx="304" cy="28" r="2" fill="var(--ink)" />
+  <circle cx="314" cy="28" r="2" fill="var(--ink)" />
+  <line x1="325" y1="19" x2="325" y2="37" stroke="var(--rule)" />
+  <circle cx="337" cy="28" r="7" fill="none" stroke="var(--ink)" stroke-width="1.3" />
+  <circle cx="337" cy="28" r="2.6" fill="var(--ink)" />
+
+  <g clip-path={`url(#${clipId})`}>
+    {assembled && boardMeta ? (
+      <>
+        <!-- 首屏两行制：结论句 + 一行小注，直接取小程序 assemble() 的 headlineParts -->
+        <text x="8" y="106" font-size="22" font-weight="700" letter-spacing="-0.02em"
+              fill={boardMeta.accent} textLength="344" lengthAdjust="spacingAndGlyphs">
+          {assembled.headlineParts.map((part: { t: string; num: boolean }) => (
+            <tspan class={part.num ? 'mp-num' : undefined}>{part.t}</tspan>
+          ))}
+        </text>
+        <text x="8" y="133" font-size="14" fill="var(--ink-2)">{assembled.summaryDelta}</text>
+        <text x="8" y="155" class="mp-mono" font-size="11.5" fill="var(--ink-3)">
+          {assembled.updatedLabel}{assembled.updatedTime} 更新 · 数据来源：线上
+        </text>
+
+        <!-- 表头 -->
+        <line x1="8" y1="170" x2="352" y2="170" stroke="var(--rule-2)" />
+        <line x1="8" y1="188" x2="352" y2="188" stroke="var(--rule)" />
+        <text x="72" y="182" text-anchor="middle" font-size="11.5" fill="var(--ink-3)">基金</text>
+        <text x="114" y="182" font-size="11.5" fill="var(--ink-3)">份额</text>
+        <text x="242" y="182" text-anchor="end" class="mp-mono" font-size="11.5" fill="var(--ink-3)">额度元</text>
+        <text x="296" y="182" text-anchor="end" class="mp-mono" font-size="11.5" fill="var(--ink-3)">年费</text>
+        <text x="352" y="182" text-anchor="end" class="mp-mono" font-size="11.5" fill="var(--ink-3)">跟踪误差</text>
+
+        <!-- 家族与份额 -->
+        {groups.map(({ f, top, height, notes }) => {
+          const mid = top + height / 2;
+          const nameY = notes.length > 1 ? mid - 6 : notes.length ? mid - 2 : mid + 5;
+          return (
+            <g>
+              <text x="8" y={mid + 4} class="mp-mono" font-size="11.5" fill="var(--ink-3)">{f.no}</text>
+              <text x="72" y={nameY} text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">{f.displayName}</text>
+              {notes.map((line, i) => (
+                <text x="72" y={nameY + 13 + i * 12} text-anchor="middle" font-size="10.5" fill="var(--ink-2)">{line}</text>
+              ))}
+              <text x="352" y={mid + 4} text-anchor="end" class="mp-mono" font-size="12" fill="var(--ink-2)">{f.trackingText}</text>
+              {f.shares.map((s: any, i: number) => {
+                const sy = top + i * SHARE_H;
+                const base = sy + 20;
+                const isOff = s.amountClass === 'is-off';
+                return (
+                  <g>
+                    {i > 0 && <line x1="114" y1={sy} x2="296" y2={sy} stroke="var(--rule)" />}
+                    <rect x="114" y={sy + 4} width="18" height="22" fill="none" stroke="var(--rule-2)" />
+                    <text x="123" y={base} text-anchor="middle" class="mp-mono" font-size="11.5" fill="var(--ink-2)">{s.cls}</text>
+                    <text x="137" y={base} class="mp-mono" font-size="13.5" fill="var(--ink)">{s.code}</text>
+                    <rect x="182" y={sy + 5} width="30" height="22" fill="none" stroke="var(--rule-2)" />
+                    <text x="197" y={base - 1} text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink-2)">复制</text>
+                    <text x="242" y={base} text-anchor="end" class="mp-mono"
+                          font-size={isOff ? '15' : '19'} font-weight={isOff ? '400' : '600'}
+                          fill={isOff ? 'var(--ink-3)' : 'var(--ink)'}>{s.amountText}</text>
+                    <text x="296" y={base} text-anchor="end" class="mp-mono" font-size="12" fill="var(--ink-2)">{s.feeText}</text>
+                  </g>
+                );
+              })}
+              <line x1="8" y1={top + height} x2="352" y2={top + height} stroke="var(--rule-2)" />
+            </g>
+          );
+        })}
+
+        <!-- 美元份额折叠条 -->
+        {assembled.usdFamilies.length > 0 && tableEnd <= BOTTOM_BAR - 26 && (
+          <g>
+            <text x="8" y={tableEnd + 14} font-size="14" font-weight="600" fill={boardMeta.accent}>美元份额</text>
+            <line x1="78" y1={tableEnd + 9} x2="272" y2={tableEnd + 9} stroke="var(--rule)" />
+            <text x="352" y={tableEnd + 14} text-anchor="end" class="mp-mono" font-size="12" fill="var(--ink-2)">
+              {assembled.usdFamilies.length} 家 · 展开
+            </text>
+          </g>
+        )}
+      </>
+    ) : (
+      <>
+        <!-- 订阅页：[01] 微信通知 -->
+        <rect x="28" y="82" width="22" height="20" fill="none" stroke="var(--rule-2)" />
+        <text x="39" y="96" text-anchor="middle" class="mp-mono" font-size="11" fill="var(--ink-3)">01</text>
+        <text x="58" y="97" font-size="15" font-weight="700" fill="var(--ink)">微信通知</text>
+        <line x1="132" y1="92" x2="332" y2="92" stroke="var(--rule)" />
+        <text x="28" y="133" font-size="13.5" fill="var(--ink-3)">平台规则：一次授权 = 一条消息，每 +1 次可多接收一天。</text>
+
+        <text x="28" y="179" font-size="12.5" fill="var(--ink-2)">{coverageText}</text>
+        <rect x="272" y="157" width="60" height="32" rx="2" fill="var(--ink)" />
+        <text x="302" y="178" text-anchor="middle" class="mp-mono" font-size="11.5" fill="var(--paper)">+1 次通知</text>
+        <line x1="28" y1="205" x2="332" y2="205" stroke="var(--rule)" />
+
+        <!-- 逐日通知列表 -->
+        {notifyDays.map((d, i) => {
+          const y = 205 + i * 54;
+          return (
+            <g>
+              <text x="28" y={y + 32} class="mp-mono" font-size="14" font-weight="600" fill="var(--ink)">{d.label}</text>
+              <text x="90" y={y + 32} font-size="13.5" fill="var(--ink-2)">{d.week}</text>
+              <text x="332" y={y + 32} text-anchor="end" class="mp-mono" font-size="12.5" fill="var(--ink-2)">{d.notify}</text>
+              <line x1="28" y1={y + 54} x2="332" y2={y + 54} stroke="var(--rule)" />
+            </g>
+          );
+        })}
+      </>
+    )}
+  </g>
+
+  <!-- 自定义底栏 -->
+  <line x1="0" y1={BOTTOM_BAR} x2="360" y2={BOTTOM_BAR} stroke="var(--rule)" />
+  <text x="60" y="730" text-anchor="middle" font-size="15"
+        font-weight={boardMeta?.tab === 'ndx' ? '700' : '400'}
+        fill={boardMeta?.tab === 'ndx' ? 'var(--ink)' : 'var(--ink-2)'}>纳指</text>
+  <text x="180" y="730" text-anchor="middle" font-size="15"
+        font-weight={boardMeta?.tab === 'sp' ? '700' : '400'}
+        fill={boardMeta?.tab === 'sp' ? 'var(--ink)' : 'var(--ink-2)'}>标普</text>
+  <text x="300" y="730" text-anchor="middle" font-size="15"
+        font-weight={variant === 'notify' ? '700' : '400'}
+        fill={variant === 'notify' ? 'var(--ink)' : 'var(--ink-2)'}>订阅</text>
+  <line x1={boardMeta?.tab === 'ndx' ? 50 : boardMeta?.tab === 'sp' ? 170 : 290}
+        y1="744" x2={boardMeta?.tab === 'ndx' ? 70 : boardMeta?.tab === 'sp' ? 190 : 310}
+        y2="744" stroke={boardMeta?.accent ?? 'var(--ink)'} stroke-width="2" />
+</svg>

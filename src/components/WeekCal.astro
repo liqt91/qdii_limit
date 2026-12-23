@@ -74,10 +74,10 @@ function fmtAmt(total: number): { n: string; u: string } {
         const hasAmt = isTrade && !isFuture && !!t;
         const isGap = isTrade && !isFuture && !t;
         const amt = hasAmt ? fmtAmt(t!.total) : null;
-        // 未来格不写原因：它还没到，不是「不能买」
+        // 未来格不写原因：它还没到，不是「不能买」（含 12-25 这类落在本周的未来假日）
         // 格子里的原因去掉「假期」后缀：这一列一格只有 52px，窄屏 10px 字号下
         // 「国庆节假期」50px 会溢出。名字本身已经足够（悬停卡里仍是完整说法）。
-        const reason = isTrade ? null : offReason(d).replace(/假期$/, '');
+        const reason = isTrade || isFuture ? null : offReason(d).replace(/假期$/, '');
         const cls = ['wk-d'];
         if (hasAmt) cls.push('is-trade');
         else if (isGap) cls.push('is-gap');
@@ -108,11 +108,11 @@ function fmtAmt(total: number): { n: string; u: string } {
                 <b class:list={['ct-v', { 'ct-off': !d.usOpen }]}>{openWord(d.usOpen)}</b>
                 <span class="ct-why">· {d.usReason}</span>
               </span>
-              {t && (
+              {hasAmt && (
                 <span class="ct-r">
                   <i class="ct-k">额度</i>
-                  <b class="ct-v">¥{t.total.toLocaleString('zh-CN')}</b>
-                  <span class="ct-why">· {t.opened} 家开门</span>
+                  <b class="ct-v">¥{t!.total.toLocaleString('zh-CN')}</b>
+                  <span class="ct-why">· {t!.opened} 家开门</span>
                 </span>
               )}
             </span>

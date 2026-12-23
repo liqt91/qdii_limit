@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import MpPreview from '../components/MpPreview.astro';
 ---
 
 <BaseLayout
@@ -30,15 +31,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <h2 id="app-preview-title" class="preview-title">小程序预览</h2>
     <div class="app-shots">
       <figure class="app-shot">
-        <img src="/images/subscribe-ndx100.png" alt="纳指100页面：开放状态、可投总额和基金份额明细" width="1080" height="2276" loading="lazy" />
+        <MpPreview variant="ndx100" />
         <figcaption><strong>纳指100</strong></figcaption>
       </figure>
       <figure class="app-shot">
-        <img src="/images/subscribe-sp500.png" alt="标普500页面：红色主题标题和基金份额明细" width="1080" height="2276" loading="lazy" />
+        <MpPreview variant="sp500" />
         <figcaption><strong>标普500</strong></figcaption>
       </figure>
       <figure class="app-shot">
-        <img src="/images/subscribe-notify.png" alt="订阅页面：通知次数和逐日通知列表" width="1080" height="2276" loading="lazy" />
+        <MpPreview variant="notify" />
         <figcaption><strong>微信通知</strong></figcaption>
       </figure>
     </div>

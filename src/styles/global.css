@@ -1706,7 +1706,9 @@ a { color: inherit; text-decoration: none; }
 .preview-lead { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.8; }
 .app-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
 .app-shot { min-width: 0; margin: 0; }
-.app-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-2); background: var(--paper); }
+.app-shot svg { display: block; width: 100%; height: auto; border: 1px solid var(--rule-2); background: var(--paper); }
+.mp-svg .mp-mono, .mp-svg .mp-num { font-family: var(--mono); }
+.mp-svg .mp-num { font-weight: 600; letter-spacing: -0.03em; }
 .app-shot figcaption { padding-top: 12px; }
 .app-shot figcaption strong { display: block; font-size: 14px; line-height: 1.5; }
 .app-shot figcaption span { display: block; margin-top: 4px; color: var(--ink-2); font-size: 12px; line-height: 1.75; }
