@@ -308,6 +308,14 @@ assert(
   /store\.assemble\(raw\)/.test(idxPageJs),
   '纳指页按默认 key 装配'
 );
+for (const name of ['index', 'sp500']) {
+  const cfg = JSON.parse(fs.readFileSync(path.join(MP, 'pages', name, name + '.json'), 'utf8'));
+  const js = fs.readFileSync(path.join(MP, 'pages', name, name + '.js'), 'utf8');
+  assert(
+    !cfg.enablePullDownRefresh || (/onPullDownRefresh\(\)/.test(js) && /wx\.stopPullDownRefresh\(\)/.test(js) && /wx\.pageScrollTo\(\{\s*scrollTop:\s*0/.test(js)),
+    `${name} 开启下拉刷新时必须立即结束下拉态并回顶`
+  );
+}
 
 const subJs = fs.readFileSync(path.join(MP, 'pages', 'subscribe', 'subscribe.js'), 'utf8');
 const subWxml = fs.readFileSync(path.join(MP, 'pages', 'subscribe', 'subscribe.wxml'), 'utf8');

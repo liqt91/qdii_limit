@@ -37,6 +37,18 @@ Page({
     this.apply(bundle);
   },
 
+  onPullDownRefresh() {
+    // 先收起下拉态，避免等待网络时页面停在空白顶部；数据在后台更新。
+    wx.stopPullDownRefresh();
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    store.fetchLatest().then((fresh) => {
+      if (!fresh) return;
+      app.globalData.bundle = fresh;
+      app.globalData.loadedAt = Date.now();
+      this.apply(fresh);
+    });
+  },
+
   load() {
     const b = app.globalData.bundle;
     if (b) {
