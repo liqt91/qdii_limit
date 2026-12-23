@@ -1381,7 +1381,7 @@ if (CHECK_DIST) {
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     const detailCount = fs.readdirSync(path.join(dist, 'f'), { withFileTypes: true })
       .filter((d) => d.isDirectory() && fs.existsSync(path.join(dist, 'f', d.name, 'index.html'))).length;
-    eq('sitemap URL 数 == 两看板 + 订阅页 + 全部基金详情页', locs.length, detailCount + 3);
+    eq('sitemap URL 数 == 两看板 + 订阅页 + FAQ + 全部基金详情页', locs.length, detailCount + 4);
     eq('sitemap 不含 noindex 跳转壳', locs.filter((u) => /(^|\/)daily\/$|^https:\/\/qdii\.liqt91\.top\/$/.test(u)).length, 0);
     eq('sitemap 每条 loc 都是本域名绝对地址', locs.filter((u) => !u.startsWith('https://qdii.liqt91.top/')).length, 0);
     eq(
@@ -1407,6 +1407,29 @@ if (CHECK_DIST) {
     try { dgraph = draw ? JSON.parse(draw)['@graph'] : null; } catch {}
     const dtypes = (dgraph || []).map((x) => x['@type']);
     eq(`/f/${geoDetailCode} JSON-LD 含 BreadcrumbList 与 Dataset`, dtypes.filter((t) => t === 'BreadcrumbList' || t === 'Dataset').length, 2);
+
+    // FAQ 页：共用页身份（QDII 字标 + 不带 QDII 前缀的站名）、FAQPage 与可见问答一一对应
+    const faqHtml = pageOf(path.join('faq', 'index.html'));
+    ok('faq/index.html 存在', faqHtml !== null);
+    if (faqHtml) {
+      eq('faq 站标是 QDII 字标（共用页）', markTextOf(faqHtml), 'QDII');
+      eq('faq 顶栏站名不带 QDII 前缀', brandTextOf(faqHtml), '开门日报');
+      ok('faq 不挂指数身份色', !htmlTag(faqHtml).includes('data-board='));
+      ok('sitemap 含 /faq/', locs.includes('https://qdii.liqt91.top/faq/'));
+      ok('看板页脚有 FAQ 内链', (pageOf(path.join('ndx100', 'index.html')) || '').includes('href="/faq/"'));
+      const fraw = faqHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+      let fgraph = null;
+      try { fgraph = fraw ? JSON.parse(fraw)['@graph'] : null; } catch {}
+      const ftypes = (fgraph || []).map((x) => x['@type']);
+      eq('faq JSON-LD 含 FAQPage 与 BreadcrumbList', ftypes.filter((t) => t === 'FAQPage' || t === 'BreadcrumbList').length, 2);
+      const schema = (fgraph || []).find((x) => x['@type'] === 'FAQPage');
+      const questions = schema?.mainEntity || [];
+      // Astro 会给带 <style> 的元素加 data-astro-cid-*，所以用 [^>]* 放行 scoped 属性
+      const qCount = (faqHtml.match(/<h2 class="faq-q"[^>]*>/g) || []).length;
+      eq('FAQPage 问题数 == 可见问题数', questions.length, qCount);
+      eq('FAQ 每条问答都有非空 question 与 answer', questions.filter((x) => x['@type'] === 'Question' && x.name && x.acceptedAnswer?.['@type'] === 'Answer' && x.acceptedAnswer?.text).length, qCount);
+      ok('FAQ 可见正文与结构化数据问答同源', questions.every((x) => faqHtml.includes(x.name) && faqHtml.includes(x.acceptedAnswer.text)));
+    }
   }
 }
 
