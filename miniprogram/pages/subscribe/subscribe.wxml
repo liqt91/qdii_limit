@@ -23,7 +23,7 @@
           <text class="day-week">{{item.week}}</text>
         </view>
         <view wx:if="{{item.covered}}" class="day-time">{{item.notify}}</view>
-        <view wx:else class="day-action {{busy ? 'is-disabled' : ''}}" role="button" aria-label="为{{item.label}}{{item.week}}设置通知" bindtap="addQuota">{{item.notify}}</view>
+        <view wx:else class="day-action {{busy ? 'is-disabled' : ''}}" role="button" aria-label="为{{item.label}}{{item.week}}添加通知" bindtap="addQuota">添加通知</view>
       </view>
     </view>
   </view>
