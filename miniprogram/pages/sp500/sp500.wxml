@@ -62,7 +62,7 @@
             aria-label="{{item.name}} {{s.cls}}类 {{s.code}}"
             bindtap="goDetail"
           >
-            <view class="sh-left"><text class="sh-cls">{{s.cls}}</text><text class="sh-code">{{s.code}}</text><view class="copy-btn" role="button" data-code="{{s.code}}" aria-label="复制基金代码 {{s.code}}" catchtap="copyCode">复制</view></view>
+            <view class="sh-left"><text class="sh-cls">{{s.cls}}</text><text class="sh-code">{{s.code}}</text><view class="copy-btn {{copiedCode === s.code ? 'is-copied' : ''}}" role="button" data-code="{{s.code}}" aria-label="复制基金代码 {{s.code}}" catchtap="copyCode"><text wx:if="{{copiedCode === s.code}}" class="copy-done">✓已复制</text><text wx:else>复制</text></view></view>
             <text class="sh-amt {{s.amountClass}}">{{s.amountText}}</text>
             <text class="sh-fee">{{s.feeText}}</text>
           </view>
@@ -71,7 +71,7 @@
           <view class="special-list">
             <view class="special-sh" wx:for="{{item.specialShares}}" wx:for-item="sp" wx:key="code" data-code="{{sp.code}}" bindtap="goDetail">
               <view class="special-line">
-                <view class="sh-left"><text class="sh-cls">{{sp.cls}}</text><text class="sh-code">{{sp.code}}</text><view class="copy-btn" role="button" data-code="{{sp.code}}" aria-label="复制基金代码 {{sp.code}}" catchtap="copyCode">复制</view></view>
+                <view class="sh-left"><text class="sh-cls">{{sp.cls}}</text><text class="sh-code">{{sp.code}}</text><view class="copy-btn {{copiedCode === sp.code ? 'is-copied' : ''}}" role="button" data-code="{{sp.code}}" aria-label="复制基金代码 {{sp.code}}" catchtap="copyCode"><text wx:if="{{copiedCode === sp.code}}" class="copy-done">✓已复制</text><text wx:else>复制</text></view></view>
                 <text class="sh-amt {{sp.amountClass}}">{{sp.amountText}}</text>
               </view>
               <view class="special-desc"><text class="channel-tag">{{sp.channelLabel}}</text><text wx:if="{{sp.shared}}"> · 共用</text><text wx:if="{{sp.limitPoolLabel}}"> · {{sp.limitPoolLabel}}</text><text wx:if="{{sp.channelNote}}"> · {{sp.channelNote}}</text></view>
@@ -110,7 +110,7 @@
             aria-label="{{item.name}} {{s.cls}}类 {{s.code}}"
             bindtap="goDetail"
           >
-            <view class="sh-left"><text class="sh-cls">{{s.cls}}</text><text class="sh-code">{{s.code}}</text><view class="copy-btn" role="button" data-code="{{s.code}}" aria-label="复制基金代码 {{s.code}}" catchtap="copyCode">复制</view></view>
+            <view class="sh-left"><text class="sh-cls">{{s.cls}}</text><text class="sh-code">{{s.code}}</text><view class="copy-btn {{copiedCode === s.code ? 'is-copied' : ''}}" role="button" data-code="{{s.code}}" aria-label="复制基金代码 {{s.code}}" catchtap="copyCode"><text wx:if="{{copiedCode === s.code}}" class="copy-done">✓已复制</text><text wx:else>复制</text></view></view>
             <text class="sh-amt {{s.amountClass}}">{{s.amountText}}</text>
             <text class="sh-fee">{{s.feeText}}</text>
           </view>
@@ -119,7 +119,7 @@
           <view class="special-list">
             <view class="special-sh" wx:for="{{item.specialShares}}" wx:for-item="sp" wx:key="code" data-code="{{sp.code}}" bindtap="goDetail">
               <view class="special-line">
-                <view class="sh-left"><text class="sh-cls">{{sp.cls}}</text><text class="sh-code">{{sp.code}}</text><view class="copy-btn" role="button" data-code="{{sp.code}}" aria-label="复制基金代码 {{sp.code}}" catchtap="copyCode">复制</view></view>
+                <view class="sh-left"><text class="sh-cls">{{sp.cls}}</text><text class="sh-code">{{sp.code}}</text><view class="copy-btn {{copiedCode === sp.code ? 'is-copied' : ''}}" role="button" data-code="{{sp.code}}" aria-label="复制基金代码 {{sp.code}}" catchtap="copyCode"><text wx:if="{{copiedCode === sp.code}}" class="copy-done">✓已复制</text><text wx:else>复制</text></view></view>
                 <text class="sh-amt {{sp.amountClass}}">{{sp.amountText}}</text>
               </view>
               <view class="special-desc"><text class="channel-tag">{{sp.channelLabel}}</text><text wx:if="{{sp.shared}}"> · 共用</text><text wx:if="{{sp.limitPoolLabel}}"> · {{sp.limitPoolLabel}}</text><text wx:if="{{sp.channelNote}}"> · {{sp.channelNote}}</text></view>

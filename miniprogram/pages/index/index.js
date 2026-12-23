@@ -20,6 +20,7 @@ Page({
     hasChanges: false,
     sourceLabel: '',
     sourceReason: '',
+    copiedCode: '',
   },
 
   onLoad() {
@@ -104,6 +105,11 @@ Page({
     wx.setClipboardData({
       data: code,
       success: () => {
+        this.setData({ copiedCode: code });
+        if (this._copyResetTimer) clearTimeout(this._copyResetTimer);
+        this._copyResetTimer = setTimeout(() => {
+          if (this.data.copiedCode === code) this.setData({ copiedCode: '' });
+        }, 1200);
         // 覆盖系统默认「内容已复制」，icon:none 可显示两行完整代码提示。
         setTimeout(() => wx.showToast({ title: `基金代码${code}已复制`, icon: 'none', duration: 1500 }), 60);
       },
