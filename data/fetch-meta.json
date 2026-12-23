@@ -1,30 +1,12 @@
 {
-  "date": "2026-12-22",
-  "fetchedAt": "2026-12-22T17:02:55+08:00",
-  "slot": "close",
+  "date": "2026-12-23",
+  "fetchedAt": "2026-12-23T08:07:19+08:00",
+  "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-12-22T08:07:14+08:00",
+      "at": "2026-12-23T08:07:19+08:00",
       "time": "08:07",
-      "opened": 8,
-      "total": 125,
-      "families": 17,
-      "changed": null,
-      "byIndex": {
-        "标普500": {
-          "opened": 1,
-          "total": 100,
-          "families": 7,
-          "degraded": false,
-          "changed": null
-        }
-      }
-    },
-    {
-      "slot": "close",
-      "at": "2026-12-22T17:02:55+08:00",
-      "time": "17:02",
       "opened": 8,
       "total": 115,
       "families": 17,
@@ -42,8 +24,8 @@
   ],
   "shadow": {
     "available": true,
-    "checked": 84,
-    "agree": 84,
+    "checked": 85,
+    "agree": 85,
     "mismatch": [],
     "recovered": [],
     "gaps": {
@@ -61,9 +43,9 @@
         "missing": []
       },
       "标普500": {
-        "scoped": 27,
+        "scoped": 31,
         "known": 27,
-        "excludedExchange": 1,
+        "excludedExchange": 4,
         "missing": []
       }
     }
