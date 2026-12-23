@@ -734,40 +734,38 @@ if (CHECK_DIST) {
     ok('订阅页展示小程序码', subscribeHtml.includes('class="mp-qr"') && subscribeHtml.includes('/miniprogram-qr.jpg'));
     const qrFile = path.join(ROOT, 'public', 'miniprogram-qr.jpg');
     ok('小程序码图片存在且为真实 JPEG', fs.existsSync(qrFile) && fs.readFileSync(qrFile).subarray(0, 2).equals(Buffer.from([0xff, 0xd8])));
-    const previewImages = ['subscribe-ndx100.png', 'subscribe-sp500.png', 'subscribe-notify.png'];
-    const hasImagePreview = previewImages.every((name) => subscribeHtml.includes(`/images/${name}`));
-    const hasSvgPreview = ['ndx100', 'sp500', 'notify'].every((variant) => subscribeHtml.includes(`data-mp-preview="${variant}"`));
-    ok(
-      '订阅页底部展示纳指/标普/订阅三种界面预览',
-      (hasImagePreview || hasSvgPreview) && subscribeHtml.includes('app-preview')
-    );
-    if (hasSvgPreview) {
-      ok('订阅页使用小程序同源 SVG 预览', hasSvgPreview);
-      // 同源断言：结论句必须逐段来自小程序 bundle 的 store.assemble()，
-      // 不能悄悄退回手写示意数字（与 mp-check.mjs 同款方式加载小程序 CommonJS）。
-      const mpStorePath = path.join(ROOT, 'miniprogram', 'utils', 'store.js');
-      const makeMpRequire = (fromFile) => (req) => {
-        const target = path.resolve(path.dirname(fromFile), req);
-        const src = fs.readFileSync(target, 'utf8');
-        const module = { exports: {} };
-        new Function('require', 'module', 'exports', 'wx', 'getCurrentPages', src)(
-          makeMpRequire(target), module, module.exports, undefined, () => []
-        );
-        return module.exports;
-      };
-      const mpStore = makeMpRequire(mpStorePath)('./store.js');
-      const mpBundle = makeMpRequire(mpStorePath)('../data/bundle.js');
-      for (const [k, boardKey] of [['ndx100', mpStore.NDX_KEY], ['sp500', mpStore.SP500_KEY]]) {
-        const assembled = mpStore.assemble(mpBundle, boardKey);
-        const svgBlock = subscribeHtml.match(new RegExp(`<svg class="mp-svg mp-svg-${k}"[\\s\\S]*?<\\/svg>`))?.[0] || '';
-        ok(`${k} 预览结论句与小程序 bundle 同源`,
-          Boolean(assembled) && assembled.headlineParts.length > 0 &&
-          assembled.headlineParts.every((p) => svgBlock.includes(`>${p.t}<`)));
-      }
-    } else {
-      for (const name of previewImages) {
-        ok(`实际界面图存在：${name}`, fs.existsSync(path.join(ROOT, 'public', 'images', name)));
-      }
+    const previewSection = subscribeHtml.match(/<section class="app-preview"[\s\S]*?<\/section>/)?.[0] || '';
+    ok('订阅页上方并排展示纳指与微信通知两张预览',
+      ['ndx100', 'notify'].every((v) => subscribeHtml.includes(`data-mp-preview="${v}"`)) &&
+      !subscribeHtml.includes('data-mp-preview="sp500"') &&
+      (previewSection.match(/class="app-shot"/g) || []).length === 2);
+    ok('小程序预览位于二维码上方',
+      subscribeHtml.indexOf('class="app-preview"') >= 0 &&
+      subscribeHtml.indexOf('class="app-preview"') < subscribeHtml.indexOf('class="subscribe-grid"'));
+    const notifySvg = subscribeHtml.match(/<svg class="mp-svg mp-svg-notify"[\s\S]*?<\/svg>/)?.[0] || '';
+    ok('订阅预览的平台规则完整换行不截断',
+      notifySvg.includes('>平台规则：一次授权 = 一条消息，<') &&
+      notifySvg.includes('>每 +1 次可多接收一天。<'));
+    // 同源断言：纳指结论句必须逐段来自小程序 bundle 的 store.assemble()，
+    // 不能悄悄退回手写示意数字（与 mp-check.mjs 同款方式加载小程序 CommonJS）。
+    const mpStorePath = path.join(ROOT, 'miniprogram', 'utils', 'store.js');
+    const makeMpRequire = (fromFile) => (req) => {
+      const target = path.resolve(path.dirname(fromFile), req);
+      const src = fs.readFileSync(target, 'utf8');
+      const module = { exports: {} };
+      new Function('require', 'module', 'exports', 'wx', 'getCurrentPages', src)(
+        makeMpRequire(target), module, module.exports, undefined, () => []
+      );
+      return module.exports;
+    };
+    const mpStore = makeMpRequire(mpStorePath)('./store.js');
+    const mpBundle = makeMpRequire(mpStorePath)('../data/bundle.js');
+    for (const [k, boardKey] of [['ndx100', mpStore.NDX_KEY]]) {
+      const assembled = mpStore.assemble(mpBundle, boardKey);
+      const svgBlock = subscribeHtml.match(new RegExp(`<svg class="mp-svg mp-svg-${k}"[\\s\\S]*?<\\/svg>`))?.[0] || '';
+      ok(`${k} 预览结论句与小程序 bundle 同源`,
+        Boolean(assembled) && assembled.headlineParts.length > 0 &&
+        assembled.headlineParts.every((p) => svgBlock.includes(`>${p.t}<`)));
     }
 
   }

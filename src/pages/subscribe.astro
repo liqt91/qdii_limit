@@ -15,6 +15,20 @@ import MpPreview from '../components/MpPreview.astro';
     <p class="subscribe-lead">扫码打开小程序，在「订阅」页授权。通知里只有当天的开放状态和可投额度。</p>
   </section>
 
+  <section class="app-preview" aria-labelledby="app-preview-title">
+    <h2 id="app-preview-title" class="preview-title">小程序预览</h2>
+    <div class="app-shots">
+      <figure class="app-shot">
+        <MpPreview variant="ndx100" />
+        <figcaption><strong>纳指100</strong></figcaption>
+      </figure>
+      <figure class="app-shot">
+        <MpPreview variant="notify" />
+        <figcaption><strong>微信通知</strong></figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="subscribe-grid" aria-label="订阅步骤">
     <div class="qr-panel">
       <img class="mp-qr" src="/miniprogram-qr.jpg" alt="纳指100开门日报小程序码" width="240" height="240" />
@@ -25,23 +39,5 @@ import MpPreview from '../components/MpPreview.astro';
       <li><span class="step-no">02</span><div><strong>进入「订阅」</strong><p>点底部的「订阅」，再点「+1 次通知」。</p></div></li>
       <li><span class="step-no">03</span><div><strong>允许微信通知</strong><p>授权一次，发一条；想多收几天，就多授权几次。</p></div></li>
     </ol>
-  </section>
-
-  <section class="app-preview" aria-labelledby="app-preview-title">
-    <h2 id="app-preview-title" class="preview-title">小程序预览</h2>
-    <div class="app-shots">
-      <figure class="app-shot">
-        <MpPreview variant="ndx100" />
-        <figcaption><strong>纳指100</strong></figcaption>
-      </figure>
-      <figure class="app-shot">
-        <MpPreview variant="sp500" />
-        <figcaption><strong>标普500</strong></figcaption>
-      </figure>
-      <figure class="app-shot">
-        <MpPreview variant="notify" />
-        <figcaption><strong>微信通知</strong></figcaption>
-      </figure>
-    </div>
   </section>
 </BaseLayout>
