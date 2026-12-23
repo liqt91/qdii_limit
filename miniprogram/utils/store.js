@@ -386,7 +386,7 @@ function assemble(raw, indexKey) {
       if (!av.shared || !av.limitPool || seenSpecialPools[av.limitPool]) continue;
       seenSpecialPools[av.limitPool] = true;
       var members = allView.filter(function (x) { return x.limitPool === av.limitPool; }).map(function (x) { return x.cls; }).join('');
-      familyPoolNotes.push(members + ' 共用' + (av.limit !== null && av.limit !== undefined ? ' ' + av.limit + ' 元' : ''));
+      familyPoolNotes.push(members + '共用' + (av.limit !== null && av.limit !== undefined ? av.limit + '元' : ''));
     }
     for (var si = 0; si < specialShares.length; si++) {
       var sp = specialShares[si];

@@ -264,17 +264,19 @@ if (bundle) {
     assert(!!nf && nf.total === 20 && nf.specialSummary.includes('直销 200 元'), '小程序南方普通合计 20，直销 200 单列');
     const ht = assembled.families.find((f) => f.displayName === '华泰柏瑞');
     assert(!!ht && ht.shares.length === 2 && ht.specialCount === 2, '小程序华泰普通与特殊份额各两行');
-    assert(!!ht && ht.total === 5 && ht.familyLimitNote === 'ACIT 共用 5 元' && ht.specialSummary === '', '小程序华泰共用池放家族内，折叠摘要不重复渠道份额或共用规则');
+    assert(!!ht && ht.total === 5 && ht.familyLimitNote === 'ACIT共用5元' && ht.specialSummary === '', '小程序华泰共用池放家族内，折叠摘要不重复渠道份额或共用规则');
     for (const name of ['index', 'sp500']) {
       const xml = fs.readFileSync(path.join(MP, 'pages', name, name + '.wxml'), 'utf8');
       const js = fs.readFileSync(path.join(MP, 'pages', name, name + '.js'), 'utf8');
       assert(xml.includes('item.specialShares') && xml.includes('item.specialSummary'), `${name} 首页渲染特殊份额与折叠摘要`);
       assert(xml.includes('item.familyLimitNote'), `${name} 家族内渲染简短共用限额说明`);
       assert(xml.includes('catchtap="toggleSpecial"') && /toggleSpecial\(e\)/.test(js), `${name} 特殊份额可展开/收起`);
+      const metaBlocks = xml.split('<view class="fam-meta">').slice(1).map((s) => s.split('<view class="fam-shares">')[0]);
+      assert(metaBlocks.length === 2 && metaBlocks.every((b) => b.includes('item.familyLimitNote') && b.includes('catchtap="toggleSpecial"')), `${name} 人民币/美元两区都把共用说明与特殊份额入口放在基金名列`);
       assert(!xml.includes('channel-total-note'), `${name} 首页不另加渠道合计解释句`);
     }
     const mpAppCss = fs.readFileSync(path.join(MP, 'app.wxss'), 'utf8');
-    assert(/\.special-toggle\s*\{[^}]*display:\s*flex/.test(mpAppCss) && /\.special-summary\s*\{[^}]*white-space:\s*nowrap/.test(mpAppCss), '特殊份额标题、摘要与展开状态同一行');
+    assert(/\.fam-meta\s*\{[^}]*grid-column:\s*2/.test(mpAppCss) && /\.special-toggle\s*\{[^}]*display:\s*flex/.test(mpAppCss), '家族辅助信息归入基金名列，特殊份额入口保持横向紧凑布局');
     const detailJs = fs.readFileSync(path.join(MP, 'pages', 'detail', 'detail.js'), 'utf8');
     const detailXml = fs.readFileSync(path.join(MP, 'pages', 'detail', 'detail.wxml'), 'utf8');
     assert(detailJs.includes('share.channelLimit') && detailJs.includes('channelRules'), '小程序详情使用渠道当前值与规则区');
