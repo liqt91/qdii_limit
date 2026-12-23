@@ -10,7 +10,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   indexKey={null}
 >
   <section class="subscribe-hero">
-    <div class="hero-label">微信订阅</div>
     <h1 class="subscribe-title">每天 08:20，发一条额度通知</h1>
     <p class="subscribe-lead">扫码打开小程序，在「订阅」页授权。通知里只有当天的开放状态和可投额度。</p>
   </section>
@@ -27,24 +26,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </ol>
   </section>
 
-  <p class="subscribe-note">目前这里放的是体验版小程序码，只有体验成员能打开，正式版上线后会换掉。已攒的通知次数存在服务端，换手机、清缓存都不会丢。</p>
-
   <section class="app-preview" aria-labelledby="app-preview-title">
-    <div class="hero-label">实际界面</div>
     <h2 id="app-preview-title" class="preview-title">小程序的三个页面</h2>
-    <p class="preview-lead">纳指和标普分开看，通知在「订阅」页设置。</p>
     <div class="app-shots">
       <figure class="app-shot">
         <img src="/images/subscribe-ndx100.png" alt="纳指100页面：开放状态、可投总额和基金份额明细" width="1080" height="2276" loading="lazy" />
-        <figcaption><strong>纳指100</strong><span>看今天哪些基金开放、能买多少，以及各份额的年费和跟踪误差。</span></figcaption>
+        <figcaption><strong>纳指100</strong></figcaption>
       </figure>
       <figure class="app-shot">
         <img src="/images/subscribe-sp500.png" alt="标普500页面：红色主题标题和基金份额明细" width="1080" height="2276" loading="lazy" />
-        <figcaption><strong>标普500</strong><span>和纳指分开统计。红蓝两色只是用来区分指数。</span></figcaption>
+        <figcaption><strong>标普500</strong></figcaption>
       </figure>
       <figure class="app-shot">
         <img src="/images/subscribe-notify.png" alt="订阅页面：通知次数和逐日通知列表" width="1080" height="2276" loading="lazy" />
-        <figcaption><strong>微信通知</strong><span>列表里能看到哪些日期已有通知，哪些还要补授权。</span></figcaption>
+        <figcaption><strong>微信通知</strong></figcaption>
       </figure>
     </div>
   </section>
