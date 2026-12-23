@@ -1,5 +1,7 @@
 # 纳指开门日报（静态复刻版）
 
+线上站点：[qdii.liqt91.top](https://qdii.liqt91.top)（[纳指100](https://qdii.liqt91.top/ndx100/) · [标普500](https://qdii.liqt91.top/sp500/) · [数据口径与常见问题](https://qdii.liqt91.top/faq/)）
+
 一个**纯静态**的「QDII 基金每日申购额度追踪」站，涵盖**纳斯达克100**与**标普500**两个指数分站。
 技术栈 **Astro（SSG）**，全程**不需要服务器、数据库或运行时**。产物是纯 HTML/CSS/JS，托管在
 **EdgeOne Pages**（腾讯云免费的静态网站服务，自带全球 CDN + HTTPS + DDoS 防护）；

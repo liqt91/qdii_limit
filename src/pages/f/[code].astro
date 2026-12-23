@@ -135,6 +135,11 @@ const jsonLd = {
     <a href={`https://www.morningstar.cn/fund/${share.code}.html`} target="_blank" rel="noopener noreferrer">晨星网</a>
   </nav>
 
+  {/* GEO：每个详情页都给一条通往口径说明的内链，爬虫与 AI 可从单只基金顺着读到全站口径 */}
+  <p class="channel-source">
+    额度口径、状态含义与更新时点见 <a href="/faq/">数据口径与常见问题</a>。
+  </p>
+
   <SectionHead index="01" title="历史记录 · 近 30 天" />
   <table class="tbl">
     <thead>

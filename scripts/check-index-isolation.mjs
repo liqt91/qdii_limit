@@ -1498,6 +1498,18 @@ if (CHECK_DIST) {
       eq('FAQ 每条问答都有非空 question 与 answer', questions.filter((x) => x['@type'] === 'Question' && x.name && x.acceptedAnswer?.['@type'] === 'Answer' && x.acceptedAnswer?.text).length, qCount);
       ok('FAQ 可见正文与结构化数据问答同源', questions.every((x) => faqHtml.includes(x.name) && faqHtml.includes(x.acceptedAnswer.text)));
     }
+
+    // GEO：llms.txt 给 AI 一份可直接读的站点事实清单；每个详情页都要有通往口径说明的内链
+    const llms = fs.existsSync(path.join(dist, 'llms.txt'))
+      ? fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8') : '';
+    ok('dist/llms.txt 存在且含站点定位、口径页与不合并币种说明',
+      llms.includes('# QDII 开门日报') && llms.includes('https://qdii.liqt91.top/faq/'));
+    eq('llms.txt 明确写出币种不相加（2 处）', (llms.match(/不相加/g) || []).length, 2);
+    const detailDirs = fs.readdirSync(path.join(dist, 'f'), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && fs.existsSync(path.join(dist, 'f', d.name, 'index.html')));
+    eq('全部基金详情页都有 FAQ 内链',
+      detailDirs.filter((d) => (pageOf(path.join('f', d.name, 'index.html')) || '').includes('href="/faq/"')).length,
+      detailCount);
   }
 }
 
