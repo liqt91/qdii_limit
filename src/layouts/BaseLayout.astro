@@ -19,17 +19,23 @@ interface Props {
    * 站名再以「QDII」开头就成了「[QDII] QDII 开门日报」，同一个词读两遍。
    */
   headerBrand?: string;
+  /** 分享卡片文案。默认与 meta description 相同；需要分别打磨时单独传。 */
+  ogDescription?: string;
+  /** schema.org 结构化数据（JSON-LD）。给搜索引擎与 AI 检索读，不渲染可见内容。 */
+  jsonLd?: Record<string, unknown>;
 }
 const {
   title,
   // 默认值必须是中性的：写死「纳指开门日报」会让标普500 用户在自己的页面上
   // 看到别人的站名（每个页面都显式传 siteName，这里只是兜底）。
   description = '每天告诉你，QDII 场外申购份额今天能不能买、能买多少。',
+  ogDescription = description,
   siteName = 'QDII 开门日报',
   headerBrand,
   shortName = 'QDII 日报',
   navKey,
   indexKey,
+  jsonLd,
 } = Astro.props;
 
 // 分站纸色。data-board 是 <html> 上的一个属性，CSS 靠它整页换纸（见 global.css）。
@@ -53,6 +59,10 @@ const year = new Date().getFullYear();
 // 分享卡片图：绝对 URL（微信、Telegram 都按绝对地址抓 og:image）
 const ogImage = new URL('/og.png', Astro.site);
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// 转义 < 防止数据里的字符提前闭合 script 标签
+const jsonLdHtml = jsonLd
+  ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`
+  : '';
 ---
 
 <!doctype html>
@@ -69,7 +79,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={ogDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
@@ -77,8 +87,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image:alt" content={`${siteName}：标题与 21 格额度热力`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={ogDescription} />
     <meta name="twitter:image" content={ogImage} />
+
+    <!-- GEO：结构化数据让搜索引擎与 AI 检索能直接读出「这是什么数据、哪家站点、截至哪天」 -->
+    <Fragment set:html={jsonLdHtml} />
 
     <!-- PWA：安卓可「添加到桌面」，独立图标启动 -->
     <link rel="canonical" href={canonical} />

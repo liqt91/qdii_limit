@@ -1366,6 +1366,47 @@ if (CHECK_DIST) {
         fp || '（没有 SVG 站标）'
       );
     }
+
+    // ── GEO / 收录地基（2026-12-23）──
+    // 站点此前 robots.txt 与 sitemap.xml 全是 404、且无结构化数据：
+    // 搜索引擎与 AI 检索既发现不了 97 个基金详情页，也读不出数据口径。
+    const robots = fs.existsSync(path.join(dist, 'robots.txt'))
+      ? fs.readFileSync(path.join(dist, 'robots.txt'), 'utf8') : '';
+    ok('robots.txt 允许抓取全部内容页', robots.includes('User-agent: *') && robots.includes('Allow: /'));
+    ok('robots.txt 挡住 /api/ 函数', robots.includes('Disallow: /api/'));
+    ok('robots.txt 声明 sitemap 绝对地址', robots.includes('Sitemap: https://qdii.liqt91.top/sitemap.xml'));
+
+    const sitemap = fs.existsSync(path.join(dist, 'sitemap.xml'))
+      ? fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8') : '';
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    const detailCount = fs.readdirSync(path.join(dist, 'f'), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && fs.existsSync(path.join(dist, 'f', d.name, 'index.html'))).length;
+    eq('sitemap URL 数 == 两看板 + 订阅页 + 全部基金详情页', locs.length, detailCount + 3);
+    eq('sitemap 不含 noindex 跳转壳', locs.filter((u) => /(^|\/)daily\/$|^https:\/\/qdii\.liqt91\.top\/$/.test(u)).length, 0);
+    eq('sitemap 每条 loc 都是本域名绝对地址', locs.filter((u) => !u.startsWith('https://qdii.liqt91.top/')).length, 0);
+    eq(
+      'sitemap 里所有 /f/ URL 都有对应页面',
+      locs.filter((u) => u.includes('/f/') && !fs.existsSync(path.join(dist, u.replace('https://qdii.liqt91.top/', ''), 'index.html'))).length,
+      0
+    );
+
+    // 结构化数据：看板给 WebSite + Dataset，详情页给 BreadcrumbList + Dataset
+    for (const rel of ['ndx100/index.html', 'sp500/index.html']) {
+      const h = pageOf(rel);
+      const raw = h?.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+      let graph = null;
+      try { graph = raw ? JSON.parse(raw)['@graph'] : null; } catch {}
+      const types = (graph || []).map((x) => x['@type']);
+      eq(`${p_(rel)} JSON-LD 含 WebSite 与 Dataset`, types.filter((t) => t === 'WebSite' || t === 'Dataset').length, 2);
+      ok(`${p_(rel)} meta description 带「QDII 场外申购额度」主题词`, (h?.match(/<meta name="description" content="([^"]*)"/)?.[1] || '').includes('QDII 场外申购额度'));
+    }
+    const geoDetailCode = [...codeSets[NDX]][0];
+    const dh = pageOf(path.join('f', geoDetailCode, 'index.html'));
+    const draw = dh?.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    let dgraph = null;
+    try { dgraph = draw ? JSON.parse(draw)['@graph'] : null; } catch {}
+    const dtypes = (dgraph || []).map((x) => x['@type']);
+    eq(`/f/${geoDetailCode} JSON-LD 含 BreadcrumbList 与 Dataset`, dtypes.filter((t) => t === 'BreadcrumbList' || t === 'Dataset').length, 2);
   }
 }
 
