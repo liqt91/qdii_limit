@@ -735,13 +735,16 @@ if (CHECK_DIST) {
     const qrFile = path.join(ROOT, 'public', 'miniprogram-qr.jpg');
     ok('小程序码图片存在且为真实 JPEG', fs.existsSync(qrFile) && fs.readFileSync(qrFile).subarray(0, 2).equals(Buffer.from([0xff, 0xd8])));
     const previewSection = subscribeHtml.match(/<section class="app-preview"[\s\S]*?<\/section>/)?.[0] || '';
-    ok('订阅页上方并排展示纳指与微信通知两张预览',
+    ok('订阅页首行文案为每天 08:20 微信推送额度通知',
+      subscribeHtml.includes('<h1 class="subscribe-title">每天 08:20，微信推送额度通知。</h1>') &&
+      !subscribeHtml.includes('扫码打开小程序，在「订阅」页授权'));
+    ok('订阅页并排展示纳指与微信通知两张预览',
       ['ndx100', 'notify'].every((v) => subscribeHtml.includes(`data-mp-preview="${v}"`)) &&
       !subscribeHtml.includes('data-mp-preview="sp500"') &&
       (previewSection.match(/class="app-shot"/g) || []).length === 2);
-    ok('小程序预览位于二维码上方',
-      subscribeHtml.indexOf('class="app-preview"') >= 0 &&
-      subscribeHtml.indexOf('class="app-preview"') < subscribeHtml.indexOf('class="subscribe-grid"'));
+    ok('二维码位于小程序预览上方',
+      subscribeHtml.indexOf('class="subscribe-grid"') >= 0 &&
+      subscribeHtml.indexOf('class="subscribe-grid"') < subscribeHtml.indexOf('class="app-preview"'));
     const notifySvg = subscribeHtml.match(/<svg class="mp-svg mp-svg-notify"[\s\S]*?<\/svg>/)?.[0] || '';
     ok('订阅预览的平台规则完整换行不截断',
       notifySvg.includes('>平台规则：一次授权 = 一条消息，<') &&
