@@ -93,7 +93,16 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 }
 
 /* 首页紧凑版：来源与更新合并一行，结论仍是唯一视觉重心。 */
-.home .masthead { padding: 16px 0 12px; border-bottom: 0; }
+.home .masthead { position: relative; padding: 16px 0 12px; border-bottom: 0; }
+.home .masthead::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 12px;
+  left: -4px;
+  width: 3px;
+  background: var(--accent);
+}
 .home .mast-lead { font-size: 24px; }
 .home .mast-summary { margin-top: 4px; line-height: 1.6; }
 .home .src-note { margin-top: 5px; font-size: 11px; }
@@ -134,7 +143,7 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   white-space: nowrap;
 }
 .sec-home { margin: 18px 0 8px; gap: 10px; }
-.sec-home .sec-t { font-size: 14px; }
+.sec-home .sec-t { color: var(--accent); font-size: 14px; }
 .sec-home .sec-a { font-size: 11.5px; }
 .sec-toggle:active { opacity: 0.55; }
 .home .changelog { margin-bottom: 16px; }

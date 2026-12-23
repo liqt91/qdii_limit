@@ -1,6 +1,6 @@
 <view class="tabbar {{isDesktop ? 'is-desktop' : ''}}">
   <view
-    class="tab-item {{selected === index ? 'is-active' : ''}}"
+    class="tab-item tab-{{item.key}} {{selected === index ? 'is-active' : ''}}"
     wx:for="{{items}}"
     wx:key="path"
     data-index="{{index}}"

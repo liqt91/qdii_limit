@@ -34,6 +34,10 @@
 }
 .tab-item.is-active { color: #14130f; font-weight: 600; }
 .tab-item.is-active::after { background: #14130f; }
+.tab-item.tab-ndx.is-active { color: #1d4f7a; }
+.tab-item.tab-ndx.is-active::after { background: #1d4f7a; }
+.tab-item.tab-sp500.is-active { color: #a8322a; }
+.tab-item.tab-sp500.is-active::after { background: #a8322a; }
 .tab-item:active { background: #e6e4dc; }
 /* 自定义栏显式固定高度；Windows/macOS 再放大一档，整项都是点击区域。 */
 .tabbar.is-desktop .tab-item { font-size: 20px; }

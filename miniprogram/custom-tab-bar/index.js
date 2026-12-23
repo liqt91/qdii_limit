@@ -3,9 +3,9 @@ Component({
     selected: 0,
     isDesktop: false,
     items: [
-      { path: '/pages/index/index', text: '纳指' },
-      { path: '/pages/sp500/sp500', text: '标普' },
-      { path: '/pages/subscribe/subscribe', text: '订阅' },
+      { key: 'ndx', path: '/pages/index/index', text: '纳指' },
+      { key: 'sp500', path: '/pages/sp500/sp500', text: '标普' },
+      { key: 'subscribe', path: '/pages/subscribe/subscribe', text: '订阅' },
     ],
   },
 
