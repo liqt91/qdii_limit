@@ -731,9 +731,11 @@ if (CHECK_DIST) {
     ok('dist/subscribe/index.html 已生成（小程序扫码订阅）', Boolean(subscribeHtml));
     const homeHtml = readPage(path.join('ndx100', 'index.html')) || '';
     ok('顶栏含 /subscribe 链接', homeHtml.includes('href="/subscribe/"'));
-    ok('订阅页展示小程序码', subscribeHtml.includes('class="mp-qr"') && subscribeHtml.includes('/miniprogram-qr.jpg'));
-    const qrFile = path.join(ROOT, 'public', 'miniprogram-qr.jpg');
-    ok('小程序码图片存在且为真实 JPEG', fs.existsSync(qrFile) && fs.readFileSync(qrFile).subarray(0, 2).equals(Buffer.from([0xff, 0xd8])));
+    ok('订阅页展示小程序码', subscribeHtml.includes('class="mp-qr"') && subscribeHtml.includes('/miniprogram-qr.png'));
+    const qrFile = path.join(ROOT, 'public', 'miniprogram-qr.png');
+    const qrBuf = fs.existsSync(qrFile) ? fs.readFileSync(qrFile) : Buffer.alloc(0);
+    ok('小程序码图片存在且为带透明通道的 PNG',
+      qrBuf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) && qrBuf[25] === 6);
     const previewSection = subscribeHtml.match(/<section class="app-preview"[\s\S]*?<\/section>/)?.[0] || '';
     ok('订阅页首行文案为每天 08:20 微信推送额度通知',
       subscribeHtml.includes('<h1 class="subscribe-title">每天 08:20，微信推送额度通知。</h1>') &&
