@@ -256,23 +256,23 @@ if (bundle) {
       }
       assert(sp.monitored !== assembled.monitored, '标普与纳指的组数不同（未按 indexKey 分家）');
       const th = sp.families.find((f) => f.displayName === '天弘');
-      assert(!!th && th.specialCount === 1 && th.specialSummary.includes('1000'), '标普天弘 T 投顾 1000 元进入折叠摘要');
+      assert(!!th && th.specialCount === 1 && th.specialShares.some((s) => s.cls === 'T' && s.limit === 1000), '标普天弘 T 投顾 1000 元保留在展开明细');
     }
 
     const nf = assembled.families.find((f) => f.displayName === '南方');
     assert(!!nf && nf.shares.length === 2 && nf.specialCount === 2, '小程序南方普通 A/C 与 I/T 特殊份额分组');
-    assert(!!nf && nf.total === 20 && nf.specialSummary.includes('直销 200 元'), '小程序南方普通合计 20，直销 200 单列');
+    assert(!!nf && nf.total === 20 && nf.specialShares.some((s) => s.channel === 'direct' && s.limit === 200), '小程序南方普通合计 20，直销 200 只在展开明细');
     const ht = assembled.families.find((f) => f.displayName === '华泰柏瑞');
     assert(!!ht && ht.shares.length === 2 && ht.specialCount === 2, '小程序华泰普通与特殊份额各两行');
-    assert(!!ht && ht.total === 5 && ht.familyLimitNote === 'ACIT共用5元' && ht.specialSummary === '', '小程序华泰共用池放家族内，折叠摘要不重复渠道份额或共用规则');
+    assert(!!ht && ht.total === 5 && ht.familyLimitNote === 'ACIT共用5元' && ht.specialShares.every((s) => s.shared), '小程序华泰共用池放家族内，不重复渠道额度摘要');
     for (const name of ['index', 'sp500']) {
       const xml = fs.readFileSync(path.join(MP, 'pages', name, name + '.wxml'), 'utf8');
       const js = fs.readFileSync(path.join(MP, 'pages', name, name + '.js'), 'utf8');
-      assert(xml.includes('item.specialShares') && xml.includes('item.specialSummary'), `${name} 首页渲染特殊份额与折叠摘要`);
+      assert(xml.includes('item.specialShares') && !xml.includes('special-summary-line') && !xml.includes('item.specialSummary'), `${name} 首页只渲染展开明细，不重复渠道额度摘要`);
       assert(xml.includes('item.familyLimitNote'), `${name} 家族内渲染简短共用限额说明`);
       assert(xml.includes('catchtap="toggleSpecial"') && /toggleSpecial\(e\)/.test(js), `${name} 特殊份额可展开/收起`);
       const metaBlocks = xml.split('<view class="fam-meta">').slice(1).map((s) => s.split('<view class="fam-shares">')[0]);
-      assert(metaBlocks.length === 2 && metaBlocks.every((b) => b.includes('item.familyLimitNote') && b.includes('catchtap="toggleSpecial"')), `${name} 人民币/美元两区都把共用说明与特殊份额入口放在基金名列`);
+      assert(metaBlocks.length === 2 && metaBlocks.every((b) => b.includes('item.familyLimitNote') && b.includes('非代销渠道{{item.specialCount}}') && b.includes('catchtap="toggleSpecial"')), `${name} 人民币/美元两区都把共用说明与非代销渠道入口放在基金名列`);
       assert(!xml.includes('channel-total-note'), `${name} 首页不另加渠道合计解释句`);
     }
     const mpAppCss = fs.readFileSync(path.join(MP, 'app.wxss'), 'utf8');

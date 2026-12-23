@@ -48,7 +48,7 @@
           <view class="fam-name">{{item.displayName}}</view>
           <view wx:if="{{item.familyLimitNote}}" class="fam-pool-note">{{item.familyLimitNote}}</view>
           <view wx:if="{{item.specialCount}}" class="special-toggle" data-key="{{item.key}}" catchtap="toggleSpecial">
-            <text>其他渠道{{item.specialCount}}</text>
+            <text>非代销渠道{{item.specialCount}}</text>
             <text class="special-action">{{item.specialExpanded ? '▴' : '▾'}}</text>
           </view>
         </view>
@@ -68,7 +68,6 @@
           </view>
         </view>
         <view wx:if="{{item.specialCount && item.specialExpanded}}" class="special-box">
-          <view wx:if="{{item.specialSummary}}" class="special-summary-line">{{item.specialSummary}}</view>
           <view class="special-list">
             <view class="special-sh" wx:for="{{item.specialShares}}" wx:for-item="sp" wx:key="code" data-code="{{sp.code}}" bindtap="goDetail">
               <view class="special-line">
@@ -97,7 +96,7 @@
           <view class="fam-name">{{item.displayName}}</view>
           <view wx:if="{{item.familyLimitNote}}" class="fam-pool-note">{{item.familyLimitNote}}</view>
           <view wx:if="{{item.specialCount}}" class="special-toggle" data-key="{{item.key}}" catchtap="toggleSpecial">
-            <text>其他渠道{{item.specialCount}}</text>
+            <text>非代销渠道{{item.specialCount}}</text>
             <text class="special-action">{{item.specialExpanded ? '▴' : '▾'}}</text>
           </view>
         </view>
@@ -117,7 +116,6 @@
           </view>
         </view>
         <view wx:if="{{item.specialCount && item.specialExpanded}}" class="special-box">
-          <view wx:if="{{item.specialSummary}}" class="special-summary-line">{{item.specialSummary}}</view>
           <view class="special-list">
             <view class="special-sh" wx:for="{{item.specialShares}}" wx:for-item="sp" wx:key="code" data-code="{{sp.code}}" bindtap="goDetail">
               <view class="special-line">

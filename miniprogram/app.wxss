@@ -143,7 +143,7 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 .grid { border-top: 1px solid var(--rule-2); }
 .ft-head, .fam {
   display: grid;
-  grid-template-columns: 22px 64px minmax(0, 1fr) 50px;
+  grid-template-columns: 22px 72px minmax(0, 1fr) 50px;
   column-gap: 6px;
 }
 .ft-head {
@@ -417,7 +417,6 @@ page { font-size: 16px; }
 .special-action { font-size: 12px; line-height: 1; }
 .special-toggle:active { opacity: 0.55; }
 .special-box { grid-column: 3; grid-row: 2; margin-top: 5px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 12px; line-height: 1.4; }
-.special-summary-line { padding-top: 6px; color: var(--ink-3); font-family: var(--sans); font-size: 11.5px; line-height: 1.55; }
 .special-list { border-top: 0; }
 .special-sh { padding: 8px 0; }
 .special-sh + .special-sh { border-top: 1px solid var(--rule); }
