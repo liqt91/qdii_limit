@@ -90,8 +90,9 @@ async function readSummary() {
   }
   if (!keys.length) return null;
   const parts = keys.map((k) => summaries[k]);
-  const quotaText = parts.every((s) => Number.isFinite(s.opened) && Number.isFinite(s.total))
-    ? parts.map((s, i) => `${String(keys[i]).includes('标普') || String(keys[i]).toLowerCase().includes('sp') ? '标普' : '纳指'}${s.opened}家${s.total}元`).join('；')
+  // 模板名「额度重置公告提醒」不可改，正文必须自己交代语义；20 字内优先保留金额。
+  const quotaText = parts.every((s) => Number.isFinite(s.total))
+    ? `今日可投：${parts.map((s, i) => `${String(keys[i]).includes('标普') || String(keys[i]).toLowerCase().includes('sp') ? '标普' : '纳指'}${s.total}元`).join('；')}`
     : parts.map((s) => s.headline).join('；');
   return {
     headline: parts[0].headline,

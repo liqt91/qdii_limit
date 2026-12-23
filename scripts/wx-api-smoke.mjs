@@ -286,7 +286,7 @@ seedSubs();
     const sends = fetchCalls.filter((c) => String(c[0]).includes('message/subscribe/send'));
     check('发送 2 条，且带 user-agent', sends.length === 2 && sends.every((c) => c[1].headers['user-agent'] === 'qdii-limit-wx-api'));
     const body = JSON.parse(sends[0][1].body);
-    check('78498 模板映射 time4/thing5，时间合法且额度 ≤20 字', body.template_id === 'tpl-fake-001' && body.miniprogram_state === 'trial' && body.data.time4.value === '2026-12-22 08:20' && body.data.thing5.value === '纳指8家1084元；标普3家300元' && body.data.thing5.value.length <= 20, JSON.stringify(body.data));
+    check('78498 模板映射 time4/thing5，时间合法且今日可投摘要 ≤20 字', body.template_id === 'tpl-fake-001' && body.miniprogram_state === 'trial' && body.data.time4.value === '2026-12-22 08:20' && body.data.thing5.value === '今日可投：纳指1084元；标普300元' && body.data.thing5.value.length <= 20, JSON.stringify(body.data));
     check('不回传 access_token 明文', !JSON.stringify(j).includes('ACCESS_TOKEN_SECRET'));
   } finally {
     restore();
