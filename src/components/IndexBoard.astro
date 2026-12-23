@@ -21,6 +21,7 @@ import {
   SP500,
 } from '../data/loader';
 import { STATUS_SHORT, classRank } from '../lib/status';
+import { compareFamilyGroups } from '../lib/fund-family-order';
 import type { FundShare, PurchaseStatus } from '../data/types';
 
 interface Props {
@@ -44,7 +45,7 @@ for (const s of snap.shares) {
 for (const g of byGroup.values()) {
   g.shares.sort((a, b) => classRank(a.shareClass) - classRank(b.shareClass));
 }
-const groups = [...byGroup.values()];
+const groups = [...byGroup.values()].sort(compareFamilyGroups);
 const cny = groups.filter((g) => g.currency === 'CNY');
 // 美元份额单独成组：首页「美元家族」区块展示，与人民币额度口径（元）相互独立
 const usdShares = loadUsdShares(indexKey);
@@ -57,7 +58,7 @@ for (const s of usdShares) {
 for (const g of usdByGroup.values()) {
   g.shares.sort((a, b) => classRank(a.shareClass) - classRank(b.shareClass));
 }
-const usdGroups = [...usdByGroup.values()];
+const usdGroups = [...usdByGroup.values()].sort(compareFamilyGroups);
 
 const isOpen = (g: { shares: FundShare[] }) =>
   g.shares.some((s) => s.channel === 'agency' && (s.channelStatus === 'LIMITED' || s.channelStatus === 'OPEN'));

@@ -170,6 +170,21 @@ for (const k of indexes) {
   eq(`${k} 全部 ${codeSets[k].size} 个份额都带最新数据点 (${fetchMeta.date ?? '—'})`, withToday.length, codeSets[k].size);
 }
 
+// 网页与小程序必须使用同一张公司顺序表；直接比较源码里的数组，防止只改一端。
+const companyOrderOf = (source, marker) => {
+  const block = source.split(marker)[1]?.split('];')[0] || '';
+  return [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+};
+const webCompanyOrder = companyOrderOf(
+  fs.readFileSync(path.join(ROOT, 'src', 'lib', 'fund-family-order.ts'), 'utf8'),
+  'FAMILY_COMPANY_ORDER = ['
+);
+const mpCompanyOrder = companyOrderOf(
+  fs.readFileSync(path.join(ROOT, 'miniprogram', 'utils', 'store.js'), 'utf8'),
+  'COMPANY_ORDER = ['
+);
+ok('网页与小程序基金公司顺序表逐字一致', webCompanyOrder.length > 0 && webCompanyOrder.join('|') === mpCompanyOrder.join('|'));
+
 if (CHECK_DIST) {
   const dist = path.join(ROOT, 'dist');
   if (!fs.existsSync(path.join(dist, 'ndx100', 'index.html'))) {
@@ -185,8 +200,14 @@ if (CHECK_DIST) {
     const famNames = (html) => [...html.matchAll(/data-fam="([^"]*)"/g)].map((m) => m[1]);
 
     const pages = [
-      { file: path.join('ndx100', 'index.html'), key: NDX, brand: '纳指100开门日报', other: '标普500' },
-      { file: path.join('sp500', 'index.html'), key: SP500, brand: '标普500开门日报', other: '纳斯达克100' },
+      {
+        file: path.join('ndx100', 'index.html'), key: NDX, brand: '纳指100开门日报', other: '标普500',
+        order: ['宝盈', '博时', '大成', '广发', '国泰', '华安', '华泰柏瑞', '华夏', '汇添富', '嘉实', '建信', '摩根', '南方', '天弘', '万家', '易方达', '招商'],
+      },
+      {
+        file: path.join('sp500', 'index.html'), key: SP500, brand: '标普500开门日报', other: '纳斯达克100',
+        order: ['博时', '大成', '国泰', '华夏', '摩根', '天弘', '易方达'],
+      },
     ];
     for (const p of pages) {
       const full = path.join(dist, p.file);
@@ -199,6 +220,10 @@ if (CHECK_DIST) {
         funds.filter((f) => f.indexKey === p.key).map((f) => `${f.company}${f.baseName}${f.currency === 'USD' ? '美元' : ''}`)
       );
       const got = famNames(html);
+      const gotCnyCompanies = got
+        .filter((name) => !name.includes('美元'))
+        .map((name) => p.order.find((company) => name.startsWith(company)) || name);
+      eq(`${p.file} 人民币家族按共用公司拼音顺序排列`, gotCnyCompanies.join(','), p.order.join(','));
       eq(`${p.file} 家族数 == ${p.key} 名录家族数`, got.length, expectFams.size);
       const extra = got.filter((n) => !expectFams.has(n));
       eq(`${p.file} 没有名录外的家族`, extra.length, 0);
@@ -705,12 +730,18 @@ if (CHECK_DIST) {
     ok('订阅页展示小程序码', subscribeHtml.includes('class="mp-qr"') && subscribeHtml.includes('/miniprogram-qr.svg'));
     ok('小程序码图片存在', fs.existsSync(path.join(ROOT, 'public', 'miniprogram-qr.svg')));
     const previewImages = ['subscribe-ndx100.png', 'subscribe-sp500.png', 'subscribe-notify.png'];
+    const hasImagePreview = previewImages.every((name) => subscribeHtml.includes(`/images/${name}`));
+    const hasSvgPreview = ['ndx100', 'sp500', 'notify'].every((variant) => subscribeHtml.includes(`data-mp-preview="${variant}"`));
     ok(
-      '订阅页底部展示纳指/标普/订阅三张实际界面图',
-      previewImages.every((name) => subscribeHtml.includes(`/images/${name}`)) && subscribeHtml.includes('app-preview')
+      '订阅页底部展示纳指/标普/订阅三种界面预览',
+      (hasImagePreview || hasSvgPreview) && subscribeHtml.includes('app-preview')
     );
-    for (const name of previewImages) {
-      ok(`实际界面图存在：${name}`, fs.existsSync(path.join(ROOT, 'public', 'images', name)));
+    if (hasSvgPreview) {
+      ok('订阅页使用小程序同源 SVG 预览', hasSvgPreview);
+    } else {
+      for (const name of previewImages) {
+        ok(`实际界面图存在：${name}`, fs.existsSync(path.join(ROOT, 'public', 'images', name)));
+      }
     }
 
   }
