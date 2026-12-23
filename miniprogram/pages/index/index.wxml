@@ -1,5 +1,5 @@
 <!-- 首页：家族名只出现一次，A/C/D 一份额一行；历史柱只在详情页，美元默认折叠。 -->
-<view class="wrap board-ndx home">
+<view class="wrap board-ndx home tab-page">
   <view wx:if="{{!ready}}" class="empty">正在载入…</view>
 
   <view wx:elif="{{empty}}" class="empty">

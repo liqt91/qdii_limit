@@ -1,5 +1,5 @@
 <!-- 订阅页：覆盖摘要 + 七天预览；未覆盖日期与主按钮共用同一个 addQuota 授权入口。 -->
-<view class="wrap">
+<view class="wrap tab-page">
   <view class="sec">
     <text class="sec-i">01</text>
     <text class="sec-t">微信通知</text>
