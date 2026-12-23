@@ -28,6 +28,7 @@ Page({
   },
 
   onShow() {
+    wx.setNavigationBarTitle({ title: '标普500开门日报' });
     const tabbar = this.getTabBar && this.getTabBar();
     if (tabbar) tabbar.setData({ selected: 1 });
     this.load();

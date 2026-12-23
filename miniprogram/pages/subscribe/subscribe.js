@@ -66,6 +66,7 @@ Page({
   },
 
   onShow() {
+    wx.setNavigationBarTitle({ title: '订阅' });
     const tabbar = this.getTabBar && this.getTabBar();
     if (tabbar) tabbar.setData({ selected: 2 });
     this.renderDays();

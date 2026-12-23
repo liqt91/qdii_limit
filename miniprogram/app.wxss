@@ -278,14 +278,14 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 .copy-btn.is-copied { border-color: transparent; }
 .copy-done {
   position: absolute;
-  top: -1px;
-  left: -1px;
+  top: 0;
+  left: 0;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 56px;
-  height: 24px;
+  height: 22px;
   border: 1px solid var(--accent);
   background: var(--paper);
   color: var(--accent);

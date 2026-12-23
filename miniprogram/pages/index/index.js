@@ -28,6 +28,7 @@ Page({
   },
 
   onShow() {
+    wx.setNavigationBarTitle({ title: '纳指100开门日报' });
     const tabbar = this.getTabBar && this.getTabBar();
     if (tabbar) tabbar.setData({ selected: 0 });
     this.load();
