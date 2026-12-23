@@ -26,7 +26,11 @@
 .day.is-covered .day-date { color: var(--ink); font-weight: 600; }
 .day-week { color: var(--ink-3); font-size: 12px; line-height: 1.4; }
 .day.is-covered .day-week { color: var(--ink-2); }
-.day-time { flex: none; color: var(--ink-2); font-family: var(--mono); font-size: 12px; line-height: 1.4; white-space: nowrap; }
+.day-time { flex: none; color: var(--ink-2); font-family: var(--mono); font-size: 12px; line-height: 1.4; white-space: nowrap; animation: status-in 140ms ease-out; }
+@keyframes status-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .day-action {
   flex: none;
   min-width: 82px;
@@ -41,5 +45,8 @@
   text-align: center;
   white-space: nowrap;
 }
-.day-action:active { background: var(--rule); }
+.day-action {
+  transition: transform 80ms ease-out, background-color 120ms ease-out;
+}
+.day-action:active { background: var(--rule); transform: scale(0.96); }
 .day-action.is-disabled { opacity: 0.38; }

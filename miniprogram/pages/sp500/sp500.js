@@ -4,6 +4,7 @@ const store = require('../../utils/store.js');
 Page({
   data: {
     ready: false,
+    skeletonRows: [1, 2, 3],
     empty: false,
     headlineParts: [],
     headline: '',
@@ -43,11 +44,17 @@ Page({
     // 先收起下拉态，避免等待网络时页面停在空白顶部；数据在后台更新。
     wx.stopPullDownRefresh();
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    const previous = app.globalData.bundle;
     store.fetchLatest().then((fresh) => {
-      if (!fresh) return;
+      if (!fresh) {
+        wx.showToast({ title: '更新失败，显示当前数据', icon: 'none', duration: 1500 });
+        return;
+      }
+      const changed = !previous || previous.generatedAt !== fresh.generatedAt;
       app.globalData.bundle = fresh;
       app.globalData.loadedAt = Date.now();
       this.apply(fresh);
+      wx.showToast({ title: changed ? '数据已更新' : '已是最新数据', icon: 'none', duration: 1200 });
     });
   },
 
@@ -106,6 +113,7 @@ Page({
     wx.setClipboardData({
       data: code,
       success: () => {
+        if (wx.vibrateShort) wx.vibrateShort({ type: 'light', fail: () => {} });
         this.setData({ copiedCode: code });
         if (this._copyResetTimer) clearTimeout(this._copyResetTimer);
         this._copyResetTimer = setTimeout(() => {

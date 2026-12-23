@@ -1,6 +1,14 @@
 <!-- 标普500：与纳指首页同构，家族分组、一份额一行；美元默认折叠。 -->
 <view class="wrap board-sp500 home tab-page">
-  <view wx:if="{{!ready}}" class="empty">正在载入…</view>
+  <view wx:if="{{!ready}}" class="skeleton" aria-label="正在载入基金数据">
+    <view class="sk-title"></view>
+    <view class="sk-meta"></view>
+    <view class="sk-table">
+      <view class="sk-row" wx:for="{{skeletonRows}}" wx:key="index">
+        <view class="sk-name"></view><view class="sk-code"></view><view class="sk-num"></view>
+      </view>
+    </view>
+  </view>
 
   <view wx:elif="{{empty}}" class="empty">
     暂时没有数据。打开一次网页版（qdii.liqt91.top/sp500）确认站点正常后再试。
@@ -67,7 +75,7 @@
             <text class="sh-fee">{{s.feeText}}</text>
           </view>
         </view>
-        <view wx:if="{{item.specialCount && item.specialExpanded}}" class="special-box">
+        <view wx:if="{{item.specialCount}}" class="special-box {{item.specialExpanded ? 'is-open' : ''}}" aria-hidden="{{!item.specialExpanded}}">
           <view class="special-list">
             <view class="special-sh" wx:for="{{item.specialShares}}" wx:for-item="sp" wx:key="code" data-code="{{sp.code}}" bindtap="goDetail">
               <view class="special-line">
@@ -115,7 +123,7 @@
             <text class="sh-fee">{{s.feeText}}</text>
           </view>
         </view>
-        <view wx:if="{{item.specialCount && item.specialExpanded}}" class="special-box">
+        <view wx:if="{{item.specialCount}}" class="special-box {{item.specialExpanded ? 'is-open' : ''}}" aria-hidden="{{!item.specialExpanded}}">
           <view class="special-list">
             <view class="special-sh" wx:for="{{item.specialShares}}" wx:for-item="sp" wx:key="code" data-code="{{sp.code}}" bindtap="goDetail">
               <view class="special-line">

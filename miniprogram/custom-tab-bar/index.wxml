@@ -1,4 +1,4 @@
-<view class="tabbar {{isDesktop ? 'is-desktop' : ''}}">
+<view class="tabbar {{isDesktop ? 'is-desktop' : ''}} selected-{{selected}}">
   <view
     class="tab-item tab-{{item.key}} {{selected === index ? 'is-active' : ''}}"
     wx:for="{{items}}"
@@ -8,4 +8,5 @@
     aria-label="切换到{{item.text}}"
     bindtap="switchTab"
   >{{item.text}}</view>
+  <view class="tab-indicator"></view>
 </view>

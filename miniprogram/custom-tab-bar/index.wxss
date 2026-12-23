@@ -21,23 +21,32 @@
   justify-content: center;
   font-size: 16px;
   line-height: 1.4;
-}
-.tab-item::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  width: 14px;
-  height: 2px;
-  background: transparent;
-  transform: translateX(-50%);
+  transition: transform 80ms ease-out, background-color 120ms ease-out, color 120ms ease-out;
 }
 .tab-item.is-active { color: #14130f; font-weight: 600; }
-.tab-item.is-active::after { background: #14130f; }
 .tab-item.tab-ndx.is-active { color: #1d4f7a; }
-.tab-item.tab-ndx.is-active::after { background: #1d4f7a; }
 .tab-item.tab-sp500.is-active { color: #a8322a; }
-.tab-item.tab-sp500.is-active::after { background: #a8322a; }
-.tab-item:active { background: #e6e4dc; }
+.tab-item:active { background: #e6e4dc; transform: scale(0.98); }
+.tab-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  width: 33.333333%;
+  height: 2px;
+  transition: transform 180ms ease-out;
+}
+.tab-indicator::after {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 2px;
+  margin: 0 auto;
+  background: #14130f;
+  transition: background-color 120ms ease-out;
+}
+.tabbar.selected-1 .tab-indicator { transform: translateX(100%); }
+.tabbar.selected-2 .tab-indicator { transform: translateX(200%); }
+.tabbar.selected-0 .tab-indicator::after { background: #1d4f7a; }
+.tabbar.selected-1 .tab-indicator::after { background: #a8322a; }
 /* 自定义栏显式固定高度；Windows/macOS 再放大一档，整项都是点击区域。 */
 .tabbar.is-desktop .tab-item { font-size: 20px; }
