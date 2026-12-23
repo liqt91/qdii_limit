@@ -28,4 +28,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </section>
 
   <p class="subscribe-note">当前展示体验版入口，仅体验成员可打开。正式发布后，这里会替换为正式版小程序码。订阅次数保存在服务端，换设备或清理缓存不会丢失。</p>
+
+  <section class="app-preview" aria-labelledby="app-preview-title">
+    <div class="hero-label">实际界面</div>
+    <h2 id="app-preview-title" class="preview-title">小程序里，长这样。</h2>
+    <p class="preview-lead">从今日额度到每日通知，查询和订阅都在这三个页面里完成。</p>
+    <div class="app-shots">
+      <figure class="app-shot">
+        <img src="/images/subscribe-ndx100.png" alt="纳指100小程序实际界面：今日开放家数、可投总额与基金份额明细" width="1080" height="2276" loading="lazy" />
+        <figcaption><strong>纳指100</strong><span>开放状态、份额额度、年费与跟踪误差，集中在一张表里。</span></figcaption>
+      </figure>
+      <figure class="app-shot">
+        <img src="/images/subscribe-sp500.png" alt="标普500小程序实际界面：红色主题标题与基金份额明细" width="1080" height="2276" loading="lazy" />
+        <figcaption><strong>标普500</strong><span>两个指数分开统计，红蓝主题区分身份，表格口径保持一致。</span></figcaption>
+      </figure>
+      <figure class="app-shot">
+        <img src="/images/subscribe-notify.png" alt="小程序订阅实际界面：通知次数与逐日覆盖列表" width="1080" height="2276" loading="lazy" />
+        <figcaption><strong>微信通知</strong><span>一次授权增加一天通知，已覆盖和待添加日期一眼可见。</span></figcaption>
+      </figure>
+    </div>
+  </section>
 </BaseLayout>

@@ -704,6 +704,14 @@ if (CHECK_DIST) {
     ok('顶栏含 /subscribe 链接', homeHtml.includes('href="/subscribe/"'));
     ok('订阅页展示小程序码', subscribeHtml.includes('class="mp-qr"') && subscribeHtml.includes('/miniprogram-qr.svg'));
     ok('小程序码图片存在', fs.existsSync(path.join(ROOT, 'public', 'miniprogram-qr.svg')));
+    const previewImages = ['subscribe-ndx100.png', 'subscribe-sp500.png', 'subscribe-notify.png'];
+    ok(
+      '订阅页底部展示纳指/标普/订阅三张实际界面图',
+      previewImages.every((name) => subscribeHtml.includes(`/images/${name}`)) && subscribeHtml.includes('app-preview')
+    );
+    for (const name of previewImages) {
+      ok(`实际界面图存在：${name}`, fs.existsSync(path.join(ROOT, 'public', 'images', name)));
+    }
 
   }
 }
