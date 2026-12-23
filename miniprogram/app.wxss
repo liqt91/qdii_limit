@@ -93,17 +93,8 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
 }
 
 /* 首页紧凑版：来源与更新合并一行，结论仍是唯一视觉重心。 */
-.home .masthead { position: relative; padding: 16px 0 12px; border-bottom: 0; }
-.home .masthead::before {
-  content: "";
-  position: absolute;
-  top: 16px;
-  bottom: 12px;
-  left: -4px;
-  width: 3px;
-  background: var(--accent);
-}
-.home .mast-lead { font-size: 24px; }
+.home .masthead { padding: 16px 0 12px; border-bottom: 0; }
+.home .mast-lead { color: var(--accent); font-size: 24px; }
 .home .mast-summary { margin-top: 4px; line-height: 1.6; }
 .home .src-note { margin-top: 5px; font-size: 11px; }
 
@@ -252,7 +243,7 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   line-height: 1.4;
   text-align: center;
 }
-.sh-code { flex: none; color: var(--ink); }
+.sh-code { flex: none; color: var(--ink); font-size: 13.5px; }
 .copy-btn {
   position: relative;
   display: flex;
@@ -269,7 +260,7 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   background: transparent;
   color: var(--ink-2);
   font-family: var(--sans);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
   line-height: 1;
   text-align: center;
@@ -290,7 +281,7 @@ view, text, scroll-view, button, input { box-sizing: border-box; }
   background: var(--paper);
   color: var(--accent);
   font-family: var(--sans);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
