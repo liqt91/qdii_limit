@@ -731,8 +731,9 @@ if (CHECK_DIST) {
     ok('dist/subscribe/index.html 已生成（小程序扫码订阅）', Boolean(subscribeHtml));
     const homeHtml = readPage(path.join('ndx100', 'index.html')) || '';
     ok('顶栏含 /subscribe 链接', homeHtml.includes('href="/subscribe/"'));
-    ok('订阅页展示小程序码', subscribeHtml.includes('class="mp-qr"') && subscribeHtml.includes('/miniprogram-qr.svg'));
-    ok('小程序码图片存在', fs.existsSync(path.join(ROOT, 'public', 'miniprogram-qr.svg')));
+    ok('订阅页展示小程序码', subscribeHtml.includes('class="mp-qr"') && subscribeHtml.includes('/miniprogram-qr.jpg'));
+    const qrFile = path.join(ROOT, 'public', 'miniprogram-qr.jpg');
+    ok('小程序码图片存在且为真实 JPEG', fs.existsSync(qrFile) && fs.readFileSync(qrFile).subarray(0, 2).equals(Buffer.from([0xff, 0xd8])));
     const previewImages = ['subscribe-ndx100.png', 'subscribe-sp500.png', 'subscribe-notify.png'];
     const hasImagePreview = previewImages.every((name) => subscribeHtml.includes(`/images/${name}`));
     const hasSvgPreview = ['ndx100', 'sp500', 'notify'].every((variant) => subscribeHtml.includes(`data-mp-preview="${variant}"`));
