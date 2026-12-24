@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-24",
   "codes": {
     "160213": {
       "code": "160213",
@@ -445,15 +445,15 @@
     },
     "006479": {
       "code": "006479",
-      "mgmt": null,
-      "custody": null,
-      "sales": null,
-      "purchase": null,
-      "purchaseOrig": null,
-      "purchaseTier": null,
+      "mgmt": 0.8,
+      "custody": 0.2,
+      "sales": 0.2,
+      "purchase": 0,
+      "purchaseOrig": 0,
+      "purchaseTier": "---",
       "purchaseDiscount": null,
-      "purchaseTierCount": 0,
-      "annualTotal": 0,
+      "purchaseTierCount": 3,
+      "annualTotal": 1.2,
       "ok": true
     },
     "021778": {
