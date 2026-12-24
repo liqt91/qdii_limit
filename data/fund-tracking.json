@@ -215,7 +215,7 @@
     "030911": {
       "code": "030911",
       "index": "纳斯达克100指数",
-      "trackingError": 0.99,
+      "trackingError": null,
       "peerError": 2.38,
       "asOf": "2026-12-22",
       "isIndexFund": true,
