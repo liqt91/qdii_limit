@@ -1,6 +1,6 @@
 {
   "date": "2026-12-24",
-  "fetchedAt": "2026-12-24T12:07:14+08:00",
+  "fetchedAt": "2026-12-24T16:07:21+08:00",
   "slot": "close",
   "runs": [
     {
@@ -23,19 +23,252 @@
     },
     {
       "slot": "close",
-      "at": "2026-12-24T12:07:14+08:00",
-      "time": "12:07",
-      "opened": 8,
-      "total": 115,
+      "at": "2026-12-24T16:07:21+08:00",
+      "time": "16:07",
+      "opened": 0,
+      "total": 0,
       "families": 17,
-      "changed": null,
+      "changed": [
+        {
+          "code": "019736",
+          "from": {
+            "status": "LIMITED",
+            "limit": 10
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "019737",
+          "from": {
+            "status": "LIMITED",
+            "limit": 10
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "000834",
+          "from": {
+            "status": "LIMITED",
+            "limit": 5
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "008971",
+          "from": {
+            "status": "LIMITED",
+            "limit": 5
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "539001",
+          "from": {
+            "status": "LIMITED",
+            "limit": 10
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "012752",
+          "from": {
+            "status": "LIMITED",
+            "limit": 10
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "023422",
+          "from": {
+            "status": "LIMITED",
+            "limit": 10
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "016452",
+          "from": {
+            "status": "LIMITED",
+            "limit": 10
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "016453",
+          "from": {
+            "status": "LIMITED",
+            "limit": 10
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "019441",
+          "from": {
+            "status": "LIMITED",
+            "limit": 5
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "019442",
+          "from": {
+            "status": "LIMITED",
+            "limit": 5
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "019524",
+          "from": {
+            "status": "LIMITED",
+            "limit": 5
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "019525",
+          "from": {
+            "status": "LIMITED",
+            "limit": 5
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "022664",
+          "from": {
+            "status": "LIMITED",
+            "limit": 5
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "270042",
+          "from": {
+            "status": "LIMITED",
+            "limit": 5
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "006479",
+          "from": {
+            "status": "LIMITED",
+            "limit": 5
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "160213",
+          "from": {
+            "status": "LIMITED",
+            "limit": 10
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "096001",
+          "from": {
+            "status": "LIMITED",
+            "limit": 50
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "008401",
+          "from": {
+            "status": "LIMITED",
+            "limit": 50
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        }
+      ],
       "byIndex": {
         "标普500": {
-          "opened": 1,
-          "total": 100,
+          "opened": 0,
+          "total": 0,
           "families": 7,
           "degraded": false,
-          "changed": null
+          "changed": [
+            {
+              "code": "096001",
+              "from": {
+                "status": "LIMITED",
+                "limit": 50
+              },
+              "to": {
+                "status": "STOPPED",
+                "limit": null
+              }
+            },
+            {
+              "code": "008401",
+              "from": {
+                "status": "LIMITED",
+                "limit": 50
+              },
+              "to": {
+                "status": "STOPPED",
+                "limit": null
+              }
+            }
+          ]
         }
       }
     }
@@ -71,8 +304,85 @@
   "ms": {
     "available": true,
     "checked": 95,
-    "agree": 78,
+    "agree": 59,
     "mismatch": [
+      {
+        "code": "019736",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
+      {
+        "code": "019737",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
+      {
+        "code": "000834",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 5
+        }
+      },
+      {
+        "code": "008971",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 5
+        }
+      },
+      {
+        "code": "539001",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
+      {
+        "code": "012752",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
+      {
+        "code": "023422",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
       {
         "code": "031065",
         "page": {
@@ -96,18 +406,7 @@
         }
       },
       {
-        "code": "021000",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 200
-        }
-      },
-      {
-        "code": "032025",
+        "code": "016452",
         "page": {
           "status": "STOPPED",
           "limit": null
@@ -115,72 +414,6 @@
         "ms": {
           "status": "LIMITED",
           "limit": 10
-        }
-      },
-      {
-        "code": "031256",
-        "page": {
-          "status": "CLOSED",
-          "limit": null
-        },
-        "ms": {
-          "status": "STOPPED",
-          "limit": null
-        }
-      },
-      {
-        "code": "030911",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 5
-        }
-      },
-      {
-        "code": "032048",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 5
-        }
-      },
-      {
-        "code": "022525",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 100
-        }
-      },
-      {
-        "code": "030178",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 0
-        }
-      },
-      {
-        "code": "021778",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 200
         }
       }
     ]
