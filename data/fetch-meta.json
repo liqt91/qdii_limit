@@ -1,282 +1,31 @@
 {
-  "date": "2026-12-24",
-  "fetchedAt": "2026-12-24T16:07:21+08:00",
-  "slot": "close",
+  "date": "2026-12-25",
+  "fetchedAt": "2026-12-25T08:07:24+08:00",
+  "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-12-24T08:07:21+08:00",
+      "at": "2026-12-25T08:07:24+08:00",
       "time": "08:07",
-      "opened": 8,
-      "total": 115,
-      "families": 17,
-      "changed": null,
-      "byIndex": {
-        "标普500": {
-          "opened": 1,
-          "total": 100,
-          "families": 7,
-          "degraded": false,
-          "changed": null
-        }
-      }
-    },
-    {
-      "slot": "close",
-      "at": "2026-12-24T16:07:21+08:00",
-      "time": "16:07",
       "opened": 0,
       "total": 0,
       "families": 17,
-      "changed": [
-        {
-          "code": "019736",
-          "from": {
-            "status": "LIMITED",
-            "limit": 10
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "019737",
-          "from": {
-            "status": "LIMITED",
-            "limit": 10
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "000834",
-          "from": {
-            "status": "LIMITED",
-            "limit": 5
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "008971",
-          "from": {
-            "status": "LIMITED",
-            "limit": 5
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "539001",
-          "from": {
-            "status": "LIMITED",
-            "limit": 10
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "012752",
-          "from": {
-            "status": "LIMITED",
-            "limit": 10
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "023422",
-          "from": {
-            "status": "LIMITED",
-            "limit": 10
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "016452",
-          "from": {
-            "status": "LIMITED",
-            "limit": 10
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "016453",
-          "from": {
-            "status": "LIMITED",
-            "limit": 10
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "019441",
-          "from": {
-            "status": "LIMITED",
-            "limit": 5
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "019442",
-          "from": {
-            "status": "LIMITED",
-            "limit": 5
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "019524",
-          "from": {
-            "status": "LIMITED",
-            "limit": 5
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "019525",
-          "from": {
-            "status": "LIMITED",
-            "limit": 5
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "022664",
-          "from": {
-            "status": "LIMITED",
-            "limit": 5
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "270042",
-          "from": {
-            "status": "LIMITED",
-            "limit": 5
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "006479",
-          "from": {
-            "status": "LIMITED",
-            "limit": 5
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "160213",
-          "from": {
-            "status": "LIMITED",
-            "limit": 10
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "096001",
-          "from": {
-            "status": "LIMITED",
-            "limit": 50
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "008401",
-          "from": {
-            "status": "LIMITED",
-            "limit": 50
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        }
-      ],
+      "changed": null,
       "byIndex": {
         "标普500": {
           "opened": 0,
           "total": 0,
           "families": 7,
           "degraded": false,
-          "changed": [
-            {
-              "code": "096001",
-              "from": {
-                "status": "LIMITED",
-                "limit": 50
-              },
-              "to": {
-                "status": "STOPPED",
-                "limit": null
-              }
-            },
-            {
-              "code": "008401",
-              "from": {
-                "status": "LIMITED",
-                "limit": 50
-              },
-              "to": {
-                "status": "STOPPED",
-                "limit": null
-              }
-            }
-          ]
+          "changed": null
         }
       }
     }
   ],
   "shadow": {
     "available": true,
-    "checked": 85,
-    "agree": 85,
+    "checked": 95,
+    "agree": 95,
     "mismatch": [],
     "recovered": [],
     "gaps": {
