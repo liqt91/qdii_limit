@@ -109,7 +109,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.32,
       "peerError": 2.38,
-      "asOf": "2026-12-23",
+      "asOf": null,
       "isIndexFund": true,
       "ok": true
     },
@@ -163,7 +163,7 @@
       "index": "纳斯达克100指数",
       "trackingError": null,
       "peerError": 2.38,
-      "asOf": "2026-12-23",
+      "asOf": null,
       "isIndexFund": true,
       "ok": true
     },
@@ -190,7 +190,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 2.29,
       "peerError": 2.38,
-      "asOf": "2026-12-23",
+      "asOf": null,
       "isIndexFund": true,
       "ok": true
     },
@@ -217,7 +217,7 @@
       "index": "纳斯达克100指数",
       "trackingError": null,
       "peerError": 2.38,
-      "asOf": "2026-12-23",
+      "asOf": null,
       "isIndexFund": true,
       "ok": true
     },
@@ -253,7 +253,7 @@
       "index": "纳斯达克100指数",
       "trackingError": null,
       "peerError": 2.38,
-      "asOf": "2026-12-23",
+      "asOf": null,
       "isIndexFund": true,
       "ok": true
     },
@@ -271,7 +271,7 @@
       "index": "纳斯达克100指数",
       "trackingError": null,
       "peerError": 2.38,
-      "asOf": "2026-12-23",
+      "asOf": null,
       "isIndexFund": true,
       "ok": true
     },
@@ -307,7 +307,7 @@
       "index": "纳斯达克100指数",
       "trackingError": null,
       "peerError": 2.38,
-      "asOf": "2026-12-23",
+      "asOf": null,
       "isIndexFund": true,
       "ok": true
     },
@@ -334,7 +334,7 @@
       "index": "纳斯达克100指数",
       "trackingError": 1.01,
       "peerError": 2.38,
-      "asOf": "2026-12-23",
+      "asOf": null,
       "isIndexFund": true,
       "ok": true
     },
@@ -388,7 +388,7 @@
       "index": "纳斯达克100指数",
       "trackingError": null,
       "peerError": 2.38,
-      "asOf": "2026-12-23",
+      "asOf": null,
       "isIndexFund": true,
       "ok": true
     },
@@ -685,7 +685,7 @@
       "index": "标准普尔500指数",
       "trackingError": null,
       "peerError": 2.38,
-      "asOf": "2026-12-23",
+      "asOf": null,
       "isIndexFund": true,
       "ok": true
     },

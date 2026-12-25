@@ -1,12 +1,30 @@
 {
   "date": "2026-12-25",
-  "fetchedAt": "2026-12-25T08:07:24+08:00",
-  "slot": "morning",
+  "fetchedAt": "2026-12-25T12:07:13+08:00",
+  "slot": "close",
   "runs": [
     {
       "slot": "morning",
       "at": "2026-12-25T08:07:24+08:00",
       "time": "08:07",
+      "opened": 0,
+      "total": 0,
+      "families": 17,
+      "changed": null,
+      "byIndex": {
+        "标普500": {
+          "opened": 0,
+          "total": 0,
+          "families": 7,
+          "degraded": false,
+          "changed": null
+        }
+      }
+    },
+    {
+      "slot": "close",
+      "at": "2026-12-25T12:07:13+08:00",
+      "time": "12:07",
       "opened": 0,
       "total": 0,
       "families": 17,
@@ -53,85 +71,8 @@
   "ms": {
     "available": true,
     "checked": 95,
-    "agree": 59,
+    "agree": 91,
     "mismatch": [
-      {
-        "code": "019736",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 10
-        }
-      },
-      {
-        "code": "019737",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 10
-        }
-      },
-      {
-        "code": "000834",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 5
-        }
-      },
-      {
-        "code": "008971",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 5
-        }
-      },
-      {
-        "code": "539001",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 10
-        }
-      },
-      {
-        "code": "012752",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 10
-        }
-      },
-      {
-        "code": "023422",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 10
-        }
-      },
       {
         "code": "031065",
         "page": {
@@ -144,25 +85,36 @@
         }
       },
       {
-        "code": "019172",
+        "code": "031256",
         "page": {
-          "status": "STOPPED",
+          "status": "CLOSED",
           "limit": null
         },
         "ms": {
-          "status": "LIMITED",
-          "limit": 1
+          "status": "STOPPED",
+          "limit": null
         }
       },
       {
-        "code": "016452",
+        "code": "030178",
         "page": {
           "status": "STOPPED",
           "limit": null
         },
         "ms": {
           "status": "LIMITED",
-          "limit": 10
+          "limit": 0
+        }
+      },
+      {
+        "code": "031530",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 0
         }
       }
     ]
