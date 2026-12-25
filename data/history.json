@@ -309,8 +309,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 10
     }
   ],
   "161125": [
@@ -1254,8 +1254,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 5
     }
   ],
   "539001": [
@@ -1568,8 +1568,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 10
     }
   ],
   "019736": [
@@ -1882,8 +1882,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 10
     }
   ],
   "000834": [
@@ -2196,8 +2196,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 5
     }
   ],
   "000055": [
@@ -2824,8 +2824,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 10
     }
   ],
   "008971": [
@@ -3138,8 +3138,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 5
     }
   ],
   "012752": [
@@ -3452,8 +3452,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 10
     }
   ],
   "023422": [
@@ -3766,8 +3766,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 10
     }
   ],
   "019172": [
@@ -4708,8 +4708,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 10
     }
   ],
   "016453": [
@@ -5022,8 +5022,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 10
     }
   ],
   "019441": [
@@ -5336,8 +5336,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 5
     }
   ],
   "019442": [
@@ -5650,8 +5650,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 5
     }
   ],
   "040046": [
@@ -6592,8 +6592,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 5
     }
   ],
   "019525": [
@@ -6906,8 +6906,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 5
     }
   ],
   "022525": [
@@ -8162,8 +8162,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 5
     }
   ],
   "021778": [
@@ -18376,8 +18376,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 5
     }
   ],
   "024237": [
@@ -21381,8 +21381,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 50
     }
   ],
   "008401": [
@@ -21683,8 +21683,8 @@
     },
     {
       "date": "2026-12-25",
-      "status": "STOPPED",
-      "limit": null
+      "status": "LIMITED",
+      "limit": 50
     }
   ],
   "017028": [
