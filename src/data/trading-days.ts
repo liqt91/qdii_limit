@@ -198,6 +198,35 @@ export function isBuyableDay(date: string): boolean {
   return dayInfo(date).state === 'TRADING';
 }
 
+// ── 五态的统一提示文案（首屏 / 分享卡片 / 推送都从这里取，不各自拼）──────────
+
+/** 首屏大字。TRADING 返回空串——那天由额度决定文案；其余四态写明休市与原因。 */
+export function headlineForDay(info: DayInfo): string {
+  if (info.state === 'TRADING') return '';
+  if (info.state === 'US_CLOSED') return `今晚美股休市（${info.usHoliday || info.usReason}）`;
+  if (info.state === 'UNKNOWN') return '日历数据缺失（不猜今天开不开）';
+  const reason =
+    info.state === 'BOTH_CLOSED'
+      ? info.cnReason === info.usReason
+        ? info.cnReason
+        : `${info.cnReason}；美股${info.usReason}`
+      : info.cnReason;
+  return `今日休市（${reason}）`;
+}
+
+/** 判定条补充解释：美股休市日平台照常营业，需要说清为什么买不了。 */
+export function closedNote(info: DayInfo): string | null {
+  if (info.state === 'TRADING') return null;
+  if (info.state === 'US_CLOSED') return 'QDII 按境外收盘估值，今日申购普遍暂停，净值顺延至下一交易日。';
+  if (info.state === 'UNKNOWN') return '日历覆盖不足，无法确定今天是否可申购。';
+  return null;
+}
+
+/** 推送/分享短文（微信 thing 字段上限 20 字）：写明休市与原因。 */
+export function closedShortText(info: DayInfo): string {
+  return headlineForDay(info);
+}
+
 // ── 月视图 ──────────────────────────────────────────────────────────────────
 
 export interface MonthGrid {

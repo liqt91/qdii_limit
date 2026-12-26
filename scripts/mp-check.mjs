@@ -172,13 +172,8 @@ if (fs.existsSync(bundlePath)) {
       'bundle.js === module.exports + bundle.json（字节同源，未手改）'
     );
   }
-  // 与 data/*.json 的同步：重跑 mp-sync 的计算，比对 snapDate / prevDate / 份额数
-  const fetchMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'fetch-meta.json'), 'utf8'));
-  assert(
-    bundle.snapDate === fetchMeta.date,
-    `bundle 数据日 ${bundle.snapDate} == fetch-meta.date ${fetchMeta.date}`
-  );
   const funds = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'funds.json'), 'utf8'));
+  // 与 data/*.json 的同步：bundle 数据日见下方「最近可申购交易日」重算。
   // 两个指数各一份，每份额必须带 indexKey（客户端按它过滤，漏标会串到别的 tab）。
   // 等值断言：少装一个份额也该红——首屏「N 家开门」会跟着变。
   const expectBy = {};
@@ -202,6 +197,60 @@ if (fs.existsSync(bundlePath)) {
     !!(bundle.summaries && bundle.summaries['纳斯达克100'] && bundle.summaries['标普500']),
     'summaries 同时含纳指与标普两份摘要'
   );
+  // bundle 数据日 = 最近一个「两市同开且确实有代销额度」的数据日。
+  // ★ 不能直接比 fetch-meta.date：美股休市日（12-25）平台可能预放下一交易日额度，
+  //   或两市同开但基金全部暂停（12-24），那些日子都不能当「最近可申购交易日」。
+  const history = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'history.json'), 'utf8'));
+  const overrides = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'direct-overrides.json'), 'utf8'));
+  const usCal = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'calendars', 'us-nasdaq.json'), 'utf8'));
+  const cnHolidays = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'market-holidays.json'), 'utf8')));
+  const usDays = new Set(usCal.days || []);
+  const buyable = (d) => {
+    const dow = new Date(`${d}T00:00:00Z`).getUTCDay();
+    if (dow === 0 || dow === 6 || cnHolidays.has(d)) return false;
+    return usDays.has(d);
+  };
+  const allDates = [...new Set(Object.values(history).flat().map((p) => p.date))].filter(buyable).sort();
+  const agencyOpenedOn = (date) => {
+    const groups = new Map();
+    for (const f of funds.funds.filter((x) => x.indexKey === '纳斯达克100' && x.currency === 'CNY')) {
+      const key = `${f.company}|${f.baseName}`;
+      if (!groups.has(key)) groups.set(key, false);
+      for (const c of f.codes) {
+        const p = (history[c.code] || []).find((x) => x.date === date);
+        if (!p) continue;
+        const ch = (overrides[c.code] && overrides[c.code].channel) || c.channel || 'agency';
+        if (ch === 'agency' && (p.status === 'LIMITED' || p.status === 'OPEN')) groups.set(key, true);
+      }
+    }
+    return [...groups.values()].filter(Boolean).length;
+  };
+  let expectSnapDate = null;
+  for (let i = allDates.length - 1; i >= 0; i--) {
+    if (agencyOpenedOn(allDates[i]) > 0) { expectSnapDate = allDates[i]; break; }
+  }
+  if (!expectSnapDate) expectSnapDate = allDates[allDates.length - 1] || null;
+  assert(
+    bundle.snapDate === expectSnapDate,
+    `bundle 数据日 ${bundle.snapDate} == 最近可申购交易日 ${expectSnapDate}`
+  );
+  const fetchMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'fetch-meta.json'), 'utf8'));
+  assert(
+    !buyable(fetchMeta.date) || agencyOpenedOn(fetchMeta.date) > 0 || bundle.snapDate === fetchMeta.date,
+    `fetch-meta.date ${fetchMeta.date} 为非可申购日或全暂停日时，不得冒充 bundle 数据日`
+  );
+  // 语义断言：休市日不得出现「今天可投」，bundle.snapDate 也不得落在非可申购日
+  assert(buyable(bundle.snapDate), `bundle 数据日 ${bundle.snapDate} 是两市同开的可申购日`);
+  for (const [key, s] of Object.entries(bundle.summaries)) {
+    assert(
+      !s.headline.includes('今日休市') || !s.headline.includes('可投'),
+      `${key} 摘要不同时出现休市与可投`
+    );
+    if (s.state && s.state !== 'TRADING') {
+      assert(!!s.todayReason, `${key} 休市摘要写明了原因（${s.todayReason}）`);
+      assert(s.summaryDelta.includes('最近可申购交易日'), `${key} 休市摘要用「最近可申购交易日」措辞`);
+    }
+  }
 }
 
 /* ── 5. 口径交叉验证（三个独立实现） ────────────────────────── */
@@ -223,10 +272,12 @@ if (bundle) {
     );
     assert(!assembled.headline.includes('可投') || assembled.headline.includes('代销平台'), '小程序大字可投额使用代销平台前缀');
 
-    // 第三方：抓取脚本当时记下的值
+    // 第三方：抓取脚本当时记下的值。只有「那次运行日 == bundle 最近可申购日」才可比——
+    // 美股休市日平台预放的节后额度会被记进 fetch-meta，不能拿来校验可申购日快照。
     const fetchMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'fetch-meta.json'), 'utf8'));
     const last = fetchMeta.runs[fetchMeta.runs.length - 1];
-    if (last) {
+    const lastDate = last && typeof last.at === 'string' ? last.at.slice(0, 10) : null;
+    if (last && lastDate === bundle.snapDate) {
       assert(
         last.opened === assembled.opened,
         `开门组数一致：小程序 ${assembled.opened} / 抓取记录 ${last.opened}`
@@ -240,8 +291,34 @@ if (bundle) {
         `家族数一致：小程序 ${assembled.monitored} / 抓取记录 ${last.families}`
       );
     } else {
-      bad('fetch-meta.json 里没有 runs 记录，无法做第三方交叉验证');
+      ok(`抓取记录日 ${lastDate || '—'} 与最近可申购日 ${bundle.snapDate} 不同，跳过该组三方等值比对`);
     }
+    // 无论 fetch-meta 哪天跑的，都用 history.json 在该可申购日独立重算一次代销口径
+    const hist = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'history.json'), 'utf8'));
+    const ovr = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'direct-overrides.json'), 'utf8'));
+    const fundsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'funds.json'), 'utf8'));
+    const gMap = new Map();
+    for (const f of fundsRaw.funds.filter((x) => x.indexKey === '纳斯达克100' && x.currency === 'CNY')) {
+      const key = `${f.company}|${f.baseName}`;
+      if (!gMap.has(key)) gMap.set(key, { opened: false, total: 0, pools: new Set() });
+      const g = gMap.get(key);
+      for (const c of f.codes) {
+        const p = (hist[c.code] || []).find((x) => x.date === bundle.snapDate);
+        if (!p) continue;
+        const ov = ovr[c.code] || {};
+        if ((ov.channel ?? c.channel ?? 'agency') !== 'agency') continue;
+        if (p.status !== 'LIMITED' && p.status !== 'OPEN') continue;
+        g.opened = true;
+        const pool = ov.limitPool ?? c.limitPool ?? null;
+        if (pool && g.pools.has(pool)) continue;
+        if (pool) g.pools.add(pool);
+        g.total += p.limit ?? 0;
+      }
+    }
+    const wantOpened = [...gMap.values()].filter((g) => g.opened).length;
+    const wantTotal = [...gMap.values()].reduce((a, g) => a + g.total, 0);
+    assert(assembled.opened === wantOpened, `开门组数一致：小程序 ${assembled.opened} / history 重算 ${wantOpened}`);
+    assert(assembled.total === wantTotal, `可投总额一致：小程序 ${assembled.total} / history 重算 ${wantTotal}`);
 
     // 标普页：按 SP500_KEY 装配必须给出自己的一组数（不能串到纳指）。
     const sp = store.assemble(store.readBundled(), store.SP500_KEY);

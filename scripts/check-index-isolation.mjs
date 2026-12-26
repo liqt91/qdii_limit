@@ -239,7 +239,13 @@ if (CHECK_DIST) {
 
       if (p.key === NDX) {
         const mastLead = html.match(/<h1 class="mast-lead">([\s\S]*?)<\/h1>/)?.[1] || '';
-        ok('首页大字明确代销平台合计且不另加冗长解释', mastLead.includes('代销平台') && mastLead.includes('元可投') && !mastLead.includes('仅计普通代销'));
+        if (mastLead.includes('尚未更新')) {
+          ok('首页待更新大字不把旧数据说成「今天」', !mastLead.includes('元可投') && !mastLead.includes('全部暂停'), mastLead);
+        } else if (mastLead.includes('休市') || mastLead.includes('日历数据缺失')) {
+          ok('首页休市大字写明休市与原因，且不带「今日可投」数字', /休市（[^）]+）/.test(mastLead) && !mastLead.includes('元可投'), mastLead);
+        } else {
+          ok('首页大字明确代销平台合计且不另加冗长解释', mastLead.includes('代销平台') && mastLead.includes('元可投') && !mastLead.includes('仅计普通代销'), mastLead);
+        }
         ok('南方 I 直销 200 元独立展示', /data-code="021000"[^>]*data-limit="200"[^>]*data-channel="direct"[^>]*data-limit-pool="021000-I"/.test(html) && !html.includes('I 直销 200 元单列'));
         ok('华泰 T 投顾 5 元共用池展示', /data-code="032048"[^>]*data-channel="advisory"[^>]*data-limit-pool="019524-ACIT"/.test(html));
         ok('南方直销详情含公告来源', (fs.existsSync(path.join(dist, 'f', '021000', 'index.html')) ? fs.readFileSync(path.join(dist, 'f', '021000', 'index.html'), 'utf8') : '').includes('2026-07-21 生效'));
@@ -655,7 +661,13 @@ if (CHECK_DIST) {
       const nowIdx = rowOpens.findIndex((c) => c.includes('is-this-week'));
       eq(`${k} 恰好一行标为本周`, rowOpens.filter((c) => c.includes('is-this-week')).length, 1);
       const nowWeek = nowIdx >= 0 ? cells.slice(nowIdx * 5, nowIdx * 5 + 5) : [];
-      ok(`${k} 「本周」标在含今天的那一行`, nowWeek.some((c) => c.date === TODAY), nowWeek.map((c) => c.date).join(','));
+      // 周末网格只有周一~周五：此时「本周」是最后一行，不含今天那一格（属正常）
+      const wantNowIdx = TODAY_DOW === 0 || TODAY_DOW === 6
+        ? rowOpens.length - 1
+        : cells.findIndex((c) => c.date === TODAY) >= 0
+          ? Math.floor(cells.findIndex((c) => c.date === TODAY) / 5)
+          : -1;
+      ok(`${k} 「本周」标在含今天的那一行`, nowIdx === wantNowIdx && wantNowIdx >= 0, `实际 ${nowIdx} / 期望 ${wantNowIdx}，本周=${nowWeek.map((c) => c.date).join(',')}`);
       ok(`${k} 本周标记有对应样式`, /\.wk-row\.is-this-week/.test(cssSrc));
       const todayCells = cells.filter((c) => c.cls.includes('is-today')).map((c) => c.date);
       const todayShown = TODAY_DOW >= 1 && TODAY_DOW <= 5 && nowWeek.some((c) => c.date === TODAY);
@@ -697,7 +709,9 @@ if (CHECK_DIST) {
     const spByDate = new Map(
       (wk[SP500]?.cells ?? []).filter((c) => c.total !== null).map((c) => [c.date, c]),
     );
-    const sharedDays = ndxC.filter((c) => c.total !== null && spByDate.has(c.date));
+    const sharedDays = ndxC.filter(
+      (c) => c.total !== null && spByDate.has(c.date) && c.total > 0 && spByDate.get(c.date).total > 0
+    );
     const latestShared = sharedDays[sharedDays.length - 1];
     ok(
       '两个看板页同日额度不同（取最近共同交易日）',
@@ -706,6 +720,31 @@ if (CHECK_DIST) {
         ? `${latestShared.date} 纳指 ${latestShared.total} / 标普 ${spByDate.get(latestShared.date).total}`
         : '无共同交易日',
     );
+
+    // 7.4b 语义交叉：首屏「最近可申购交易日」小注必须与同页周历有额度的最近一天
+    // 完全对上（金额、开门数、日期），且休市日大字绝不混进「今天可投」。
+    for (const k of indexes) {
+      const html = readPage(path.join(k === NDX ? 'ndx100' : 'sp500', 'index.html')) || '';
+      const mastLead = html.match(/<h1 class="mast-lead">([\s\S]*?)<\/h1>/)?.[1] || '';
+      const mastSum = html.match(/<p class="mast-summary">([\s\S]*?)<\/p>/)?.[1] || '';
+      const cellMap = new Map((wk[k]?.cells ?? []).filter((c) => c.total !== null).map((c) => [c.date, c]));
+      const lastOpenCell = [...cellMap.values()].filter((c) => c.total > 0).pop();
+      const snapM = mastSum.match(/最近可申购交易日（(\d{4}-\d{2}-\d{2})）(\d+) 家开门 · 代销平台(?:<[^>]*>)?(\d+)(?:<\/[^>]*>)?元可投/);
+      if (mastLead.includes('休市') || mastLead.includes('日历数据缺失')) {
+        ok(`${k} 休市大字与最近可申购交易日小注并存且互不矛盾`, !!snapM && !mastLead.includes('元可投'), `${mastLead} / ${snapM && snapM[0]}`);
+        if (snapM && lastOpenCell) {
+          ok(`${k} 最近可申购交易日与周历最后一个有额度的日子一致`, snapM[1] === lastOpenCell.date, `${snapM[1]} / ${lastOpenCell.date}`);
+          ok(`${k} 最近可申购交易日金额与周历一致`, Number(snapM[3]) === lastOpenCell.total, `${snapM[3]} / ${lastOpenCell.total}`);
+          ok(`${k} 最近可申购交易日开门数与周历一致`, Number(snapM[2]) === lastOpenCell.opened, `${snapM[2]} / ${lastOpenCell.opened}`);
+        }
+      } else {
+        ok(`${k} 可申购日不出现「最近可申购交易日」小注`, !snapM);
+      }
+    }
+    const rootHtml = readPage('index.html') || '';
+    if (/今日休市|今晚美股休市/.test(rootHtml)) {
+      ok('根路径 OG 休市日不写「今天 X 家开门」', !/今天 \d+ 家开门/.test(rootHtml));
+    }
 
     // 7.5 我的基金页已于 2026-12-22 移除（q：没啥用，且它是唯一上橄榄色阶的页面）。
     // 反向断言防回潮：页面、组件、导航项三者任一个回来就红。

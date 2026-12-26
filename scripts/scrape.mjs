@@ -36,7 +36,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isTradingDay, aggregateCny, NDX, SP500, INDEX_KEYS } from './digest.mjs';
+import { dayInfo, isBuyableDay, aggregateCny, NDX, SP500, INDEX_KEYS } from './digest.mjs';
 import { fetchSnapshot, scanNasdaq100, scanSp500, excludeExchangeTraded } from './em-snapshot.mjs';
 import { fetchMorningstar } from './ms-fallback.mjs';
 import { refreshAnnouncements, loadAnnouncementStore } from './announcements.mjs';
@@ -232,10 +232,19 @@ async function main() {
   const meta = readJson('fund-meta.json', {});
   const prevFetchMeta = readJson('fetch-meta.json', {});
 
-  // 非交易日（周末/法定节假日）：不抓取、不写数据，避免 history.json 混入休市日记录。
-  // CI 仍每日触发，但今日无有效数据可抓 → 直接成功退出，不污染数据、也不产生空 commit。
-  if (!isTradingDay(today, HOLIDAYS)) {
-    console.log(`今日 ${today} 为非交易日（休市），跳过抓取，不写入任何数据。`);
+  // 非可申购日（周末 / A 股休市 / 美股休市 / 日历未覆盖）：不抓取、不写数据。
+  // 美股休市日平台照常营业，却可能提前放出下一交易日的限额（2026-12-25 圣诞节
+  // 16:07 抓到 19 个份额从暂停变限额，被误记成当日可投 115 元）——只有两市同开
+  // 才有「当日可申购额度」这个语义。CI 仍每日触发，但今日直接成功退出，不污染数据。
+  const info = dayInfo(today, HOLIDAYS);
+  if (!isBuyableDay(today, HOLIDAYS)) {
+    const why =
+      info.state === 'US_CLOSED'
+        ? `今晚美股休市（${info.usHoliday || info.usReason}），QDII 当日不可申购`
+        : info.state === 'UNKNOWN'
+          ? '日历未覆盖，不猜今天开不开'
+          : `今日休市（${info.cnReason}）`;
+    console.log(`今日 ${today} 非可申购日：${why}，跳过抓取，不写入任何数据。`);
     process.exit(0);
   }
 

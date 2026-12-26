@@ -298,11 +298,38 @@ function classifyChange(from, to) {
   return 'other';
 }
 
-/** 今天是交易日吗（只看 A 股口径：周末 + 法定休市） */
+/** 仅作日历缺省时的兜底：今天是 A 股交易日吗（周末 + 法定休市） */
 function isTradingDay(date, holidays) {
   var dow = fmt.dowOf(date);
   if (dow === 0 || dow === 6) return false;
   return !(holidays && holidays.indexOf(date) >= 0);
+}
+
+/** 日历条目的休市大字：与网页版 headlineForDay / 推送文案逐字一致 */
+function headlineForCal(cal) {
+  if (!cal || !cal.s) return '今日休市（非交易日）';
+  if (cal.s === 'TRADING') return '';
+  if (cal.s === 'US_CLOSED') return '今晚美股休市（' + (cal.uh || cal.ur) + '）';
+  if (cal.s === 'UNKNOWN') return '日历数据缺失（不猜今天开不开）';
+  var reason = cal.s === 'BOTH_CLOSED'
+    ? cal.cr === cal.ur ? cal.cr : cal.cr + '；美股' + cal.ur
+    : cal.cr;
+  return '今日休市（' + reason + '）';
+}
+
+function offReasonForCal(cal) {
+  if (!cal || !cal.s) return null;
+  if (cal.s === 'US_CLOSED') return cal.uh ? '美国·' + cal.uh : '美股休市';
+  if (cal.s === 'CN_CLOSED' || cal.s === 'BOTH_CLOSED') return cal.cr || null;
+  if (cal.s === 'UNKNOWN') return '日历未覆盖';
+  return null;
+}
+
+function closedNoteForCal(cal) {
+  if (!cal || !cal.s) return '';
+  if (cal.s === 'US_CLOSED') return 'QDII 按境外收盘估值，今日申购普遍暂停，净值顺延至下一交易日。';
+  if (cal.s === 'UNKNOWN') return '日历覆盖不足，无法确定今天是否可申购。';
+  return '';
 }
 
 /**
@@ -322,7 +349,11 @@ function assemble(raw, indexKey) {
 
   var today = fmt.todayCST();
   var holidays = raw.holidays || [];
-  var trading = isTradingDay(today, holidays);
+  var cal = raw.calendar && raw.calendar[today] ? raw.calendar[today] : null;
+  // 日历在 bundle 里已经给全了五态：两市同开才算可申购；美股休市日不报「今天可投」。
+  // 只有 bundle 太旧、日历覆盖不到今天时才退回 A 股单市场口径。
+  var dayState = cal ? cal.s : (isTradingDay(today, holidays) ? 'TRADING' : 'UNKNOWN');
+  var trading = dayState === 'TRADING';
   var snapDate = raw.snapDate || today;
   var stale = trading && snapDate !== today;
 
@@ -434,6 +465,10 @@ function assemble(raw, indexKey) {
   }
 
   function heatTip(d) {
+    var dayCal = raw.calendar && raw.calendar[d.d];
+    if (dayCal && dayCal.s === 'US_CLOSED') {
+      return isBuyable(d.s) ? '美股休市·平台预放节后额度，当日不可申购' : '美股休市（' + (dayCal.uh || dayCal.ur) + '）';
+    }
     if (isBuyable(d.s)) {
       return d.l === null ? '可申购，额度未公布' : d.l + '元';
     }
@@ -543,10 +578,12 @@ function assemble(raw, indexKey) {
   if (limitCount) parts.push(limitCount + ' 只调额度');
   var verdict = parts.length ? parts.join('，') : '没有变化';
 
-  // 首屏结论句：永远以「今天」开头
+  // 首屏结论句：可申购日以「今天」开头；数据未更新时直说待更新；休市日写明休市与原因
   var headline;
-  if (!trading) {
-    headline = '今日休市（非交易日）';
+  if (stale) {
+    headline = '今日数据尚未更新（展示 ' + fmt.mdLabel(snapDate) + ' 快照）';
+  } else if (!trading) {
+    headline = headlineForCal(cal);
   } else if (opened === 0) {
     headline = '今天 ' + cnyFamilies.length + ' 家全部暂停';
   } else if (opened === cnyFamilies.length) {
@@ -557,18 +594,43 @@ function assemble(raw, indexKey) {
 
   var updatedLabel = snapDate === today ? '今日' : fmt.mdLabel(snapDate);
   var summaryDelta = '';
+  var closedNote = '';
   if (trading && prevDate) {
-    summaryDelta = '较上个交易日（' + prevDate + '）' + verdict + '。';
-  } else if (!trading && snapDate) {
-    summaryDelta = '最近交易日（' + snapDate + '）' + opened + ' 家开门 · 代销平台 ' + fmt.money(total) + ' 元可投。';
+    summaryDelta = (stale ? '较 ' + fmt.mdLabel(prevDate) : '较上个交易日（' + prevDate + '）') + verdict + '。';
+  } else if (!trading) {
+    closedNote = closedNoteForCal(cal);
+    if (snapDate) {
+      summaryDelta = '最近可申购交易日（' + snapDate + '）' + opened + ' 家开门 · 代销平台 ' + fmt.money(total) + ' 元可投。';
+    }
+  }
+
+  // 数据新鲜度分档：与网页版 IndexBoard 的三档一致（08:07 前预计更新 / 时点滞后 / 隔夜未更新）
+  var staleText = '';
+  if (stale) {
+    var nowHM = fmt.nowHM();
+    var fetchedTime = raw.fetch ? raw.fetch.time : null;
+    if (snapDate === today && fetchedTime) {
+      if (fetchedTime < '12:07' && nowHM >= '12:40') {
+        staleText = '今日午间数据尚未更新，当前是今晨 ' + fetchedTime + ' 的结果。';
+      } else if (fetchedTime < '16:07' && nowHM >= '16:40') {
+        staleText = '今日收盘后数据尚未更新，当前是 ' + fetchedTime + ' 的结果。';
+      }
+    } else if (nowHM < '08:07') {
+      staleText = '今日数据预计 08:07 更新，当前展示 ' + fmt.mdLabel(snapDate) + ' 的数据。';
+    }
+    if (!staleText) staleText = '今日数据尚未更新，当前展示 ' + fmt.mdLabel(snapDate) + ' 的数据。';
   }
 
   return {
     snapDate: snapDate,
     prevDate: prevDate,
     today: today,
+    state: dayState,
+    todayReason: trading ? null : offReasonForCal(cal),
+    closedNote: closedNote,
     isTrading: trading,
     isStale: stale,
+    staleText: staleText,
     headline: headline,
     headlineParts: headlineParts(headline),
     summaryDelta: summaryDelta,

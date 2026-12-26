@@ -2,10 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { DailySnapshot, FundShare, DayPoint } from './types';
 import { buildSnapshot } from './mock'; // 兜底：无真实数据时
-import { todayCST, lastNDates, prettyDateCST, isTradingDay, prevTradingDay, shiftDate } from './dates';
-// 暂停原因只认双市场日历，不从公告标题或基金状态里猜（境外节假日临时暂停
-// 早在上游就被 announcements.mjs 筛掉了，变化清单过去只能干巴巴写「暂停」）。
-import { dayInfo, offReason } from './trading-days';
+import { todayCST, lastNDates, prettyDateCST, shiftDate } from './dates';
+// 交易日判定与提示文案统一走双市场四态内核：暂停原因只认日历，不从公告标题或
+// 基金状态里猜；休市/美股休市的说法在网页、小程序、推送之间只留这一份定义。
+import { dayInfo, offReason, headlineForDay, closedNote as closedNoteFor, buyOutlook, isBuyableDay } from './trading-days';
+import type { DayState } from './trading-days';
 // 「今日能买清单」的唯一实现放在 scripts/digest.mjs（邮件也用它）。
 // ★ 订阅页的「最近日报」是邮件正文的镜像，但它曾经是独立拼的一套逻辑：邮件加了
 //   「代码 + 额度」清单之后墙上没有，用户一眼就看出「预览和信长得不一样」。
@@ -115,10 +116,6 @@ function codesOf(indexKey?: string): Set<string> {
 }
 
 
-// 中国 A股休市日集合（法定节假日实际放假日期，已含调休）。数据源 data/market-holidays.json。
-// 交易日判定只认「周末 + 此集合」；调休补班日若在周末仍休市，无需单独列出。
-const HOLIDAYS = new Set<string>(readJson<string[]>('market-holidays.json', []));
-
 // ──────────────────────────────────────────────────────────────
 // 申购类公告（scripts/announcements.mjs 写 data/announcements.json）
 //
@@ -159,12 +156,14 @@ export function loadAnnouncementsFor(code: string, limit = 6): AnnouncementRef[]
   return arr.slice(0, limit);
 }
 
-// history.json 里只保留交易日记录：非交易日（周末/法定节假日）数据不参与任何聚合与展示，
-// 既修掉「把周日当上个交易日」的误判，也保证 /daily 与 30 天柱图只出现交易日。
+// history.json 里只保留「两市同开」的可申购日：周末、A 股假期、美股休市日都不参与
+// 聚合与展示。美股休市日平台可能提前放出下一交易日的限额（2026-12-25 圣诞节 16:07
+// 抓到 8 家 115 元），原样留在 history.json 保真，但展示层不能把它算成当日可投额。
 function filterTradingDays(history: Record<string, DayPoint[]>): Record<string, DayPoint[]> {
+  const today = getToday();
   const out: Record<string, DayPoint[]> = {};
   for (const code in history) {
-    const kept = history[code].filter((d) => isTradingDay(d.date, HOLIDAYS));
+    const kept = history[code].filter((d) => d.date <= today && isBuyableDay(d.date));
     if (kept.length) out[code] = kept;
   }
   return out;
@@ -190,7 +189,7 @@ function latestDataDate(history: Record<string, DayPoint[]>, indexKey?: string):
   return max;
 }
 
-function assemble(today: string, indexKey: string = NDX): DailySnapshot {
+function assemble(today: string, indexKey: string = NDX, asOf?: string): DailySnapshot {
   const funds = fundEntries(indexKey);
   const history = readHistory();
   const meta = readJson<Record<string, { name: string }>>('fund-meta.json', {});
@@ -205,7 +204,7 @@ function assemble(today: string, indexKey: string = NDX): DailySnapshot {
   for (const f of funds) {
     for (const c of f.codes) {
       const code = c.code;
-      const hist = (history[code] || []).slice(-30);
+      const hist = (history[code] || []).filter((d) => !asOf || d.date <= asOf).slice(-30);
       const last = hist[hist.length - 1];
       const status = last ? last.status : 'UNKNOWN';
       const limit = last ? last.limit : null;
@@ -254,10 +253,10 @@ function assemble(today: string, indexKey: string = NDX): DailySnapshot {
 
   // snapDate 用「数据实际日期」而不是构建日：早上数据还没更新时构建，
   // 页面必须承认自己展示的是哪一天的数据——用构建日会让它谎称「今天」。
-  return { snapDate: latestDataDate(history, indexKey) ?? today, shares, monitoredCount: shares.length };
+  return { snapDate: asOf ?? latestDataDate(history, indexKey) ?? today, shares, monitoredCount: shares.length };
 }
 
-export function loadTodaySnapshot(indexKey: string = NDX): DailySnapshot {
+export function loadTodaySnapshot(indexKey: string = NDX, asOf?: string): DailySnapshot {
   const history = readHistory();
   // 「有没有真实数据」也要按指数判断：标普500 首日还没抓过时不该回退 mock，
   // 而应如实返回空快照（页面显示 0 家 + 过期提示），否则会渲染出编造的额度。
@@ -266,7 +265,7 @@ export function loadTodaySnapshot(indexKey: string = NDX): DailySnapshot {
   // mock 只是「本地首建也能 build」的兜底，内容是纳指标本——绝不能喂给标普500 页面，
   // 否则标普500 首日会渲染出 17 张纳指卡片（数字全是编的）。其他指数无数据就是空。
   const snap = hasRealData
-    ? assemble(getToday(), indexKey)
+    ? assemble(getToday(), indexKey, asOf)
     : indexKey === NDX
       ? buildSnapshot(getToday())
       : { snapDate: getToday(), shares: [], monitoredCount: 0 };
@@ -322,6 +321,49 @@ export interface DailySummary {
   count: number; // 人民币监控组数
 }
 
+/** 某个可申购日的代销口径聚合：全站唯一的「开门家数 / 可投总额」实现。
+ *  普通代销（agency）才计入；共用限额池 limitPool 只计一次；组内任一可买即开门。
+ *  entries 成对收集（status 与 limit 同条推进），避免索引错位漏算额度。 */
+function summarizeDate(
+  date: string,
+  funds: any[],
+  history: Record<string, DayPoint[]>,
+  overrides: Record<string, any>
+): DailySummary {
+  const byGroup = new Map<string, { currency: string; entries: { point: DayPoint; channel: string; pool: string | null }[] }>();
+  for (const f of funds) {
+    for (const c of f.codes) {
+      const entry = (history[c.code] || []).find((d) => d.date === date);
+      if (!entry) continue;
+      const key = `${f.company}|${f.baseName}|${f.currency}`;
+      const ov = overrides[c.code] || {};
+      const wrapped = {
+        point: entry,
+        channel: ov.channel ?? c.channel ?? 'agency',
+        pool: ov.limitPool ?? c.limitPool ?? null,
+      };
+      if (!byGroup.has(key)) byGroup.set(key, { currency: f.currency, entries: [] });
+      byGroup.get(key)!.entries.push(wrapped);
+    }
+  }
+  const cny = [...byGroup.values()].filter((g) => g.currency === 'CNY');
+  const buyable = (e: { point: DayPoint; channel: string }) =>
+    e.channel === 'agency' && (e.point.status === 'LIMITED' || e.point.status === 'OPEN');
+  const opened = cny.filter((g) => g.entries.some(buyable)).length;
+  const total = cny.reduce((a, g) => {
+    const pools = new Set<string>();
+    let subtotal = 0;
+    for (const e of g.entries) {
+      if (!buyable(e) || e.point.limit == null) continue;
+      if (e.pool && pools.has(e.pool)) continue;
+      if (e.pool) pools.add(e.pool);
+      subtotal += e.point.limit;
+    }
+    return a + subtotal;
+  }, 0);
+  return { date, label: prettyDateCST(date), opened, total, count: cny.length };
+}
+
 export function loadDailySummaries(n: number, indexKey: string = NDX): DailySummary[] {
   const funds = fundEntries(indexKey);
   const history = readHistory();
@@ -333,10 +375,12 @@ export function loadDailySummaries(n: number, indexKey: string = NDX): DailySumm
   // 同样只对纳指成立：其他指数没有 mock 标本，无数据就返回空数组（页面画不出趋势带）。
   if (!hasReal) {
     if (indexKey !== NDX) return [];
-    return lastNDates(n, getToday()).map((date) => summarizeSnapshot(buildSnapshot(date)));
+    return lastNDates(n, getToday())
+      .filter((date) => isBuyableDay(date))
+      .map((date) => summarizeSnapshot(buildSnapshot(date)));
   }
 
-  // 真实数据：从 history.json 按天聚合（只看本指数的代码）
+  // 真实数据：从 history.json 按天聚合（readHistory 已滤掉非可申购日，只看本指数代码）
   const dateSet = new Set<string>();
   for (const code in history) {
     if (!codes.has(code)) continue;
@@ -344,44 +388,7 @@ export function loadDailySummaries(n: number, indexKey: string = NDX): DailySumm
   }
   const allDates = [...dateSet].sort().reverse().slice(0, n); // 最近 n 天，降序
 
-  return allDates.map((date) => {
-    // entries 成对收集（status 与 limit 同条推进）：早先版本把两者分压两个数组，
-    // 组内「暂停（limit=null，不进 limits）排在限额份额之前」时索引错位，
-    // 会把限额份额的额度整条漏掉（2026-09-14~18 实测少 100 元）。
-    const byGroup = new Map<string, { currency: string; entries: { point: DayPoint; channel: string; pool: string | null }[] }>();
-    for (const f of funds) {
-      for (const c of f.codes) {
-        const entry = (history[c.code] || []).find((d) => d.date === date);
-        if (!entry) continue;
-        const key = `${f.company}|${f.baseName}|${f.currency}`;
-        const ov = overrides[c.code] || {};
-        const wrapped = {
-          point: entry,
-          channel: ov.channel ?? c.channel ?? 'agency',
-          pool: ov.limitPool ?? c.limitPool ?? null,
-        };
-        if (!byGroup.has(key)) byGroup.set(key, { currency: f.currency, entries: [] });
-        byGroup.get(key)!.entries.push(wrapped);
-      }
-    }
-    const groups = [...byGroup.values()];
-    const cny = groups.filter((g) => g.currency === 'CNY');
-    const buyable = (e: { point: DayPoint; channel: string }) =>
-      e.channel === 'agency' && (e.point.status === 'LIMITED' || e.point.status === 'OPEN');
-    const opened = cny.filter((g) => g.entries.some(buyable)).length;
-    const total = cny.reduce((a, g) => {
-      const pools = new Set<string>();
-      let subtotal = 0;
-      for (const e of g.entries) {
-        if (!buyable(e) || e.point.limit == null) continue;
-        if (e.pool && pools.has(e.pool)) continue;
-        if (e.pool) pools.add(e.pool);
-        subtotal += e.point.limit;
-      }
-      return a + subtotal;
-    }, 0);
-    return { date, label: prettyDateCST(date), opened, total, count: cny.length };
-  });
+  return allDates.map((date) => summarizeDate(date, funds, history, overrides));
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -770,43 +777,11 @@ function summarizeSnapshot(snap: DailySnapshot): DailySummary {
 // 口径与全站一致：按「公司+指数+币种」成组，组内任一可买即开门，人民币可买份额上限相加为总额。
 // ──────────────────────────────────────────────────────────────
 
-/** 聚合指定日期（含之前最近一条）的人民币开门数与可投总额。 */
+/** 聚合指定可申购日的人民币开门数与可投总额——与 loadDailySummaries 共用
+ *  同一份代销口径实现，杜绝「同页两个数字打架」（曾经一处 115、一处 125）。 */
 function aggregateForDate(date: string, indexKey: string = NDX): { opened: number; total: number; count: number } {
-  const funds = fundEntries(indexKey);
-  const history = readHistory();
-  // entries 成对收集：与 loadDailySummaries 同一修法——statuses/limits 分压两个数组时，
-  // 组内暂停份额（limit=null）排在限额份额之前会索引错位、漏算额度。
-  const byGroup = new Map<string, { currency: string; entries: DayPoint[] }>();
-  for (const f of funds) {
-    for (const c of f.codes) {
-      const arr = history[c.code] || [];
-      // 取 date 当天或之前最近的一条（YYYY-MM-DD 字符串比较即时间序）
-      let entry: DayPoint | null = null;
-      for (const d of arr) {
-        if (d.date <= date) {
-          if (!entry || d.date > entry.date) entry = d;
-        }
-      }
-      if (!entry) continue;
-      const key = `${f.company}|${f.baseName}|${f.currency}`;
-      if (!byGroup.has(key)) byGroup.set(key, { currency: f.currency, entries: [] });
-      byGroup.get(key)!.entries.push(entry);
-    }
-  }
-  const groups = [...byGroup.values()];
-  const cny = groups.filter((g) => g.currency === 'CNY');
-  const opened = cny.filter((g) =>
-    g.entries.some((e) => e.status === 'LIMITED' || e.status === 'OPEN')
-  ).length;
-  const total = cny.reduce(
-    (a, g) =>
-      a +
-      g.entries
-        .filter((e) => e.status === 'LIMITED' || e.status === 'OPEN')
-        .reduce((x, e) => x + (e.limit ?? 0), 0),
-    0
-  );
-  return { opened, total, count: cny.length };
+  const s = summarizeDate(date, fundEntries(indexKey), readHistory(), readJson<Record<string, any>>('direct-overrides.json', {}));
+  return { opened: s.opened, total: s.total, count: s.count };
 }
 
 export interface LastTradingDay {
@@ -861,57 +836,86 @@ export function loadFetchMeta(): FetchMeta {
 }
 
 /** 数据日期相对今天的措辞：「今日」/「上个交易日」/「10月19日 周一」。
- *  「昨天」不许用——昨天可能是周六，上一个有数据的交易日未必是昨天。 */
+ *  「昨天」不许用——昨天可能是周六，上一个可申购日未必是昨天。 */
 export function dataDateLabel(dataDate: string, today = getToday()): string {
   if (dataDate === today) return '今日';
-  const prev = prevTradingDay(today, HOLIDAYS);
-  if (prev && dataDate === prev) return '上个交易日';
+  for (let i = 1; i <= 30; i++) {
+    const cand = shiftDate(today, -i);
+    if (isBuyableDay(cand)) {
+      if (dataDate === cand) return '上个交易日';
+      break;
+    }
+  }
   return prettyDateCST(dataDate);
 }
 
-/** 窗口内每一天的交易日标记，1=交易日 0=休市。给客户端判断「今天该不该有新数据」、
- *  「数据日是不是上个交易日」用。窗口含过去 10 天（要往前找上一个交易日）+ 未来 30 天。
+/** 窗口内每一天的可申购标记，1=两市同开 0=休市（含美股休市）。给客户端判断
+ *  「今天该不该有新数据」用。窗口含过去 10 天 + 未来 30 天；
  *  页面超过窗口没重建时查不到今天 → 客户端按「数据过期」提示。 */
 export function tradingWindowMap(pastDays = 10, futureDays = 30): Record<string, 0 | 1> {
   const today = getToday();
   const out: Record<string, 0 | 1> = {};
   for (let i = -pastDays; i < futureDays; i++) {
     const d = shiftDate(today, i);
-    out[d] = isTradingDay(d, HOLIDAYS) ? 1 : 0;
+    out[d] = isBuyableDay(d) ? 1 : 0;
   }
   return out;
 }
 
 export interface TradingContext {
   today: string;
+  /** 双市场四态 */
+  state: DayState;
   isTrading: boolean;
+  /** 休市时的首屏大字（写明休市与原因）；可申购日为空串 */
+  headline: string;
+  /** 休市原因（如「周末」「美国·圣诞节」）；可申购日为 null */
+  todayReason: string | null;
+  /** 美股休市等场景的补充解释 */
+  closedNote: string | null;
+  /** 今天买不了时，日历上往后第一个可申购日 */
+  nextTrading: string | null;
   lastTrading: LastTradingDay | null;
-  /** 页面展示的数据日期（history 最新交易日） */
+  /** 页面展示的数据日期（history 最近可申购日） */
   dataDate: string;
   /** 数据日期相对今天的措辞：今日 / 上个交易日 / 具体日期 */
   dataLabel: string;
   /** 抓取时刻 HH:MM，无 fetch-meta.json 时为 null */
   updatedTime: string | null;
-  /** 今天是交易日、但数据不是今天（早上还没抓 / 抓取失败 / 页面隔夜未重建） */
+  /** 今天是可申购日、但数据不是今天（早上还没抓 / 抓取失败 / 页面隔夜未重建） */
   isStale: boolean;
 }
 
-/** 首页首屏所需的交易日上下文：今天是否交易日、（若休市）最近交易日快照、数据新鲜度。 */
+/** 首页首屏所需的交易日上下文：今天能否申购、休市原因、最近可申购交易日快照、新鲜度。 */
 export function getTradingContext(dataDate?: string, indexKey: string = NDX): TradingContext {
   const today = getToday();
-  const isTrading = isTradingDay(today, HOLIDAYS);
+  const info = dayInfo(today);
+  const isTrading = info.state === 'TRADING';
   const dd = dataDate ?? latestDataDate(readHistory(), indexKey) ?? today;
+  const meta = loadFetchMeta();
   const base = {
     today,
+    state: info.state,
     isTrading,
+    headline: headlineForDay(info),
+    todayReason: isTrading ? null : offReason(info) || null,
+    closedNote: closedNoteFor(info),
+    nextTrading: isTrading ? null : buyOutlook(today).nextTradable?.date ?? null,
     dataDate: dd,
     dataLabel: dataDateLabel(dd, today),
-    updatedTime: loadFetchMeta().time,
+    // 抓取时刻必须属于所展示的那个数据日：12-25 圣诞休市日预放额度被记在 16:07，
+    // 不能拿它当 12-23 数据的抓取时刻。
+    updatedTime: meta.date === dd ? meta.time : null,
     isStale: isTrading && dd !== today,
   };
   if (isTrading) return { ...base, lastTrading: null };
-  // 休市时「最近交易日」用数据里最新的那一天，不用日历推算——推算出来的那天可能
-  // 根本没抓到数据（抓取失败/长假），aggregate 会返回 0 家开门，比不给数字更误导。
-  const agg = aggregateForDate(dd, indexKey);
-  return { ...base, lastTrading: { date: dd, ...agg } };
+  // 「最近可申购交易日」= 最近一个两市同开、且确实有代销额度放出的日子。
+  // 不能只取「有数据的最后一天」：12-24 两市虽开、基金却全部暂停（0 家），
+  // 拿它当「最近可申购日」会给出「0 家开门」这种既对又没用的答案；
+  // 真正最近能下单的是 12-23（8 家 / 115 元）。全部为 0 时才退回最近有数据日。
+  const summaries = loadDailySummaries(90, indexKey);
+  const latest = summaries.find((s) => s.opened > 0) ?? summaries[0];
+  if (!latest) return { ...base, lastTrading: null };
+  const agg = aggregateForDate(latest.date, indexKey);
+  return { ...base, lastTrading: { date: latest.date, ...agg } };
 }

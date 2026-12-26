@@ -292,6 +292,34 @@ seedSubs();
     restore();
   }
 }
+
+// 休市日照常发送（用户订阅的是「每天能不能买」），但必须写清休市与原因，
+// 绝不能把最近交易日额度说成「今日可投」。
+for (const [label, cal, expect] of [
+  ['周末两市休市', { s: 'BOTH_CLOSED', cr: '周末', ur: '周末' }, '今日休市（周末）'],
+  ['圣诞节美股休市', { s: 'US_CLOSED', cr: '正常交易', ur: '圣诞节', uh: '圣诞节' }, '今晚美股休市（圣诞节）'],
+]) {
+  reset();
+  seedSubs();
+  fetchImpl = (u) => {
+    if (String(u).includes('message/subscribe/send')) return jsonResp({ errcode: 0, errmsg: 'ok' });
+    if (String(u).includes('ndx-bundle.json')) {
+      return jsonResp(Object.assign({}, BUNDLE, { snapDate: '2026-12-23', calendar: { '2026-12-22': cal } }));
+    }
+    return jsonResp({ access_token: 'ACCESS_TOKEN_SECRET' });
+  };
+  const restore = setNow(CST_0820);
+  try {
+    const r = await push.onRequestPost({ request: makeFetch('', { nonce: EO_NONCE }), env: ENV });
+    const j = await r.json();
+    const sends = fetchCalls.filter((c) => String(c[0]).includes('message/subscribe/send'));
+    const body = JSON.parse(sends[0][1].body);
+    check(`${label} 推送不跳过、仍扣额度`, r.status === 200 && j.total === 2 && j.sent === 2 && j.failed === 0 && j.skipped === 1, JSON.stringify(j));
+    check(`${label} 写清休市与原因、不写「今日可投」`, body.data.thing5.value.includes(expect) && !body.data.thing5.value.includes('今日可投') && body.data.thing5.value.length <= 20, JSON.stringify(body.data));
+  } finally {
+    restore();
+  }
+}
 reset();
 seedSubs();
 fetchImpl = (u) => {

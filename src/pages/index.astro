@@ -1,14 +1,19 @@
 ---
 // 根路径 = 入口。真正的看板在 /ndx100/，这里只跳一次。
-// 取一个今日数字写进 OG，纯粹是为了「贴根域名出去时不至于是一张白卡」。
+// 取最近可申购交易日的数字写进 OG，纯粹是为了「贴根域名出去时不至于是一张白卡」。
+// 休市日必须写清休市与原因，不能把最近交易日的数据说成「今天」。
 import JumpPage from '../components/JumpPage.astro';
-import { NDX, indexMeta, loadDailySummaries } from '../data/loader';
+import { NDX, indexMeta, loadDailySummaries, getTradingContext } from '../data/loader';
 
 const meta = indexMeta(NDX);
-const t = loadDailySummaries(1, NDX)[0];
-const description = t
-  ? `${meta.label}：今天 ${t.opened} 家开门，${t.total.toLocaleString('zh-CN')} 元可投。`
-  : `${meta.label}场外 QDII 申购额度看板。`;
+const summaries = loadDailySummaries(90, NDX);
+const t = summaries.find((s) => s.opened > 0) ?? summaries[0];
+const ctx = getTradingContext(t?.date, NDX);
+const description = !t
+  ? `${meta.label}场外 QDII 申购额度看板。`
+  : ctx.isTrading
+    ? `${meta.label}：今天 ${t.opened} 家开门，代销平台 ${t.total.toLocaleString('zh-CN')} 元可投。`
+    : `${meta.label}：${ctx.headline}。最近可申购交易日（${t.date}）${t.opened} 家开门，代销平台 ${t.total.toLocaleString('zh-CN')} 元可投。`;
 ---
 
 <JumpPage to="/ndx100/" title={meta.brand} description={description} linkText="纳指100 看板" />

@@ -76,6 +76,26 @@ function pushText(s) {
   return `${s.headline}。${s.summaryDelta || ''}`.trim();
 }
 
+/** 今天休市吗、为什么。与 src/data/trading-days.ts 的 headlineForDay 逐字一致。
+ *  休市日照常推送（用户已用额度订阅「每天告诉我能不能买」），但必须写清休市与原因，
+ *  绝不能拿最近交易日的额度冒充「今日可投」。 */
+function closedInfo(bundle, date) {
+  const cal = bundle && bundle.calendar && bundle.calendar[date];
+  if (!cal || !cal.s || cal.s === 'TRADING') return null;
+  if (cal.s === 'US_CLOSED') {
+    const headline = `今晚美股休市（${cal.uh || cal.ur || '假日'}）`;
+    return { headline, quotaText: `${headline}，今日不开放申购` };
+  }
+  if (cal.s === 'UNKNOWN') {
+    return { headline: '日历数据缺失（不猜今天开不开）', quotaText: '日历数据缺失，今日不确定' };
+  }
+  const reason = cal.s === 'BOTH_CLOSED'
+    ? (cal.cr === cal.ur ? cal.cr : `${cal.cr}；美股${cal.ur}`)
+    : cal.cr;
+  const headline = `今日休市（${reason}）`;
+  return { headline, quotaText: `${headline}，今日不开放申购` };
+}
+
 /** 从静态站 bundle 拼一条推送正文（沿用云函数 notify 的口径） */
 async function readSummary() {
   const res = await fetch(BUNDLE_URL, {
@@ -85,14 +105,30 @@ async function readSummary() {
   const bundle = await res.json();
   const summaries = bundle && bundle.summaries || {};
   const keys = Object.keys(summaries);
+  const closed = closedInfo(bundle, cstDate());
   if (!keys.length && bundle && bundle.summary) {
-    return { headline: bundle.summary.headline, text: pushText(bundle.summary), quotaText: bundle.summary.headline };
+    const s = bundle.summary;
+    return {
+      headline: closed ? closed.headline : s.headline,
+      text: closed ? `${closed.quotaText}。最近可申购交易日 ${bundle.snapDate || ''} 数据见小程序。` : pushText(s),
+      quotaText: closed ? closed.quotaText : s.headline,
+    };
   }
   if (!keys.length) return null;
   const parts = keys.map((k) => summaries[k]);
+  const labelOf = (k) => (String(k).includes('标普') || String(k).toLowerCase().includes('sp') ? '标普' : '纳指');
+  if (closed) {
+    return {
+      headline: closed.headline,
+      text: `${closed.quotaText}。最近可申购交易日（${bundle.snapDate || ''}）${parts.map((s, i) => `${labelOf(keys[i])}${Number.isFinite(s.total) ? s.total + '元' : '见小程序'}`).join('；')}。`,
+      quotaText: closed.quotaText,
+      updatedLabel: parts[0].updatedLabel,
+      closed: true,
+    };
+  }
   // 模板名「额度重置公告提醒」不可改，正文必须自己交代语义；20 字内优先保留金额。
   const quotaText = parts.every((s) => Number.isFinite(s.total))
-    ? `今日可投：${parts.map((s, i) => `${String(keys[i]).includes('标普') || String(keys[i]).toLowerCase().includes('sp') ? '标普' : '纳指'}${s.total}元`).join('；')}`
+    ? `今日可投：${parts.map((s, i) => `${labelOf(keys[i])}${s.total}元`).join('；')}`
     : parts.map((s) => s.headline).join('；');
   return {
     headline: parts[0].headline,

@@ -18,7 +18,7 @@
  *
  * 口径全部沿用网页版（src/data/loader.ts、src/data/trading-days.ts）：
  *   - 分组：company + baseName + currency
- *   - 只保留交易日（周末 + A 股法定休市）
+ *   - 只保留「两市同开」的可申购日（周末 / A 股休市 / 美股休市都不算）
  *   - 日历四态：TRADING / US_CLOSED / CN_CLOSED / BOTH_CLOSED / UNKNOWN
  * 改口径时两处一起改。
  *
@@ -155,6 +155,33 @@ function dayInfo(date) {
   };
 }
 
+/** 与 src/data/trading-days.ts 的 headlineForDay / offReason / closedNote 逐字一致 */
+function headlineOf(info) {
+  if (info.state === 'TRADING') return '';
+  if (info.state === 'US_CLOSED') return `今晚美股休市（${info.usHoliday || info.usReason}）`;
+  if (info.state === 'UNKNOWN') return '日历数据缺失（不猜今天开不开）';
+  const reason =
+    info.state === 'BOTH_CLOSED'
+      ? info.cnReason === info.usReason
+        ? info.cnReason
+        : `${info.cnReason}；美股${info.usReason}`
+      : info.cnReason;
+  return `今日休市（${reason}）`;
+}
+
+function offReasonOf(info) {
+  if (info.state === 'US_CLOSED') return info.usHoliday ? `美国·${info.usHoliday}` : '美股休市';
+  if (info.state === 'CN_CLOSED' || info.state === 'BOTH_CLOSED') return info.cnReason;
+  if (info.state === 'UNKNOWN') return '日历未覆盖';
+  return '';
+}
+
+function closedNoteOf(info) {
+  if (info.state === 'US_CLOSED') return 'QDII 按境外收盘估值，今日申购普遍暂停，净值顺延至下一交易日。';
+  if (info.state === 'UNKNOWN') return '日历覆盖不足，无法确定今天是否可申购。';
+  return '';
+}
+
 /* ── 组装 ───────────────────────────────────────────────────── */
 
 function build() {
@@ -171,41 +198,54 @@ function build() {
   const feeCodes = readJson('fund-fees.json', { codes: {} }).codes || {};
   const trackingCodes = readJson('fund-tracking.json', { codes: {} }).codes || {};
 
-  // 只保留交易日（与 loader.filterTradingDays 同规则）
+  // 只保留两市同开的可申购日（与 loader.filterTradingDays 同规则）
   const tradingHistory = {};
   for (const code of Object.keys(history)) {
-    const kept = history[code].filter((d) => {
-      const dow = dowOf(d.date);
-      if (dow === 0 || dow === 6) return false;
-      return !CN_HOLIDAYS.has(d.date);
-    });
+    const kept = history[code].filter((d) => dayInfo(d.date).state === 'TRADING');
     if (kept.length) tradingHistory[code] = kept;
   }
 
-  // 数据日 = history 里出现的最大日期
-  let snapDate = null;
-  for (const code of Object.keys(tradingHistory)) {
-    for (const d of tradingHistory[code]) {
-      if (!snapDate || d.date > snapDate) snapDate = d.date;
-    }
-  }
-  if (!snapDate) snapDate = todayCST();
+  // 可申购日全集（两市同开 + 有数据）
+  const tradeDates = [...new Set(Object.values(tradingHistory).flat().map((d) => d.date))].sort();
 
-  // 对比基准日：任一份额的前一天（与 loader.arr_prevDate 同规则）
-  let prevDate = null;
-  for (const code of Object.keys(tradingHistory)) {
-    const arr = tradingHistory[code];
-    if (arr && arr.length >= 2) {
-      prevDate = arr[arr.length - 2].date;
-      break;
+  // 某日普通代销口径开门组数（与 buildSummary 同口径）
+  function openedOn(date) {
+    const byGroup = new Map();
+    for (const f of funds) {
+      for (const c of f.codes) {
+        const e = (tradingHistory[c.code] || []).find((d) => d.date === date);
+        if (!e) continue;
+        const ov = overrides[c.code] || {};
+        const ch = ov.channel ?? c.channel ?? 'agency';
+        const key = `${f.company}|${f.baseName}|${f.currency}`;
+        if (!byGroup.has(key)) byGroup.set(key, []);
+        byGroup.get(key).push({ e, ch });
+      }
     }
+    let opened = 0;
+    for (const [key, es] of byGroup) {
+      if (!key.endsWith('CNY')) continue;
+      if (es.some((x) => x.ch === 'agency' && (x.e.status === 'LIMITED' || x.e.status === 'OPEN'))) opened++;
+    }
+    return opened;
   }
+
+  // 数据日 = 最近一个「两市同开且确实有代销额度」的日子。
+  // 不能只取最后一天：12-24 两市开但全部暂停（0 家），拿它当「最近可申购日」
+  // 会让首页大字说 8 家开门而主表全是大横杠。全部为 0 时才退回最近有数据日。
+  let snapDate = null;
+  for (let i = tradeDates.length - 1; i >= 0; i--) {
+    if (openedOn(tradeDates[i]) > 0) { snapDate = tradeDates[i]; break; }
+  }
+  if (!snapDate) snapDate = tradeDates[tradeDates.length - 1] || todayCST();
+  const snapIdx = tradeDates.indexOf(snapDate);
+  const prevDate = snapIdx > 0 ? tradeDates[snapIdx - 1] : null;
 
   const shares = [];
   for (const f of funds) {
     for (const c of f.codes) {
       const code = c.code;
-      const hist = (tradingHistory[code] || []).slice(-30);
+      const hist = (tradingHistory[code] || []).filter((d) => d.date <= snapDate).slice(-30);
       const last = hist[hist.length - 1];
       const status = last ? last.status : 'UNKNOWN';
       const limit = last ? last.limit : null;
@@ -274,7 +314,10 @@ function build() {
     };
   }
 
-  const time = fetchMeta && fetchMeta.fetchedAt ? String(fetchMeta.fetchedAt).match(/T(\d{2}:\d{2})/)?.[1] || null : null;
+  // 抓取时刻必须属于所展示的数据日：不能用休市日那次错误抓取的 16:07
+  const time = fetchMeta && fetchMeta.fetchedAt && fetchMeta.date === snapDate
+    ? String(fetchMeta.fetchedAt).match(/T(\d{2}:\d{2})/)?.[1] || null
+    : null;
 
   // 摘要：给云函数「每日推送」用——它不需要整个 bundle，只要能填进模板的那句话。
   // 这里算一遍首屏口径（与 miniprogram/utils/store.js 的 assemble 独立实现，
@@ -292,7 +335,7 @@ function build() {
     generatedAt: fetchMeta?.fetchedAt || new Date().toISOString(),
     snapDate,
     prevDate,
-    fetch: { time, slot: fetchMeta?.slot || null },
+    fetch: { time, slot: time ? fetchMeta?.slot || null : null },
     summary,
     summaries,
     shares,
@@ -368,12 +411,16 @@ function buildSummary({ shares, prevDate, snapDate, fetchMeta, time }) {
   const verdict = parts.length ? parts.join('，') : '没有变化';
 
   const today = todayCST();
-  const co = cnOpen(today);
-  const trading = co === null ? false : co;
+  const info = dayInfo(today);
+  const trading = info.state === 'TRADING';
 
+  const mdOf = (d) => `${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}日`;
+  const stale = trading && snapDate !== today;
   let headline;
-  if (!trading) {
-    headline = '今日休市（非交易日）';
+  if (stale) {
+    headline = `今日数据尚未更新（展示 ${mdOf(snapDate)} 快照）`;
+  } else if (!trading) {
+    headline = headlineOf(info);
   } else if (opened === 0) {
     headline = `今天 ${cny.length} 家全部暂停`;
   } else if (opened === cny.length) {
@@ -382,12 +429,19 @@ function buildSummary({ shares, prevDate, snapDate, fetchMeta, time }) {
     headline = `今天 ${opened} 家开门，代销平台 ${total.toLocaleString('zh-CN')}元可投`;
   }
 
-  const summaryDelta = trading && prevDate ? `较上个交易日（${prevDate}）${verdict}。` : '';
+  const summaryDelta = trading
+    ? prevDate ? `${stale ? `较 ${mdOf(prevDate)}` : `较上个交易日（${prevDate}）`}${verdict}。` : ''
+    : snapDate
+      ? `最近可申购交易日（${snapDate}）${opened} 家开门 · 代销平台 ${total.toLocaleString('zh-CN')} 元可投。`
+      : '';
   const updatedLabel = snapDate === today ? '今日' : `${Number(snapDate.slice(5, 7))}月${Number(snapDate.slice(8, 10))}日`;
 
   return {
     headline,
     summaryDelta,
+    state: info.state,
+    todayReason: trading ? null : offReasonOf(info) || null,
+    closedNote: closedNoteOf(info) || null,
     updatedLabel,
     updatedTime: time,
     opened,

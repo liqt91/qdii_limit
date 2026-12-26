@@ -15,14 +15,15 @@
   </view>
 
   <block wx:else>
-    <!-- 首屏：结论句。永远以「今天」开头，数据是哪天的交给下一行交代。 -->
+    <!-- 首屏：结论句。可申购日以「今天」开头，休市日写明休市与原因；数据是哪天的交给下一行交代。 -->
     <view class="masthead">
       <view class="mast-lead">
         <text wx:for="{{headlineParts}}" wx:key="index" class="{{item.num ? 'num' : ''}}">{{item.t}}</text>
       </view>
+      <view wx:if="{{closedNote}}" class="mast-summary">{{closedNote}}</view>
       <view wx:if="{{summaryDelta}}" class="mast-summary">{{summaryDelta}}</view>
       <view wx:if="{{isStale}}" class="stale-hint">
-        今日数据尚未更新，当前展示 {{snapDateMd}} 的数据。
+        {{staleText}}
       </view>
       <view class="src-note">{{updatedLabel}}<text wx:if="{{updatedTime}}">{{updatedTime}}</text> 更新 · 数据来源：{{sourceLabel}}<text wx:if="{{sourceReason}}">（{{sourceReason}}）</text></view>
     </view>

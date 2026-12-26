@@ -98,6 +98,49 @@ export function prevTradingDay(date, holidays) {
   return null;
 }
 
+// ── 双市场四态（与 src/data/trading-days.ts 同规则）──────────────────────
+// isTradingDay 只判 A 股，供历史导入保留原始记录；抓取门禁与「能不能买」必须走
+// isBuyableDay：QDII 要沪、纽两地同时开门，美股假日虽有营业日但没有可申购额度。
+const CN_COVERAGE = readJson('calendars/cn-coverage.json', { years: {} });
+const CN_NAMES = readJson('calendars/cn-holiday-names.json', { years: {} });
+const CN_HOLIDAY_NAME = new Map();
+for (const spans of Object.values(CN_NAMES.years || {})) {
+  for (const span of spans) {
+    for (let d = span.from; d <= span.to; d = shiftDate(d, 1)) CN_HOLIDAY_NAME.set(d, span.name);
+  }
+}
+const US_CAL = readJson('calendars/us-nasdaq.json', { coveredFrom: '', coveredTo: '', closed: [], days: [] });
+const US_DAYS = new Set(US_CAL.days || []);
+const US_CLOSED = new Map((US_CAL.closed || []).map((h) => [h.date, h]));
+
+/** 双市场四态判定，字段与 src/data/trading-days.ts 的 dayInfo 对齐。 */
+export function dayInfo(date, holidays = loadHolidays()) {
+  const dow = dowOf(date);
+  const usHol = US_CLOSED.get(date) || null;
+  const co = CN_COVERAGE.years && CN_COVERAGE.years[date.slice(0, 4)]
+    ? (dow === 0 || dow === 6 ? false : !holidays.has(date))
+    : null;
+  const uo = !US_CAL.coveredFrom || date < US_CAL.coveredFrom || date > US_CAL.coveredTo
+    ? null
+    : US_DAYS.has(date);
+  let state;
+  if (co === null || uo === null) state = 'UNKNOWN';
+  else if (co && uo) state = 'TRADING';
+  else if (co && !uo) state = 'US_CLOSED';
+  else if (!co && uo) state = 'CN_CLOSED';
+  else state = 'BOTH_CLOSED';
+  const weekend = dow === 0 || dow === 6;
+  const cnName = CN_HOLIDAY_NAME.get(date) || null;
+  const cnReason = co === null ? '日历未覆盖' : co ? '正常交易' : cnName ? `${cnName}假期` : weekend ? '周末' : '法定假日';
+  const usReason = uo === null ? '日历未覆盖' : uo ? '正常交易' : usHol ? usHol.nameZh : weekend ? '周末' : '假日';
+  return { date, state, cnOpen: co, usOpen: uo, usHoliday: usHol ? usHol.nameZh : null, cnReason, usReason, weekend };
+}
+
+/** 这一天 QDII 能不能申购（两市同开）。 */
+export function isBuyableDay(date, holidays = loadHolidays()) {
+  return dayInfo(date, holidays).state === 'TRADING';
+}
+
 // 普通人民币代销的当日聚合：按「公司 + 基金名」成组，组内任一普通代销份额可买即算开门。
 // 直销 / 指定代销 / 投顾额度另列，不进普通代销总额；公告明确合并计算的 limitPool 只计一次。
 // ★ 必须传 indexKey：两个指数的份额混算会得出「24 家开门」这种既不是纳指也不是标普的数。

@@ -30,7 +30,9 @@ interface Props {
 const { indexKey = NDX } = Astro.props;
 const meta = indexMeta(indexKey);
 
-const snap = loadTodaySnapshot(indexKey);
+const ctx0 = getTradingContext(undefined, indexKey);
+// 休市日主表展示「最近可申购交易日」的真实快照；可申购日展示今天。
+const snap = loadTodaySnapshot(indexKey, ctx0.isTrading ? undefined : ctx0.lastTrading?.date);
 const changes = loadDailyChanges(indexKey);
 const ctx = getTradingContext(snap.snapDate, indexKey);
 
@@ -124,6 +126,9 @@ const fmtSide = (s: PurchaseStatus, limit: number | null) =>
 const mdLabel = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}日`;
 const updatedLabel = ctx.dataLabel === '今日' ? '今日' : mdLabel(ctx.dataDate);
 const staleText = `今日数据尚未更新，当前展示 ${mdLabel(ctx.dataDate)} 的数据。`;
+// 可申购日数据还没抓到时，大字也不能拿旧数据说「今天 17 家全部暂停」——
+// 那是把「没更新」说成「今天都买不了」，比直说待更新更误导。
+const staleHeadline = ctx.isStale ? `今日数据尚未更新（展示 ${mdLabel(ctx.dataDate)} 快照）` : null;
 // 交易日窗口表（过去 10 天 + 未来 30 天）：客户端据此判断「今天该不该有新数据」、
 // 「数据日是不是上个交易日」——靠日期间隔猜会在长假上出错
 const tradingMap = tradingWindowMap(10, 30);
@@ -145,13 +150,14 @@ const trendFloors = indexKey === SP500 ? { opened: 1, total: 30 } : { opened: 3,
 // 说成「都暂停了」，比不说更糟。
 const noData = cny.length === 0;
 
-// 分享卡片用的描述：写成今天具体的数字，而不是一句通用介绍。
-// 「今天 7 家开门，135 元可投」比「每天告诉你能不能买」更能让人点进来。
+// 分享卡片用的描述：交易日写具体数字，休市日写清休市与原因，再附最近可申购交易日快照。
 const ogDescription = noData
   ? `${meta.label}场外 QDII 申购额度看板：数据待更新。`
   : ctx.isTrading
-    ? `今天 ${openedCny} 家开门，代销平台 ${totalAgency.toLocaleString('zh-CN')} 元可投。${verdictText}。数据更新于${ctx.updatedTime ? `今日 ${ctx.updatedTime}` : '今日'}。`
-    : `今日休市。最近交易日 ${ctx.lastTrading?.opened ?? 0} 家开门、代销平台 ${ctx.lastTrading?.total ?? 0} 元可投。`;
+    ? staleHeadline
+      ? `${meta.label}：${staleHeadline}。${verdictText}。`
+      : `今天 ${openedCny} 家开门，代销平台 ${totalAgency.toLocaleString('zh-CN')} 元可投。${verdictText}。数据更新于${updatedLabel}${ctx.updatedTime ? ` ${ctx.updatedTime}` : ''}。`
+    : `${ctx.headline}。${ctx.closedNote ? `${ctx.closedNote}` : ''}最近可申购交易日 ${ctx.lastTrading?.date ?? ''} ${ctx.lastTrading?.opened ?? 0} 家开门、代销平台 ${ctx.lastTrading?.total ?? 0} 元可投。`;
 
 // meta description 带上主题词（og:description 保持原分享文案）：
 // 「纳指100 QDII 场外申购额度」才是用户实际搜索的词，光写「今天 8 家开门」谁也搜不到。
@@ -199,6 +205,8 @@ const jsonLd = {
       {
         noData ? (
           <>今天还没有{meta.short}的数据</>
+        ) : staleHeadline ? (
+          <>{staleHeadline}</>
         ) : ctx.isTrading ? (
           stoppedCny === cny.length ? (
             <>今天 <span class="num">{cny.length}</span> 家全部暂停</>
@@ -208,7 +216,7 @@ const jsonLd = {
             <>今天 <span class="num">{openedCny}</span> 家开门，代销平台<span class="num">{totalAgency.toLocaleString('zh-CN')}</span>元可投</>
           )
         ) : (
-          <>今日休市（非交易日）</>
+          <>{ctx.headline || '今日休市（非交易日）'}</>
         )
       }
     </h1>
@@ -220,14 +228,17 @@ const jsonLd = {
             /* data-delta：数据过期时脚本会把「较上个交易日（10-19）」换成「较 10月19日」。
                过期那天「上个交易日」指的是今天的前一个交易日，和这里的比较基准不是同一天。
                整句写在一行：textContent 里不要留换行空白，脚本按句首匹配。 */
-            <span class="mast-sum-item" data-delta data-prev={changes.prevDate}>较上个交易日（{changes.prevDate}）{verdictText}。</span>
+            <span class="mast-sum-item" data-delta data-prev={changes.prevDate}>{ctx.isStale ? `较 ${mdLabel(changes.prevDate)}` : `较上个交易日（${changes.prevDate}）`}{verdictText}。</span>
           )
         ) : !ctx.isTrading ? (
-          ctx.lastTrading?.date && (
-            <span class="mast-sum-item">
-              最近交易日（{ctx.lastTrading.date}）{ctx.lastTrading.opened} 家开门 · 代销平台<span class="tnum">{ctx.lastTrading.total}</span>元可投。
-            </span>
-          )
+          <>
+            {ctx.closedNote && <span class="mast-sum-item" data-closed-note>{ctx.closedNote}</span>}
+            {ctx.lastTrading?.date && (
+              <span class="mast-sum-item">
+                最近可申购交易日（{ctx.lastTrading.date}）{ctx.lastTrading.opened} 家开门 · 代销平台<span class="tnum">{ctx.lastTrading.total}</span>元可投。
+              </span>
+            )}
+          </>
         ) : null
       }
       {commonStopReason && (
@@ -304,7 +315,7 @@ const jsonLd = {
 
   <SectionHead
     index={idxMain}
-    title={ctx.isTrading ? '今天能买多少' : `最近交易日额度（${ctx.lastTrading?.date ?? ''}）`}
+    title={ctx.isTrading ? '今天能买多少' : `最近可申购交易日额度（${ctx.lastTrading?.date ?? ''}）`}
   >
     {/* 图例就是那把尺，四档颜色连读，读者拿它去对格子，不必换算任何数值。
         它同时管下面两个组（人民币 / 美元），所以留在节标题上，不下放到组里。
@@ -391,7 +402,7 @@ const jsonLd = {
       // 一天三抓（08:07 / 12:07 / 16:07）。数据是今天的、但抓取时刻还停在上一个时点，
       // 而现在已经过了下一跳该跑的时刻 → 那一跳没跑到。这时「今天能买多少」其实是旧值，
       // 不说明白就是误导：有人会拿着清晨的额度去下单。
-      if (today === dataDate && fetchedTime) {
+      if (today === dataDate && tradingMap[today] === 1 && fetchedTime) {
         var lagText = '';
         if (fetchedTime < '12:07' && nowHM >= '12:40') {
           lagText = '今日午间数据尚未更新，当前是今晨 ' + fetchedTime + ' 的结果。';
