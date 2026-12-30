@@ -1,6 +1,6 @@
 {
   "date": "2026-12-30",
-  "fetchedAt": "2026-12-30T12:07:18+08:00",
+  "fetchedAt": "2026-12-30T16:07:31+08:00",
   "slot": "close",
   "runs": [
     {
@@ -23,19 +23,42 @@
     },
     {
       "slot": "close",
-      "at": "2026-12-30T12:07:18+08:00",
-      "time": "12:07",
-      "opened": 8,
-      "total": 115,
+      "at": "2026-12-30T16:07:31+08:00",
+      "time": "16:07",
+      "opened": 7,
+      "total": 95,
       "families": 17,
-      "changed": null,
+      "changed": [
+        {
+          "code": "019736",
+          "from": {
+            "status": "LIMITED",
+            "limit": 10
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        },
+        {
+          "code": "019737",
+          "from": {
+            "status": "LIMITED",
+            "limit": 10
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        }
+      ],
       "byIndex": {
         "标普500": {
           "opened": 1,
           "total": 100,
           "families": 7,
           "degraded": false,
-          "changed": null
+          "changed": []
         }
       }
     }
@@ -47,32 +70,78 @@
     "mismatch": [],
     "recovered": [],
     "gaps": {
-      "scoped": 73,
+      "scoped": 74,
       "known": 70,
       "excludedExchange": 3,
-      "missing": []
+      "missing": [
+        {
+          "code": "033391",
+          "name": "大成纳斯达克100ETF联接(QDII)T",
+          "status": "UNKNOWN",
+          "limit": null,
+          "type": ""
+        }
+      ]
     },
     "warnings": [],
     "gapsByIndex": {
       "纳斯达克100": {
-        "scoped": 73,
+        "scoped": 74,
         "known": 70,
         "excludedExchange": 3,
-        "missing": []
+        "missing": [
+          {
+            "code": "033391",
+            "name": "大成纳斯达克100ETF联接(QDII)T",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
+          }
+        ]
       },
       "标普500": {
-        "scoped": 31,
+        "scoped": 32,
         "known": 27,
         "excludedExchange": 4,
-        "missing": []
+        "missing": [
+          {
+            "code": "033396",
+            "name": "大成标普500等权重指数(QDII)T人民币",
+            "status": "UNKNOWN",
+            "limit": null,
+            "type": ""
+          }
+        ]
       }
     }
   },
   "ms": {
     "available": true,
     "checked": 95,
-    "agree": 78,
+    "agree": 76,
     "mismatch": [
+      {
+        "code": "019736",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
+      {
+        "code": "019737",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
       {
         "code": "031065",
         "page": {
@@ -159,28 +228,6 @@
         "ms": {
           "status": "LIMITED",
           "limit": 100
-        }
-      },
-      {
-        "code": "030178",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 0
-        }
-      },
-      {
-        "code": "021778",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 200
         }
       }
     ]

@@ -1864,8 +1864,8 @@
     },
     {
       "date": "2026-12-30",
-      "status": "LIMITED",
-      "limit": 10
+      "status": "STOPPED",
+      "limit": null
     }
   ],
   "000834": [
@@ -2797,8 +2797,8 @@
     },
     {
       "date": "2026-12-30",
-      "status": "LIMITED",
-      "limit": 10
+      "status": "STOPPED",
+      "limit": null
     }
   ],
   "008971": [
