@@ -2169,7 +2169,7 @@
     {
       "date": "2026-12-31",
       "status": "LIMITED",
-      "limit": 5
+      "limit": 2
     }
   ],
   "000055": [
@@ -3099,7 +3099,7 @@
     {
       "date": "2026-12-31",
       "status": "LIMITED",
-      "limit": 5
+      "limit": 2
     }
   ],
   "012752": [
@@ -18188,8 +18188,8 @@
     },
     {
       "date": "2026-12-31",
-      "status": "LIMITED",
-      "limit": 5
+      "status": "STOPPED",
+      "limit": null
     }
   ],
   "024237": [
@@ -21206,7 +21206,7 @@
     {
       "date": "2026-12-31",
       "status": "LIMITED",
-      "limit": 50
+      "limit": 10
     }
   ],
   "008401": [
@@ -21508,7 +21508,7 @@
     {
       "date": "2026-12-31",
       "status": "LIMITED",
-      "limit": 50
+      "limit": 10
     }
   ],
   "017028": [

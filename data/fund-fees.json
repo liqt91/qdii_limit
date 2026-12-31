@@ -226,13 +226,13 @@
       "code": "032025",
       "mgmt": 0.3,
       "custody": 0.15,
-      "sales": 0,
+      "sales": 0.1,
       "purchase": 0,
       "purchaseOrig": 0,
       "purchaseTier": "---",
       "purchaseDiscount": null,
       "purchaseTierCount": 3,
-      "annualTotal": 0.45,
+      "annualTotal": 0.55,
       "ok": true
     },
     "019441": {
@@ -304,13 +304,13 @@
       "code": "030911",
       "mgmt": 0.36,
       "custody": 0.2,
-      "sales": 0,
+      "sales": 0.2,
       "purchase": 0,
       "purchaseOrig": 0,
       "purchaseTier": "---",
       "purchaseDiscount": null,
       "purchaseTierCount": 3,
-      "annualTotal": 0.56,
+      "annualTotal": 0.76,
       "ok": true
     },
     "019524": {
