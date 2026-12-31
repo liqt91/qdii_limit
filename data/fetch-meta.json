@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-30",
-  "fetchedAt": "2026-12-30T16:07:31+08:00",
-  "slot": "close",
+  "date": "2026-12-31",
+  "fetchedAt": "2026-12-31T08:07:21+08:00",
+  "slot": "morning",
   "runs": [
     {
       "slot": "morning",
-      "at": "2026-12-30T08:07:17+08:00",
+      "at": "2026-12-31T08:07:21+08:00",
       "time": "08:07",
-      "opened": 8,
-      "total": 115,
+      "opened": 7,
+      "total": 79,
       "families": 17,
       "changed": null,
       "byIndex": {
@@ -20,53 +20,12 @@
           "changed": null
         }
       }
-    },
-    {
-      "slot": "close",
-      "at": "2026-12-30T16:07:31+08:00",
-      "time": "16:07",
-      "opened": 7,
-      "total": 95,
-      "families": 17,
-      "changed": [
-        {
-          "code": "019736",
-          "from": {
-            "status": "LIMITED",
-            "limit": 10
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        },
-        {
-          "code": "019737",
-          "from": {
-            "status": "LIMITED",
-            "limit": 10
-          },
-          "to": {
-            "status": "STOPPED",
-            "limit": null
-          }
-        }
-      ],
-      "byIndex": {
-        "标普500": {
-          "opened": 1,
-          "total": 100,
-          "families": 7,
-          "degraded": false,
-          "changed": []
-        }
-      }
     }
   ],
   "shadow": {
     "available": true,
-    "checked": 83,
-    "agree": 83,
+    "checked": 82,
+    "agree": 82,
     "mismatch": [],
     "recovered": [],
     "gaps": {
@@ -79,7 +38,7 @@
           "name": "大成纳斯达克100ETF联接(QDII)T",
           "status": "UNKNOWN",
           "limit": null,
-          "type": ""
+          "type": "指数型-海外股票"
         }
       ]
     },
@@ -95,7 +54,7 @@
             "name": "大成纳斯达克100ETF联接(QDII)T",
             "status": "UNKNOWN",
             "limit": null,
-            "type": ""
+            "type": "指数型-海外股票"
           }
         ]
       },
@@ -109,7 +68,7 @@
             "name": "大成标普500等权重指数(QDII)T人民币",
             "status": "UNKNOWN",
             "limit": null,
-            "type": ""
+            "type": "指数型-海外股票"
           }
         ]
       }
@@ -118,7 +77,7 @@
   "ms": {
     "available": true,
     "checked": 95,
-    "agree": 76,
+    "agree": 74,
     "mismatch": [
       {
         "code": "019736",
@@ -165,6 +124,28 @@
         }
       },
       {
+        "code": "016452",
+        "page": {
+          "status": "LIMITED",
+          "limit": 2
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
+      {
+        "code": "016453",
+        "page": {
+          "status": "LIMITED",
+          "limit": 2
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 10
+        }
+      },
+      {
         "code": "021000",
         "page": {
           "status": "STOPPED",
@@ -206,28 +187,6 @@
         "ms": {
           "status": "LIMITED",
           "limit": 5
-        }
-      },
-      {
-        "code": "032048",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 5
-        }
-      },
-      {
-        "code": "022525",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 100
         }
       }
     ]

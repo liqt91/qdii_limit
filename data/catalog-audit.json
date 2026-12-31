@@ -1,30 +1,69 @@
 {
-  "date": "2026-12-30",
-  "generatedAt": "2026-12-30T08:07:13+08:00",
+  "date": "2026-12-31",
+  "generatedAt": "2026-12-31T08:07:15+08:00",
   "status": "ok",
   "source": {
     "rows": 30000,
     "record": "30000",
     "showday": [
-      "2026-12-29",
-      "2026-12-28"
+      "2026-12-30",
+      "2026-12-29"
     ]
   },
   "byIndex": {
     "纳斯达克100": {
-      "scoped": 73,
-      "offExchange": 70,
+      "scoped": 74,
+      "offExchange": 71,
       "excludedExchange": 3,
-      "candidates": []
+      "candidates": [
+        {
+          "code": "033391",
+          "name": "大成纳斯达克100ETF联接(QDII)T",
+          "indexKey": "纳斯达克100",
+          "type": "指数型-海外股票",
+          "verified": true,
+          "firstSeen": "2026-12-31",
+          "lastSeen": "2026-12-31"
+        }
+      ]
     },
     "标普500": {
-      "scoped": 31,
-      "offExchange": 27,
+      "scoped": 32,
+      "offExchange": 28,
       "excludedExchange": 4,
-      "candidates": []
+      "candidates": [
+        {
+          "code": "033396",
+          "name": "大成标普500等权重指数(QDII)T人民币",
+          "indexKey": "标普500",
+          "type": "指数型-海外股票",
+          "verified": true,
+          "firstSeen": "2026-12-31",
+          "lastSeen": "2026-12-31"
+        }
+      ]
     }
   },
-  "newCandidates": [],
+  "newCandidates": [
+    {
+      "code": "033391",
+      "name": "大成纳斯达克100ETF联接(QDII)T",
+      "indexKey": "纳斯达克100",
+      "type": "指数型-海外股票",
+      "verified": true,
+      "firstSeen": "2026-12-31",
+      "lastSeen": "2026-12-31"
+    },
+    {
+      "code": "033396",
+      "name": "大成标普500等权重指数(QDII)T人民币",
+      "indexKey": "标普500",
+      "type": "指数型-海外股票",
+      "verified": true,
+      "firstSeen": "2026-12-31",
+      "lastSeen": "2026-12-31"
+    }
+  ],
   "sourceOmissions": [],
   "warnings": []
 }
