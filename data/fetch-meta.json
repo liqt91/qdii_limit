@@ -1,7 +1,7 @@
 {
   "date": "2026-12-31",
-  "fetchedAt": "2026-12-31T08:07:21+08:00",
-  "slot": "morning",
+  "fetchedAt": "2026-12-31T12:07:14+08:00",
+  "slot": "close",
   "runs": [
     {
       "slot": "morning",
@@ -18,6 +18,36 @@
           "families": 7,
           "degraded": false,
           "changed": null
+        }
+      }
+    },
+    {
+      "slot": "close",
+      "at": "2026-12-31T12:07:14+08:00",
+      "time": "12:07",
+      "opened": 7,
+      "total": 79,
+      "families": 17,
+      "changed": [
+        {
+          "code": "031256",
+          "from": {
+            "status": "CLOSED",
+            "limit": null
+          },
+          "to": {
+            "status": "STOPPED",
+            "limit": null
+          }
+        }
+      ],
+      "byIndex": {
+        "标普500": {
+          "opened": 1,
+          "total": 100,
+          "families": 7,
+          "degraded": false,
+          "changed": []
         }
       }
     }
@@ -77,30 +107,8 @@
   "ms": {
     "available": true,
     "checked": 95,
-    "agree": 74,
+    "agree": 76,
     "mismatch": [
-      {
-        "code": "019736",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 10
-        }
-      },
-      {
-        "code": "019737",
-        "page": {
-          "status": "STOPPED",
-          "limit": null
-        },
-        "ms": {
-          "status": "LIMITED",
-          "limit": 10
-        }
-      },
       {
         "code": "031065",
         "page": {
@@ -170,11 +178,11 @@
       {
         "code": "031256",
         "page": {
-          "status": "CLOSED",
+          "status": "STOPPED",
           "limit": null
         },
         "ms": {
-          "status": "STOPPED",
+          "status": "OPEN",
           "limit": null
         }
       },
@@ -187,6 +195,28 @@
         "ms": {
           "status": "LIMITED",
           "limit": 5
+        }
+      },
+      {
+        "code": "032048",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 5
+        }
+      },
+      {
+        "code": "022525",
+        "page": {
+          "status": "STOPPED",
+          "limit": null
+        },
+        "ms": {
+          "status": "LIMITED",
+          "limit": 100
         }
       }
     ]
