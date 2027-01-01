@@ -1,20 +1,20 @@
 {
-  "date": "2026-12-31",
-  "generatedAt": "2026-12-31T08:07:15+08:00",
+  "date": "2027-01-01",
+  "generatedAt": "2027-01-01T08:07:08+08:00",
   "status": "ok",
   "source": {
     "rows": 30000,
     "record": "30000",
     "showday": [
-      "2026-12-30",
-      "2026-12-29"
+      "2026-12-31",
+      "2026-12-30"
     ]
   },
   "byIndex": {
     "纳斯达克100": {
-      "scoped": 74,
-      "offExchange": 71,
-      "excludedExchange": 3,
+      "scoped": 70,
+      "offExchange": 70,
+      "excludedExchange": 0,
       "candidates": [
         {
           "code": "033391",
@@ -23,14 +23,14 @@
           "type": "指数型-海外股票",
           "verified": true,
           "firstSeen": "2026-12-31",
-          "lastSeen": "2026-12-31"
+          "lastSeen": "2027-01-01"
         }
       ]
     },
     "标普500": {
-      "scoped": 32,
-      "offExchange": 28,
-      "excludedExchange": 4,
+      "scoped": 27,
+      "offExchange": 27,
+      "excludedExchange": 0,
       "candidates": [
         {
           "code": "033396",
@@ -39,31 +39,25 @@
           "type": "指数型-海外股票",
           "verified": true,
           "firstSeen": "2026-12-31",
-          "lastSeen": "2026-12-31"
+          "lastSeen": "2027-01-01"
         }
       ]
     }
   },
-  "newCandidates": [
+  "newCandidates": [],
+  "sourceOmissions": [
     {
-      "code": "033391",
-      "name": "大成纳斯达克100ETF联接(QDII)T",
+      "code": "161130",
       "indexKey": "纳斯达克100",
-      "type": "指数型-海外股票",
-      "verified": true,
-      "firstSeen": "2026-12-31",
-      "lastSeen": "2026-12-31"
+      "name": "易方达纳斯达克100ETF联接(QDII-LOF)A(人民币)",
+      "reason": "已有份额未出现在快照，详情页仍存在"
     },
     {
-      "code": "033396",
-      "name": "大成标普500等权重指数(QDII)T人民币",
+      "code": "161125",
       "indexKey": "标普500",
-      "type": "指数型-海外股票",
-      "verified": true,
-      "firstSeen": "2026-12-31",
-      "lastSeen": "2026-12-31"
+      "name": "易方达标普500指数人民币A",
+      "reason": "已有份额未出现在快照，详情页仍存在"
     }
   ],
-  "sourceOmissions": [],
   "warnings": []
 }
