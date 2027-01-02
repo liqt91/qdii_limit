@@ -1,6 +1,6 @@
 {
-  "date": "2027-01-01",
-  "generatedAt": "2027-01-01T08:07:08+08:00",
+  "date": "2027-01-02",
+  "generatedAt": "2027-01-02T08:07:28+08:00",
   "status": "ok",
   "source": {
     "rows": 30000,
@@ -23,7 +23,7 @@
           "type": "指数型-海外股票",
           "verified": true,
           "firstSeen": "2026-12-31",
-          "lastSeen": "2027-01-01"
+          "lastSeen": "2027-01-02"
         }
       ]
     },
@@ -39,7 +39,7 @@
           "type": "指数型-海外股票",
           "verified": true,
           "firstSeen": "2026-12-31",
-          "lastSeen": "2027-01-01"
+          "lastSeen": "2027-01-02"
         }
       ]
     }
